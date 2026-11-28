@@ -101,6 +101,9 @@ export const OrderCard = ({
       ? `LPA:1$${order.esim.smdpAddress}$${order.esim.matchingId}`
       : order.esim?.installationDetails?.qrcode ?? null;
 
+  // Based on status, not usage: the vendor can report usage for an eSIM that is not installed yet.
+  const canInstall = !!lpa && order.esim?.activationStatus === "RELEASED";
+
   const flagged = isUserActionableManualReview(order.flaggedForManualReview, order.manualReviewReason);
 
   // Display card: built from the linked ESimDocument when available.
@@ -205,7 +208,7 @@ export const OrderCard = ({
               </View>
             </>
           ) : null}
-          {lpa && !hasConfirmedInstall && Platform.OS === "android" ? (
+          {lpa && canInstall && Platform.OS === "android" ? (
             <CopyRow
               label="LPA String"
               value={lpa}
@@ -216,7 +219,7 @@ export const OrderCard = ({
           ) : null}
 
           <View style={styles.actionRow}>
-            {lpa && onInstall && !hasConfirmedInstall ? (
+            {lpa && onInstall && canInstall ? (
               <TouchableOpacity
                 onPress={() => onInstall(lpa)}
                 style={[styles.actionBtn, { backgroundColor: colors.primary }]}
@@ -229,7 +232,7 @@ export const OrderCard = ({
               onPress={() => onShowDetails(lpa)}
               style={[
                 styles.actionBtn,
-                hasConfirmedInstall
+                !canInstall
                   ? { backgroundColor: colors.primary }
                   : { borderWidth: 1, borderColor: colors.muted },
               ]}
@@ -237,12 +240,12 @@ export const OrderCard = ({
               <Ionicons
                 name="receipt-outline"
                 size={15}
-                color={hasConfirmedInstall ? "white" : colors.text}
+                color={!canInstall ? "white" : colors.text}
               />
               <Text
                 style={[
-                  hasConfirmedInstall ? styles.installBtnText : styles.detailsBtnText,
-                  { color: hasConfirmedInstall ? "white" : colors.text },
+                  !canInstall ? styles.installBtnText : styles.detailsBtnText,
+                  { color: !canInstall ? "white" : colors.text },
                 ]}
               >
                 Purchase Details
