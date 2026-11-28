@@ -14,6 +14,7 @@ import { CREDIT_BALANCE_KEY, DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY, PENDING_ORDERS
 import { removePendingOrder } from "@/features/orders/hooks/use-pending-orders";
 import { RADIO_KEYS } from "@/lib/constants/app";
 import { logger } from "@/lib/logger";
+import { useAuthStore } from "@/lib/auth/auth-store";
 import { pollingLabel, isUserActionableManualReview } from "@/features/orders/order-status";
 import { formatOnChainError, isUserCancelledPasskeyError } from "@/lib/chain/format-on-chain-error";
 import { CODE_ERROR_CODES, MAPPED_ORDER_ERROR_CODES } from "../checkout-errors";
@@ -22,6 +23,15 @@ import { clearSavedOrder, setSavedOrderPaymentStarted } from "../saved-order";
 import { formatPlanLabel } from "../esim-order";
 import { useCreateOrder, StripeCancelledError, StripeSheetError, OrderCreationError } from "./use-create-order";
 import type { TopupSelection } from "./use-topup-selection";
+
+// Creating an order needs a passkey check within this window, so an older one brings up Face ID first.
+const STEP_UP_WINDOW_MS = 5 * 60 * 1000;
+
+// Only picks the loading text; the backend still decides whether to ask.
+function needsIdentityCheck(): boolean {
+  const authTime = useAuthStore.getState().tokens?.auth_time;
+  return !authTime || Date.now() - authTime * 1000 > STEP_UP_WINDOW_MS;
+}
 
 type CheckoutSubmitOptions = {
   eSimItem: Esim;
@@ -225,7 +235,7 @@ export function useCheckoutSubmit({
     const request = buildOrderRequest(topupSelection);
 
     setIsCheckoutLoading(true);
-    setLoadingMessage('Preparing your payment...');
+    setLoadingMessage(needsIdentityCheck() ? "Confirm it's you..." : 'Preparing your payment...');
     orderCorrelationRef.current = null;
 
     try {
