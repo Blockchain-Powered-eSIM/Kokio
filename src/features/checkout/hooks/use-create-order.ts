@@ -1,8 +1,10 @@
+import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 import * as Linking from 'expo-linking';
 
-import { submitOrder, pollOrderStatus, getOrderStatus, OrderNotFoundError } from '@/lib/api/bff/order';
+import { pollOrderStatus, getOrderStatus, OrderNotFoundError } from '@/lib/api/bff/order';
+import { createOrderSubmitter } from '../order-submitter';
 import type { CreateOrderRequest, OrderPricing, OrderStatusResponse, PollUpdate } from '@/lib/api/bff/order';
 import { BffError } from '@/lib/api/bff/client';
 import { useStripePaymentSheet } from './use-stripe-payment-sheet';
@@ -117,10 +119,12 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
   const queryClient = useQueryClient();
   const { initPaymentSheet, presentPaymentSheet, confirmPaymentSheetPayment } =
     useStripePaymentSheet();
+  // One submitter per checkout screen, so a retry there can reuse the last attempt's key.
+  const [submit] = useState(createOrderSubmitter);
 
   return useMutation<CreateOrderResult, Error, CreateOrderVariables>({
     mutationFn: async ({ request, eSimItem }) => {
-      const { data, correlationId } = await submitOrder(request).catch((err) => {
+      const { data, correlationId } = await submit(request).catch((err) => {
         const bffErr = err as { correlationId?: string | null };
         throw new OrderCreationError(
           (err as Error)?.message ?? 'Order creation failed',

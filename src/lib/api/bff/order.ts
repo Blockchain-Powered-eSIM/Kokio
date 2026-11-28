@@ -22,8 +22,8 @@ export type { CreateOrderRequest, CreateOrderResponse, OrderStatusResponse, Orde
 // Single order-creation call for every payment method.
 export function submitOrder(
   request: CreateOrderRequest,
+  idempotencyKey: string = uuidv4(),
 ): Promise<{ data: CreateOrderResponse; correlationId: string }> {
-  const idempotencyKey = uuidv4();
   return unwrapBffResponseWithCorrelation<CreateOrderResponse>(
     api.post('/order', request as Record<string, unknown>, {
       headers: { 'x-correlation-id': idempotencyKey },
