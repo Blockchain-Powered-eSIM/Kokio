@@ -1,6 +1,6 @@
 import React from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { ThemedText } from "@/components/themed-text";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
 import { useColors } from "@/hooks/use-colors";

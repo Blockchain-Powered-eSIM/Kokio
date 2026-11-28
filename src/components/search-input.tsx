@@ -9,7 +9,7 @@ import {
   TextStyle,
 } from "react-native";
 
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { Theme } from "@/theme/colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";

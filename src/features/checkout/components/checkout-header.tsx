@@ -1,7 +1,7 @@
 import React, { useCallback, useMemo } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, View, Text, Dimensions, Pressable, ScrollView, Platform } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, router } from "expo-router";
 import _get from "lodash/get";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";

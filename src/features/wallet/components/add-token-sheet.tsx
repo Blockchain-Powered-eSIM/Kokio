@@ -1,7 +1,7 @@
 import React, { forwardRef, useState } from "react";
 import { View, TextInput } from "react-native";
 import BottomSheet, { BottomSheetView, BottomSheetBackdrop } from "@gorhom/bottom-sheet";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { isAddress } from "viem";
 
 import { ThemedText } from "@/components/themed-text";

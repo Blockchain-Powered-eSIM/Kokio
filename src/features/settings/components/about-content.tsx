@@ -1,7 +1,7 @@
 import React, { useCallback } from "react";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { openBrowserAsync } from "expo-web-browser";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { ThemedText } from "@/components/themed-text";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { logger } from "@/lib/logger";

@@ -27,22 +27,22 @@ type EsimExtraDetail = {
 
 export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
   {
-    iconType: "MCI",
-    iconName: "card-text-outline",
+    iconType: "ION",
+    iconName: "pricetag-outline",
     key: "planType",
     label: "Plan Type",
     formatter: (value: string) => PLAN_TYPE_LABELS[value as PlanType] || value,
   },
   {
-    iconType: "MCI",
-    iconName: "plus-box-multiple-outline",
+    iconType: "ION",
+    iconName: "add-circle-outline",
     key: "isTopupAvailable",
     label: "Top-Up Options",
     formatter: (value: boolean) => (value ? "Available" : "Not Available"),
   },
   {
-    iconType: "MCI",
-    iconName: "signal-cellular-outline",
+    iconType: "ION",
+    iconName: "cellular-outline",
     key: "countryWiseNetworkCoverages",
     label: "Coverage",
     formatter: (value: NetworkCoverage[]) =>
@@ -54,15 +54,15 @@ export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
         .join(", "),
   },
   {
-    iconType: "MCI",
-    iconName: "ip-network-outline",
+    iconType: "ION",
+    iconName: "git-network-outline",
     key: "IP_ROUTING",
     label: "IP Routing",
     formatter: () => "N/A", // NOTE: Not currently received
   },
   {
-    iconType: "MCI",
-    iconName: "file-check-outline",
+    iconType: "ION",
+    iconName: "play-circle-outline",
     key: "isAutoStart",
     label: "Activation Policy",
     formatter: (value: boolean) =>

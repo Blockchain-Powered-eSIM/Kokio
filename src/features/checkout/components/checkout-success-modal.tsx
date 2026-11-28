@@ -6,7 +6,7 @@ import {
   Modal,
   ActivityIndicator,
 } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -163,8 +163,8 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   const successContent = (
     <>
       <Animated.View style={[styles.successIcon, animatedIconStyle]}>
-        <MaterialCommunityIcons
-          name="check-decagram"
+        <Ionicons
+          name="checkmark-circle"
           size={42}
           color={colors.success}
         />

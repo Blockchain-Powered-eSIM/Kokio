@@ -1,6 +1,6 @@
 import CountryFlag from "react-native-country-flag";
 import { Image, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import _get from "lodash/get";
 

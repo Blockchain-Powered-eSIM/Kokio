@@ -9,7 +9,7 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Updates from "expo-updates";
 import { ThemedText } from "@/components/themed-text";
 import { useThemeColor } from "@/hooks/use-theme-color";
@@ -223,7 +223,7 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
   const retryContent = (
     <>
       <View style={styles.errorContainer}>
-        <MaterialCommunityIcons
+        <Ionicons
           name="alert-circle"
           size={60}
           color={colors.destructive}
@@ -259,8 +259,8 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
 
   const submittedContent = (
     <View style={styles.errorContainer}>
-      <MaterialCommunityIcons
-        name="clock-outline"
+      <Ionicons
+        name="time-outline"
         size={60}
         color={colors.primary}
         style={styles.errorIcon}

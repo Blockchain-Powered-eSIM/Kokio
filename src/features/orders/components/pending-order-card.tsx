@@ -1,6 +1,6 @@
 import React from "react";
 import { Linking, Text, TouchableOpacity, View } from "react-native";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";

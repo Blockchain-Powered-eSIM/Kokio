@@ -1,7 +1,7 @@
 import React, { forwardRef, useMemo } from "react";
 import { Pressable } from "react-native";
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from "@gorhom/bottom-sheet";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { ThemedText } from "@/components/themed-text";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";

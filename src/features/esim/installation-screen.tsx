@@ -11,10 +11,9 @@ import {
 import ViewShot, { captureRef } from "react-native-view-shot";
 import Share from "react-native-share";
 import _head from "lodash/head";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Clipboard from "expo-clipboard";
 import QRCode from "react-native-qrcode-svg";
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import _get from "lodash/get";
@@ -332,8 +331,8 @@ const EsimInstallation = () => {
   const WarningCards = () => (
     <>
       <View style={[warningStyles.warningCard, { backgroundColor: colors.surface }]}>
-        <MaterialCommunityIcons
-          name="comment-alert"
+        <Ionicons
+          name="warning"
           size={32}
           color={colors.primary}
           style={warningStyles.warningIconTopRight}
@@ -349,8 +348,8 @@ const EsimInstallation = () => {
       </View>
   
       <View style={[warningStyles.warningCard, { backgroundColor: colors.surface }]}>
-        <MaterialCommunityIcons
-          name="comment-alert"
+        <Ionicons
+          name="warning"
           size={32}
           color={colors.primary}
           style={warningStyles.warningIconTopRight}

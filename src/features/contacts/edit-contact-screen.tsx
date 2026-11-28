@@ -3,7 +3,7 @@ import { View, Image, TextInput, KeyboardAvoidingView, ActivityIndicator , Press
 import React, { useState, useEffect } from 'react'
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router , useNavigation, useLocalSearchParams } from 'expo-router';
@@ -165,7 +165,7 @@ const EditContact = () => {
                                 textAlignVertical="top"
                             />
                             < Pressable onPress={handleScan} className='absolute right-5 bottom-5'>
-                                <MaterialIcons name="qr-code-scanner" size={24} color={inputTextColor} />
+                                <Ionicons name="scan-outline" size={24} color={inputTextColor} />
 
                             </Pressable>
                         </ThemedView>

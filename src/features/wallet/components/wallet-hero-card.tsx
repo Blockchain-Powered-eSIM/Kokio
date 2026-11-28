@@ -10,7 +10,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import * as Linking from "expo-linking";
-import { MaterialIcons, Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
@@ -248,8 +248,8 @@ export function WalletHeroCard({
                 accessibilityRole="button"
                 accessibilityLabel="Open wallet address in block explorer"
               >
-                <MaterialIcons
-                  name="open-in-new"
+                <Ionicons
+                  name="open-outline"
                   size={16}
                   color={colors.foreground}
                 />

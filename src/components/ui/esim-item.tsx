@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import { router } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Theme } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";

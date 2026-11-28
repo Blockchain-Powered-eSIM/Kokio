@@ -1,7 +1,7 @@
 import { View, Image, Pressable, ScrollView } from 'react-native'
 import React, { useState, useCallback } from 'react'
 import { router, useLocalSearchParams , useFocusEffect } from 'expo-router'
-import MaterialIcons from '@expo/vector-icons/MaterialIcons';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -76,7 +76,7 @@ const ContactDetails = () => {
         </Pressable>
         <Pressable onPress={() => router.replace({ pathname: "/(tabs)/(wallet)/(contacts)/edit-contact", params: { alias: alias, id: id, walletAddress: walletAddress } })} className='flex-1'>
           <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-[70%] ml-7  rounded-3xl py-5  justify-center items-center'>
-            <MaterialIcons name="edit" size={28} color={iconTintColor} />
+            <Ionicons name="create-outline" size={28} color={iconTintColor} />
             <ThemedText lightColor="#000000" variant='sm' className='text-white mt-2' bold>Edit</ThemedText>
           </ThemedView>
         </Pressable>

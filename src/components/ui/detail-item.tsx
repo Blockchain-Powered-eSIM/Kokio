@@ -1,13 +1,12 @@
 import React from "react";
 import _isNil from "lodash/isNil";
 import { StyleSheet, Text, View } from "react-native";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import _get from "lodash/get";
 import { useColors } from "@/hooks/use-colors";
 
 const ICON_TYPE_VS_RENDERER = {
   ION: Ionicons,
-  MCI: MaterialCommunityIcons,
 };
 
 const styles = StyleSheet.create({
