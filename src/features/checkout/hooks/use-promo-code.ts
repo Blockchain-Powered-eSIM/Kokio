@@ -7,6 +7,7 @@ import type { CodeLookupResponse } from "@/lib/api/bff/coupon";
 import { formatBffError } from "@/lib/api/bff/client";
 import { resolveBffErrorMessage } from "@/lib/api/bff/errors";
 import { logger } from "@/lib/logger";
+import { releaseSavedOrderHolds } from "../order-submitter";
 
 /** Coupon or referral code entry and lookup for checkout. */
 export function usePromoCode() {
@@ -55,11 +56,14 @@ export function usePromoCode() {
     setIsCouponLoading(true);
     setCouponError('');
     try {
-      const result = await getCoupon(code);
+      let result = await getCoupon(code);
+      // The code may be held by an unpaid order from an earlier attempt: release it and look again.
+      if (!result.eligibility.eligible && (await releaseSavedOrderHolds())) result = await getCoupon(code);
       setCoupon(result);
       if (result.eligibility.eligible) {
         setIsDiscountApplied(true);
       } else {
+        logger.debug('COUPON_NOT_ELIGIBLE', { code, reason: result.eligibility.reason });
         setCouponError(resolveBffErrorMessage(result.eligibility.reason ?? ''));
       }
     } catch (err) {

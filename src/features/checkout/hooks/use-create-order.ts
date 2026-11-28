@@ -5,6 +5,7 @@ import * as Linking from 'expo-linking';
 
 import { pollOrderStatus, getOrderStatus, OrderNotFoundError } from '@/lib/api/bff/order';
 import { createOrderSubmitter } from '../order-submitter';
+import { setSavedOrderPaymentStarted } from '../saved-order';
 import type { CreateOrderRequest, OrderPricing, OrderStatusResponse, PollUpdate } from '@/lib/api/bff/order';
 import { BffError } from '@/lib/api/bff/client';
 import { useStripePaymentSheet } from './use-stripe-payment-sheet';
@@ -135,18 +136,21 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
 
       await options.onOrderCreated?.(correlationId);
 
-      // Recorded before any payment step so a reference id exists even if the
-      // order later gets stuck (payment timeout, a backend job hanging) and
-      // never reaches the terminal order list on its own.
-      await addPendingOrder({
-        correlationId,
-        orderId: data.orderId,
-        catalogueId: request.catalogueId,
-        planLabel: formatPlanLabel(eSimItem),
-        paymentMethod: request.paymentMethod,
-        createdAt: new Date().toISOString(),
-      });
-      queryClient.invalidateQueries({ queryKey: [PENDING_ORDERS_KEY] });
+      // Recorded once a payment may be under way, so a reference id exists even if
+      // the order later gets stuck (payment timeout, a backend job hanging) and
+      // never reaches the terminal order list on its own. A checkout left before
+      // paying is not recorded: the next Pay tap continues or cancels that order.
+      const trackPending = async () => {
+        await addPendingOrder({
+          correlationId,
+          orderId: data.orderId,
+          catalogueId: request.catalogueId,
+          planLabel: formatPlanLabel(eSimItem),
+          paymentMethod: request.paymentMethod,
+          createdAt: new Date().toISOString(),
+        });
+        queryClient.invalidateQueries({ queryKey: [PENDING_ORDERS_KEY] });
+      };
 
       // FIAT — clientSecret present.
       if (data.clientSecret) {
@@ -164,6 +168,8 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
         const { error: presentError } = await presentPaymentSheet();
         if (presentError) throw new StripeCancelledError();
 
+        await setSavedOrderPaymentStarted(correlationId, true);
+        await trackPending();
         const { error: confirmError } = await confirmPaymentSheetPayment();
         if (confirmError) throw new StripeSheetError(confirmError.message);
 
@@ -178,6 +184,8 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
        * is a caller-side UI decision. Return the session, when caller finishes, then poll.
        */
       if (data.moonpayChargeId && data.moonpayPaymentPageUrl) {
+        // The app cannot tell whether the user paid on the MoonPay page, so it counts as under way.
+        await trackPending();
         return {
           kind: 'awaiting_crypto_payment',
           correlationId,
@@ -200,6 +208,8 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
       const isValidCall = (op: unknown): op is { to: string; data: string } =>
         !!op && typeof (op as { to?: unknown }).to === 'string' && typeof (op as { data?: unknown }).data === 'string';
       if (Array.isArray(rawUserOperations) && rawUserOperations.length > 0 && rawUserOperations.every(isValidCall)) {
+        // The caller removes it again if the passkey prompt is cancelled.
+        await trackPending();
         return {
           kind: 'awaiting_device_wallet_payment',
           correlationId,
@@ -215,6 +225,7 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
        * server completes the order. An idempotent replay of any rail also has
        * no payment fields and lands here; polling yields its true state.
        */
+      await trackPending();
       const order = await pollToTerminal(correlationId, options.onPollUpdate);
       return { kind: 'terminal', order, correlationId, pricing: data.pricing ?? order.pricing };
     },

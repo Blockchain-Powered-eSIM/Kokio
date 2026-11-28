@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, View, Platform, Text, TouchableOpacity } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
@@ -33,6 +33,7 @@ import { usePaymentMethod } from "./hooks/use-payment-method";
 import { useTopupSelection } from "./hooks/use-topup-selection";
 import type { TopupSelection } from "./hooks/use-topup-selection";
 import { useCheckoutSubmit } from "./hooks/use-checkout-submit";
+import { releaseSavedOrderHolds } from "./order-submitter";
 import UseCreditBalanceToggle from "./components/credit-balance-toggle";
 import OrderFailureModal from "./components/order-failure-modal";
 import CheckoutSuccessModal from "./components/checkout-success-modal";
@@ -114,6 +115,15 @@ const Checkout = () => {
   const {
     pricing: quote, error: previewError, isLoading: isPreviewLoading, refresh: refreshPreview,
   } = useOrderPreview(previewRequest);
+
+  // An unpaid order left from an earlier visit may hold the code or credit, so this screen would show them as used.
+  useEffect(() => {
+    releaseSavedOrderHolds().then((released) => {
+      if (!released) return;
+      refetchCredit();
+      refreshPreview();
+    });
+  }, [refetchCredit, refreshPreview]);
 
   const submit = useCheckoutSubmit({
     eSimItem,

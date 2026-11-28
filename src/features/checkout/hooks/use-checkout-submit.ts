@@ -6,17 +6,19 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Esim } from "@/components/ui/esim-item";
 import { useToast } from "@/providers/toast-context";
 import { useKokio } from "@/hooks/use-kokio";
-import { isOrderSuccess, pollOrderStatus } from "@/lib/api/bff/order";
+import { isOrderSuccess, pollOrderStatus, TERMINAL_ORDER_STATUSES } from "@/lib/api/bff/order";
 import type { CreateOrderRequest, CreateOrderResponse, OrderStatusResponse, PollUpdate } from "@/lib/api/bff/order";
 import { formatBffError } from "@/lib/api/bff/client";
 import { resolveBffErrorMessage } from "@/lib/api/bff/errors";
-import { CREDIT_BALANCE_KEY, DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY } from "@/lib/query-keys";
+import { CREDIT_BALANCE_KEY, DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY, PENDING_ORDERS_KEY } from "@/lib/query-keys";
+import { removePendingOrder } from "@/features/orders/hooks/use-pending-orders";
 import { RADIO_KEYS } from "@/lib/constants/app";
 import { logger } from "@/lib/logger";
 import { pollingLabel, isUserActionableManualReview } from "@/features/orders/order-status";
 import { formatOnChainError, isUserCancelledPasskeyError } from "@/lib/chain/format-on-chain-error";
 import { CODE_ERROR_CODES, MAPPED_ORDER_ERROR_CODES } from "../checkout-errors";
 import { sendDeviceWalletPayment, waitForDeviceWalletOrder } from "../device-wallet-payment";
+import { clearSavedOrder, setSavedOrderPaymentStarted } from "../saved-order";
 import { formatPlanLabel } from "../esim-order";
 import { useCreateOrder, StripeCancelledError, StripeSheetError, OrderCreationError } from "./use-create-order";
 import type { TopupSelection } from "./use-topup-selection";
@@ -93,6 +95,7 @@ export function useCheckoutSubmit({
       showMessage('Unable to confirm order status. Check Order History in Settings.', 'info');
       return;
     }
+    if (correlationId && TERMINAL_ORDER_STATUSES.has(order.orderStatus)) await clearSavedOrder(correlationId);
     if (isOrderSuccess(order.orderStatus)) {
       onOrderCompleted();
       queryClient.invalidateQueries({ queryKey: [DEVICE_ESIMS_KEY] });
@@ -177,8 +180,15 @@ export function useCheckoutSubmit({
   ) => {
     const deviceWallet = kokio.sdk?.deviceWallet;
     const smartAccountClient = kokio.sdk?.smartAccountClient;
+    // Nothing was sent, so the next Pay tap may cancel this order and start a fresh one.
+    const untrack = async () => {
+      await setSavedOrderPaymentStarted(correlationId, false);
+      await removePendingOrder(correlationId);
+      queryClient.invalidateQueries({ queryKey: [PENDING_ORDERS_KEY] });
+    };
     if (!deviceWallet || !smartAccountClient) {
       showMessage("Wallet isn't ready yet - try again in a moment", 'info');
+      await untrack();
       return;
     }
 
@@ -186,6 +196,8 @@ export function useCheckoutSubmit({
       setIsCheckoutLoading(true);
       setLoadingMessage('Confirm the payment...');
 
+      // Marked before the passkey prompt because signing and sending happen in one SDK call.
+      await setSavedOrderPaymentStarted(correlationId, true);
       const hash = await sendDeviceWalletPayment(deviceWallet, smartAccountClient, userOperations);
 
       setLoadingMessage('Checking payment status...');
@@ -199,12 +211,13 @@ export function useCheckoutSubmit({
       setLoadingMessage('');
       if (isUserCancelledPasskeyError(err)) {
         logger.debug('DEVICE_WALLET_PAYMENT_CANCELLED_BY_USER');
+        await untrack();
         return;
       }
       logger.error('DEVICE_WALLET_PAYMENT_FAILED', { err });
       showMessage(formatOnChainError(err, 'Could not complete the payment.'), 'info');
     }
-  }, [kokio.sdk, handlePollUpdate, handleOrderResult, showMessage]);
+  }, [kokio.sdk, handlePollUpdate, handleOrderResult, showMessage, queryClient]);
 
   const handleCheckout = useCallback(async (override?: TopupSelection) => {
     const topupSelection = override ?? { applyAsTopup, compatibleTopUpEsimRef };
