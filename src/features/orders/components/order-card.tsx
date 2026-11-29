@@ -113,47 +113,36 @@ export const OrderCard = ({
 
   const footer = (
     <View>
-        <View style={styles.orderMeta}>
-          <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
-            {order.orderStatus ? (
-              <View
-                style={[styles.orderStatusBadge, { backgroundColor: statusColor + "22" }]}
-              >
-                <Text style={[styles.orderStatusText, { color: statusColor }]}>
-                  {labelForStatus(order.orderStatus)}
-                </Text>
-              </View>
-            ) : null}
-            {flagged ? (
-              <View
-                style={[
-                  styles.orderStatusBadge,
-                  { backgroundColor: colors.goldenYellow + "22" },
-                ]}
-              >
-                <Text
-                  style={[styles.orderStatusText, { color: colors.goldenYellow }]}
-                >
-                  Under Review
-                </Text>
-              </View>
-            ) : null}
-            {order.paymentMethod === "DEVICE_WALLET" ? (
-              <Ionicons
-                name="wallet-outline"
-                size={14}
-                color={colors.cardForeground}
-                accessibilityLabel="Paid with Kokio wallet"
-              />
-            ) : null}
-            <Ionicons
-              name={isExpanded ? "chevron-up" : "chevron-down"}
-              size={18}
-              color={colors.cardForeground}
-              style={{ marginLeft: "auto" }}
-            />
+      <View style={styles.orderMeta}>
+        {order.orderStatus ? (
+          <View style={[styles.orderStatusBadge, { backgroundColor: statusColor + "22" }]}>
+            <Text style={[styles.orderStatusText, { color: statusColor }]}>
+              {labelForStatus(order.orderStatus)}
+            </Text>
           </View>
-        </View>
+        ) : null}
+        {flagged ? (
+          <View style={[styles.orderStatusBadge, { backgroundColor: colors.goldenYellow + "22" }]}>
+            <Text style={[styles.orderStatusText, { color: colors.goldenYellow }]}>
+              Under Review
+            </Text>
+          </View>
+        ) : null}
+        {order.paymentMethod === "DEVICE_WALLET" ? (
+          <Ionicons
+            name="wallet-outline"
+            size={14}
+            color={colors.cardForeground}
+            accessibilityLabel="Paid with Kokio wallet"
+          />
+        ) : null}
+        <Ionicons
+          name={isExpanded ? "chevron-up" : "chevron-down"}
+          size={18}
+          color={colors.cardForeground}
+          style={{ marginLeft: "auto" }}
+        />
+      </View>
 
       {isExpanded && (
         <View style={[styles.detailSection, { borderTopColor: colors.muted }]}>

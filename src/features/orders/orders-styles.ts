@@ -16,7 +16,7 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       flexDirection: "row",
       flexWrap: "wrap",
       alignItems: "center",
-      gap: 6,
+      gap: 8,
       marginTop: 4,
     },
     fallbackCard: {
