@@ -84,7 +84,7 @@ const Checkout = () => {
   const selectedRadioButton = radioButtons.find((button) => button.id === selectedPaymentMethod);
   const showAllPaymentMethods = !selectedPaymentMethod || payment.isPaymentMethodExpanded;
 
-  const { data: creditBalance, isLoading: isCreditLoading, refetch: refetchCredit } = useCreditBalance();
+  const { data: creditBalance, isLoading: isCreditLoading, refetch: refetchCredit } = useCreditBalance({ fresh: true });
   const availableCreditCents = creditBalance?.availableCents ?? 0;
   const heldCreditCentsValue = creditBalance ? heldCreditCents(creditBalance) : 0;
   const storeCreditActive    = useStoreCredit && availableCreditCents > 0;

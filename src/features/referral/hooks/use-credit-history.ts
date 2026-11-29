@@ -6,7 +6,9 @@ import { CREDIT_BALANCE_KEY, CREDIT_HISTORY_KEY } from '@/lib/query-keys';
 
 const BALANCE_PAGE_SIZE = 1;
 const HISTORY_PAGE_SIZE = 25;
-const STALE_TIME        = 15_000;
+// Credit changes only through the user's own actions, so it is refetched on those
+// (login, opening checkout, after a payment or a released hold), not on a timer.
+const STALE_TIME        = Infinity;
 const GC_TIME           = 5 * 60_000;
 
 export function heldCreditCents(
@@ -15,7 +17,8 @@ export function heldCreditCents(
   return Math.max(0, r.balanceCents - r.availableCents);
 }
 
-export function useCreditBalance() {
+/** `fresh` refetches on every mount; checkout uses it so the price never runs on an old balance. */
+export function useCreditBalance({ fresh = false }: { fresh?: boolean } = {}) {
   const isActive = useIsAppActive();
   const { state: authState } = useAuthRelay();
 
@@ -25,7 +28,7 @@ export function useCreditBalance() {
     staleTime:      STALE_TIME,
     gcTime:         GC_TIME,
     enabled:        isActive && authState.authenticated,
-    refetchOnMount: true,
+    refetchOnMount: fresh ? 'always' : true,
     retry:          1,
   });
 }
