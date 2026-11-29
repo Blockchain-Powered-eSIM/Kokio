@@ -116,14 +116,15 @@ const Checkout = () => {
     pricing: quote, error: previewError, isLoading: isPreviewLoading, refresh: refreshPreview,
   } = useOrderPreview(previewRequest);
 
-  // An unpaid order left from an earlier visit may hold the code or credit, so this screen would show them as used.
+  // An unpaid order may still hold the code or credit, so the price would show them as used.
+  // Runs again when the order details change, since paying would replace that order anyway.
   useEffect(() => {
     releaseSavedOrderHolds().then((released) => {
       if (!released) return;
       refetchCredit();
       refreshPreview();
     });
-  }, [refetchCredit, refreshPreview]);
+  }, [previewRequest, refetchCredit, refreshPreview]);
 
   const submit = useCheckoutSubmit({
     eSimItem,
