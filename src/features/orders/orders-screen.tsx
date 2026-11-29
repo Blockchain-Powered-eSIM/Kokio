@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
-import { FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -35,7 +35,9 @@ export default function OrdersScreen() {
   const { expandOrderId } = useLocalSearchParams<{ expandOrderId?: string }>();
 
   const { esims, isLoading: esimsLoading, refetch: refetchEsims } = useEsims();
-  const { orders, isLoading: ordersLoading, refetch: refetchOrders } = useOrders();
+  const {
+    orders, isLoading: ordersLoading, refetch: refetchOrders, hasMore, isLoadingMore, loadMore,
+  } = useOrders();
   const { pendingOrders, refetch: refetchPendingOrders, dismiss: dismissPendingOrder } = usePendingOrders();
 
   const isLoading = esimsLoading || ordersLoading;
@@ -90,8 +92,13 @@ export default function OrdersScreen() {
               o.eSimRef        === expandOrderId,
           )
         : undefined;
+      // The target may be an older order that is not loaded yet.
+      if (expandOrderId && !matched && hasMore) {
+        loadMore();
+        return;
+      }
       setExpandedId(getOrderKey(matched ?? enrichedOrders[0]));
-    }, [expandOrderId, enrichedOrders]),
+    }, [expandOrderId, enrichedOrders, hasMore, loadMore]),
   );
 
   const [cancelTarget, setCancelTarget] = useState<PendingOrderRecord | null>(null);
@@ -206,7 +213,15 @@ export default function OrdersScreen() {
                 </View>
               ) : undefined
             }
-            ListFooterComponent={<Text style={[styles.refreshHint, !isDark && { color: colors.text }]}>Swipe down to refresh</Text>}
+            onEndReached={loadMore}
+            onEndReachedThreshold={0.5}
+            ListFooterComponent={
+              isLoadingMore ? (
+                <ActivityIndicator style={{ marginVertical: 16 }} color={colors.text} />
+              ) : (
+                <Text style={[styles.refreshHint, !isDark && { color: colors.text }]}>Swipe down to refresh</Text>
+              )
+            }
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}

@@ -1,34 +1,40 @@
-import { useQuery } from '@tanstack/react-query';
-import { getOrderList, type OrderListItem } from '@/lib/api/bff/order';
+import { useCallback } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { getOrderList, type OrderListItem, type OrderListResponse } from '@/lib/api/bff/order';
 import { useIsAppActive } from '@/hooks/use-is-app-active';
 import { useAuthRelay } from '@/hooks/use-auth-relayer';
 import { DEVICE_ORDERS_KEY } from '@/lib/query-keys';
-
 const STALE_TIME = 60_000;          // 1 minute
 const GC_TIME    = 5 * 60_000;     // 5 minutes
+const PAGE_SIZE  = 25;
+const EMPTY: OrderListItem[] = [];
 
 export interface UseOrdersResult {
-  orders:    OrderListItem[];
-  isLoading: boolean;
-  isError:   boolean;
-  refetch:   () => void;
+  orders:        OrderListItem[];
+  isLoading:     boolean;
+  isError:       boolean;
+  refetch:       () => void;
+  hasMore:       boolean;
+  isLoadingMore: boolean;
+  loadMore:      () => void;
 }
 
 /**
- * Returns terminal orders for the authenticated device, most-recent-first.
- * Source: GET /order/list (page 1, pageSize 25).
- * Persisted to AsyncStorage via the PersistQueryClientProvider in providers/index.tsx.
+ * Returns terminal orders for the authenticated device, most-recent-first,
+ * one page of 25 at a time. Persisted to AsyncStorage via the
+ * PersistQueryClientProvider in providers/index.tsx.
  */
 export function useOrders(): UseOrdersResult {
   const isActive        = useIsAppActive();
   const { state: authState } = useAuthRelay();
 
-  const query = useQuery<OrderListItem[]>({
-    queryKey:          [DEVICE_ORDERS_KEY],
-    queryFn:           async () => {
-      const response = await getOrderList(1, 25);
-      return response.orders;
-    },
+  // 'pages' keeps this apart from the single-page shape older installs persisted.
+  const query = useInfiniteQuery<OrderListResponse, Error, OrderListItem[], string[], number>({
+    queryKey:          [DEVICE_ORDERS_KEY, 'pages'],
+    queryFn:           ({ pageParam }) => getOrderList(pageParam, PAGE_SIZE),
+    initialPageParam:  1,
+    getNextPageParam:  (last) => (last.page * last.pageSize < last.total ? last.page + 1 : undefined),
+    select:            (data) => data.pages.flatMap((p) => p.orders),
     staleTime:         STALE_TIME,
     gcTime:            GC_TIME,
     enabled:           isActive && authState.authenticated,
@@ -37,10 +43,18 @@ export function useOrders(): UseOrdersResult {
     retry:             1,
   });
 
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) fetchNextPage();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+
   return {
-    orders:    query.data ?? [],
-    isLoading: query.isLoading,
-    isError:   query.isError,
-    refetch:   query.refetch,
+    orders:        query.data ?? EMPTY,
+    isLoading:     query.isLoading,
+    isError:       query.isError,
+    refetch:       query.refetch,
+    hasMore:       hasNextPage,
+    isLoadingMore: isFetchingNextPage,
+    loadMore,
   };
 }
