@@ -34,7 +34,15 @@ export default function OrdersScreen() {
   const bg = useThemeColor({}, "background");
   const { expandOrderId } = useLocalSearchParams<{ expandOrderId?: string }>();
 
-  const { esims, isLoading: esimsLoading, refetch: refetchEsims } = useEsims();
+  // Tabs stay mounted, so poll for new eSIM wallets only while this screen is in view.
+  const [isFocused, setIsFocused] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      setIsFocused(true);
+      return () => setIsFocused(false);
+    }, []),
+  );
+  const { esims, isLoading: esimsLoading, refetch: refetchEsims } = useEsims({ pollWalletSetup: isFocused });
   const {
     orders, isLoading: ordersLoading, refetch: refetchOrders, hasMore, isLoadingMore, loadMore,
   } = useOrders();

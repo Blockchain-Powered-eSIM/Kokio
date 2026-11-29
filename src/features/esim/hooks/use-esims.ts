@@ -9,13 +9,15 @@
  *                        AsyncStorage persister (wired in providers/index.tsx) handles cold-boot restore.
  *   - enabled          - gated on isActive AND isAuthenticated.
  *   - refetchOnMount    true     — always revalidate when the hook mounts.
- *   - refetchInterval   false, UNLESS the device wallet is deployed AND at least
- *                                  one eSIM has a non-terminal activationStatus but
- *                                  no esimId yet (its wallet is still being deployed
- *                                  server-side during order fulfilment) — then polls
- *                                  every 15s so the wallet appears without the user
- *                                  needing to background/reopen the app or pull to
- *                                  refresh. Stops on its own once every eSIM either
+ *   - refetchInterval   false, UNLESS the caller passes `pollWalletSetup` (only the
+ *                                  Orders screen, while focused, since that is where the
+ *                                  eSIM Wallet button lives) AND the device wallet is
+ *                                  deployed AND at least one eSIM has a non-terminal
+ *                                  activationStatus but no esimId yet. The BFF assigns
+ *                                  esimId from a cron job (retry_onchain_recording, every
+ *                                  15 min), not at purchase, so this can run for minutes.
+ *                                  Then polls every 15s so the wallet appears without a
+ *                                  manual refresh. Stops on its own once every eSIM either
  *                                  has an esimId or reaches a terminal status.
  *                                  Requiring a deployed device wallet matters: a
  *                                  lazily-purchased eSIM's esimId is backfilled only
@@ -66,7 +68,7 @@ export interface UseEsimsResult {
  * Persisted to AsyncStorage via the PersistQueryClientProvider in providers/index.tsx.
  * The last-known list is available immediately on cold boot.
  */
-export function useEsims(): UseEsimsResult {
+export function useEsims({ pollWalletSetup = false }: { pollWalletSetup?: boolean } = {}): UseEsimsResult {
   const isActive          = useIsAppActive();
   const { state: authState } = useAuthRelay();
   const { kokio } = useKokio();
@@ -79,7 +81,10 @@ export function useEsims(): UseEsimsResult {
     gcTime:            GC_TIME,
     enabled:           isActive && authState.authenticated,
     refetchOnMount:    true,
-    refetchInterval:   (query) => hasDeviceWallet && hasPendingEsimWallet(query.state.data) ? PENDING_ESIM_WALLET_POLL_MS : false,
+    refetchInterval:   (query) =>
+      pollWalletSetup && hasDeviceWallet && hasPendingEsimWallet(query.state.data)
+        ? PENDING_ESIM_WALLET_POLL_MS
+        : false,
     // On a network failure serve whatever is in cache.
     retry:             1,
   });
