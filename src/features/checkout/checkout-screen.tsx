@@ -152,9 +152,13 @@ const Checkout = () => {
     toApiPaymentMethod(selectedPaymentMethod) === 'FIAT' &&
     quoteInPlay.railAmountCents > 0 &&
     quoteInPlay.railAmountCents < FIAT_MINIMUM_CENTS;
+  // The backend lowers credit on card payments so the card pays at least the minimum. Without the
+  // other checks, credit held by an unpaid order would also show this message.
   const wasCreditTrimmed =
     !!quoteInPlay &&
     storeCreditActive &&
+    toApiPaymentMethod(selectedPaymentMethod) === 'FIAT' &&
+    quoteInPlay.railAmountCents === FIAT_MINIMUM_CENTS &&
     quoteInPlay.creditAppliedCents <
       Math.min(availableCreditCents, quoteInPlay.listPriceCents - quoteInPlay.codeDiscountCents);
   const previewErrorMessage = isPreviewInPlay && previewError ? formatBffError(previewError) : '';
