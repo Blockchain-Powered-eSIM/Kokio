@@ -20,7 +20,8 @@ export type DeviceWalletPaymentAsset =
   | (typeof DEVICE_WALLET_PAYMENT_ASSETS)[number]
   | (typeof DEV_DEVICE_WALLET_PAYMENT_ASSETS)[number];
 
-export const DEFAULT_DEVICE_WALLET_PAYMENT_ASSET: DeviceWalletPaymentAsset = "USDC";
+// Dev builds pay with the test token, so start there.
+export const DEFAULT_DEVICE_WALLET_PAYMENT_ASSET: DeviceWalletPaymentAsset = __DEV__ ? "USDCt" : "USDC";
 
 export const PROMO_CODE_PATTERN = /^[A-Za-z0-9]{4,16}$/;
 
