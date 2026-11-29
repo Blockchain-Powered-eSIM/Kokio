@@ -1,9 +1,8 @@
 import React from "react";
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Platform, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Text, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useColors } from "@/hooks/use-colors";
-import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import type { ESimDocument } from "@/lib/api/bff/esim";
@@ -39,7 +38,6 @@ export const OrderCard = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
-  const { isDark } = useTheme();
   const router = useRouter();
 
   const statusColor = colorForStatus(order.orderStatus);
@@ -110,24 +108,11 @@ export const OrderCard = ({
   // Falls back to a minimal placeholder when the eSIM doc hasn't been provisioned yet
   const displayItem: Esim | null = order.esim ? esimDocToDisplayItem(order.esim) : null;
 
-  return (
-    <View style={styles.orderCardWrapper}>
-      <TouchableOpacity onPress={onToggle} activeOpacity={0.85}>
-        {displayItem && order.esim ? (
-          <ESIMItem
-            item={displayItem}
-            showBuyButton={false}
-            title={<EsimLabelEditor doc={order.esim} color={colors.cardForeground} />}
-          />
-        ) : (
-          // Fallback header for orders without a linked eSIM document
-          <View style={{ padding: 12 }}>
-            <Text style={{ color: colors.text, fontWeight: "600" }}>
-              {order.planId ?? "Order"}
-            </Text>
-          </View>
-        )}
+  // Same text colour as the rest of the card, so the expanded part reads the same.
+  const labelColor = colors.cardForeground;
 
+  const footer = (
+    <View>
         <View style={styles.orderMeta}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8, flex: 1 }}>
             {order.orderStatus ? (
@@ -157,29 +142,28 @@ export const OrderCard = ({
               <Ionicons
                 name="wallet-outline"
                 size={14}
-                color={isDark ? colors.mutedForeground : colors.text}
+                color={colors.cardForeground}
                 accessibilityLabel="Paid with Kokio wallet"
               />
             ) : null}
             <Ionicons
               name={isExpanded ? "chevron-up" : "chevron-down"}
-              size={14}
-              color={isDark ? colors.mutedForeground : colors.text}
+              size={18}
+              color={colors.cardForeground}
               style={{ marginLeft: "auto" }}
             />
           </View>
         </View>
-      </TouchableOpacity>
 
       {isExpanded && (
-        <View style={[styles.detailSection, { backgroundColor: colors.surface }]}>
+        <View style={[styles.detailSection, { borderTopColor: colors.muted }]}>
           {order.esim ? (
             <>
               <View style={styles.summaryRow}>
-                <Text style={[styles.summaryLabel, { color: colors.inactive }]}>
+                <Text style={[styles.summaryLabel, { color: labelColor }]}>
                   Data Remaining
                 </Text>
-                <Text style={[styles.summaryValue, { color: colors.text }]}>
+                <Text style={[styles.summaryValue, { color: colors.cardForeground }]}>
                   {remainingDataText}
                 </Text>
               </View>
@@ -194,7 +178,7 @@ export const OrderCard = ({
                 </View>
               ) : null}
               <View style={styles.summaryRow}>
-                <Text style={[styles.summaryLabel, { color: colors.inactive }]}>
+                <Text style={[styles.summaryLabel, { color: labelColor }]}>
                   Status
                 </Text>
                 <Text
@@ -213,11 +197,12 @@ export const OrderCard = ({
               label="LPA String"
               value={lpa}
               displayValue="Install using this Code in SIM settings"
-              valueColor={isDark ? "white" : undefined}
+              valueColor={colors.cardForeground}
               variant="inline"
             />
           ) : null}
 
+          {/* Same layout on every card: the main action filled on the left, Purchase Details outlined on the right. */}
           <View style={styles.actionRow}>
             {lpa && onInstall && canInstall ? (
               <TouchableOpacity
@@ -227,57 +212,66 @@ export const OrderCard = ({
                 <Ionicons name="download-outline" size={15} color="white" />
                 <Text style={styles.installBtnText}>Install eSIM</Text>
               </TouchableOpacity>
+            ) : isInstalled && esimWalletId ? (
+              <TouchableOpacity
+                onPress={openEsimWallet}
+                style={[styles.actionBtn, { backgroundColor: colors.primary }]}
+                accessibilityRole="button"
+              >
+                <Ionicons name="wallet-outline" size={15} color="white" />
+                <Text style={styles.installBtnText}>eSIM Wallet</Text>
+              </TouchableOpacity>
+            ) : isInstalled ? (
+              // esim.esimId (the onchain wallet address) is filled in only once the device
+              // wallet is deployed, so it can stay null for a while after install.
+              <View
+                style={[styles.actionBtn, { backgroundColor: colors.primary, opacity: 0.6 }]}
+                accessibilityLabel="eSIM wallet is being set up"
+              >
+                <ActivityIndicator size="small" color="white" />
+                <Text style={styles.installBtnText}>eSIM Wallet</Text>
+              </View>
             ) : null}
             <TouchableOpacity
               onPress={() => onShowDetails(lpa)}
-              style={[
-                styles.actionBtn,
-                !canInstall
-                  ? { backgroundColor: colors.primary }
-                  : { borderWidth: 1, borderColor: colors.muted },
-              ]}
+              style={[styles.actionBtn, styles.secondaryBtn, { borderColor: colors.cardForeground }]}
             >
-              <Ionicons
-                name="receipt-outline"
-                size={15}
-                color={!canInstall ? "white" : colors.text}
-              />
-              <Text
-                style={[
-                  !canInstall ? styles.installBtnText : styles.detailsBtnText,
-                  { color: !canInstall ? "white" : colors.text },
-                ]}
-              >
+              <Ionicons name="receipt-outline" size={15} color={colors.cardForeground} />
+              <Text style={[styles.detailsBtnText, { color: colors.cardForeground }]}>
                 Purchase Details
               </Text>
             </TouchableOpacity>
           </View>
-
-          {isInstalled && esimWalletId ? (
-            <TouchableOpacity
-              onPress={openEsimWallet}
-              style={[styles.walletBtn, { backgroundColor: colors.primary, borderWidth: 0 }]}
-              accessibilityRole="button"
-              accessibilityLabel="Open eSIM wallet"
-              hitSlop={6}
-            >
-              <Ionicons name="wallet-outline" size={18} color="white" />
-            </TouchableOpacity>
-          ) : isInstalled ? (
-            // esim.esimId (the on-chain wallet address) is backfilled only as
-            // part of device-wallet deployment during fulfilment, so it can
-            // stay null for a while after the eSIM itself is installed - show
-            // that it's in progress rather than silently showing nothing.
-            <View
-              style={[styles.walletBtn, { borderColor: colors.mutedForeground }]}
-              accessibilityLabel="eSIM wallet is being set up"
-            >
-              <ActivityIndicator size="small" color={colors.mutedForeground} />
-            </View>
-          ) : null}
         </View>
       )}
-
     </View>
+  );
+
+  // Pressable, not TouchableOpacity: the expand animation runs on release and on iOS
+  // it can stop TouchableOpacity's fade back, leaving the card dimmed.
+  return (
+    <Pressable
+      onPress={onToggle}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: isExpanded }}
+      style={styles.orderCardWrapper}
+    >
+      {displayItem && order.esim ? (
+        <ESIMItem
+          item={displayItem}
+          showBuyButton={false}
+          footer={footer}
+          title={<EsimLabelEditor doc={order.esim} color={colors.cardForeground} />}
+        />
+      ) : (
+        // Orders without a linked eSIM document get a plain card with the same footer.
+        <View style={[styles.fallbackCard, { backgroundColor: colors.card }]}>
+          <Text style={{ color: colors.cardForeground, fontWeight: "600" }}>
+            {order.planId ?? "Order"}
+          </Text>
+          {footer}
+        </View>
+      )}
+    </Pressable>
   );
 };

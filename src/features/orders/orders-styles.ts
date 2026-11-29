@@ -17,8 +17,13 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       flexWrap: "wrap",
       alignItems: "center",
       gap: 6,
-      paddingHorizontal: 4,
-      paddingBottom: 8,
+      marginTop: 4,
+    },
+    fallbackCard: {
+      borderRadius: 21,
+      padding: 16,
+      gap: 8,
+      marginTop: 16,
     },
     orderStatusBadge: {
       borderRadius: 8,
@@ -46,11 +51,9 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       marginBottom: 12,
     },
     detailSection: {
-      borderRadius: 12,
-      marginHorizontal: 4,
-      marginTop: 2,
-      marginBottom: 8,
-      padding: 14,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      marginTop: 12,
+      paddingTop: 8,
     },
     summaryRow: {
       flexDirection: "row",
@@ -84,25 +87,18 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       gap: 8,
       marginTop: 4,
     },
-    walletBtn: {
-      position: "absolute",
-      right: 14,
-      bottom: 14,
-      width: 46,
-      height: 40,
-      borderRadius: 10,
-      borderWidth: 1,
-      alignItems: "center",
-      justifyContent: "center",
-    },
+    // Both buttons share the row equally; a lone Purchase Details button fills it.
     actionBtn: {
-      width: "48%",
+      flex: 1,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "center",
       gap: 6,
       paddingVertical: 10,
       borderRadius: 10,
+    },
+    secondaryBtn: {
+      borderWidth: 1,
     },
     installBtnText: {
       color: "white",
@@ -111,7 +107,7 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
     },
     detailsBtnText: {
       fontSize: 14,
-      fontWeight: "500",
+      fontWeight: "600",
     },
     sectionHeader: {
       fontSize: 12,

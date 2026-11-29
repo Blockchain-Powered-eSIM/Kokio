@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, FlatList, RefreshControl, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, LayoutAnimation, RefreshControl, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -179,11 +179,13 @@ export default function OrdersScreen() {
                 order={item}
                 onInstall={openInstallation}
                 isExpanded={expandedId === getOrderKey(item)}
-                onToggle={() =>
+                onToggle={() => {
+                  // Animates the opening card growing and the previous one shrinking.
+                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
                   setExpandedId((prev) =>
                     prev === getOrderKey(item) ? null : getOrderKey(item),
-                  )
-                }
+                  );
+                }}
                 onShowDetails={(lpa) => {
                   setDetails({ order: item, lpa });
                   setDetailsVisible(true);
