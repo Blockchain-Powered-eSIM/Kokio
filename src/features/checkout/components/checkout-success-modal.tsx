@@ -111,6 +111,24 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
 });
 
+type Variant = NonNullable<CheckoutSuccessModalProps["variant"]>;
+
+// `message` is set only where the text is fixed; install and topup build theirs below.
+const VARIANT_COPY: Record<Variant, { title: string; message?: string; button: string }> = {
+  install:    { title: "Transaction Successful", button: "Install eSIM" },
+  topup:      { title: "Top-up Successful", button: "Done" },
+  processing: {
+    title:   "Payment Received",
+    message: "Your eSIM is still being prepared and will appear in Orders shortly.",
+    button:  "Go to Orders",
+  },
+  confirming: {
+    title:   "Confirming Payment",
+    message: "We're still confirming your payment. Check Orders for the result.",
+    button:  "Go to Orders",
+  },
+};
+
 const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   visible,
   loading = false,
@@ -162,8 +180,8 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
     </View>
   );
 
+  const copy = VARIANT_COPY[variant];
   const isConfirming = variant === "confirming";
-  const isStillProcessing = variant === "processing" || isConfirming;
 
   const successContent = (
     <>
@@ -176,21 +194,11 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
       </Animated.View>
 
       <ThemedText bold style={[styles.title, { color: textColor }]}>
-        {variant === "topup"
-          ? "Top-up Successful"
-          : variant === "processing"
-            ? "Payment Received"
-            : isConfirming
-              ? "Confirming Payment"
-              : "Transaction Successful"}
+        {copy.title}
       </ThemedText>
 
-      {isStillProcessing ? (
-        <ThemedText style={[styles.subtitle, { color: textColor }]}>
-          {isConfirming
-            ? "We're still confirming your payment. Check Orders for the result."
-            : "Your eSIM is still being prepared and will appear in Orders shortly."}
-        </ThemedText>
+      {copy.message ? (
+        <ThemedText style={[styles.subtitle, { color: textColor }]}>{copy.message}</ThemedText>
       ) : variant === "topup" ? (
         <ThemedText style={[styles.subtitle, { color: textColor }]}>
           {`Top-up of ${topupFromLabel ?? "your new plan"} is applied to ${topupToLabel ?? "your eSIM"}.`}
@@ -216,7 +224,7 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
       onPress={variant === "install" ? onInstallESIM : onDone}
     >
       <ThemedText style={[styles.installButtonText, { color: colors.ctaForeground }]}>
-        {variant === "install" ? "Install eSIM" : isStillProcessing ? "Go to Orders" : "Done"}
+        {copy.button}
       </ThemedText>
     </TouchableOpacity>
   );
