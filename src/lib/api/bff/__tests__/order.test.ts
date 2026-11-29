@@ -4,6 +4,7 @@
 import api from '@/lib/api/http-client';
 import {
   cancelOrder,
+  getOrderList,
   getOrderStatus,
   OrderNotFoundError,
   pollOrderStatus,
@@ -107,6 +108,14 @@ describe('previewOrder', () => {
     mockPost.mockResolvedValue(envelope(pricing));
     await expect(previewOrder(NEW_ESIM_REQUEST)).resolves.toEqual(pricing);
     expect(mockPost.mock.calls[0][0]).toBe('/order/preview');
+  });
+});
+
+describe('getOrderList', () => {
+  it('sends page and pageSize as the query', async () => {
+    mockGet.mockResolvedValue(envelope({ items: [] }));
+    await getOrderList(2, 25);
+    expect(mockGet).toHaveBeenCalledWith('/order/list', { page: 2, pageSize: 25 });
   });
 });
 

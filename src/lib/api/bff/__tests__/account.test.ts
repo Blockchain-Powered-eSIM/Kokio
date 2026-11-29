@@ -6,7 +6,7 @@
  */
 
 import api from '@/lib/api/http-client';
-import { getAccount } from '../account';
+import { getAccount, getCredit } from '../account';
 import { BffError } from '../errors';
 
 jest.mock('@/lib/api/http-client', () => ({
@@ -94,5 +94,13 @@ describe('getAccount', () => {
       mockGet.mockRejectedValue(err);
       await expect(getAccount()).rejects.toBe(err);
     });
+  });
+});
+
+describe('getCredit', () => {
+  it('sends page and pageSize as the query', async () => {
+    mockGet.mockResolvedValue({ success: true, correlationId: null, message: 'Success', data: {} });
+    await getCredit({ page: 2, pageSize: 20 });
+    expect(mockGet).toHaveBeenCalledWith('/account/credit', { page: 2, pageSize: 20 });
   });
 });

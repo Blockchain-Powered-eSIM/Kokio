@@ -69,7 +69,7 @@ export function cancelOrder(idempotencyKey: string): Promise<CancelOrderResponse
 
 export function getOrderList(page = 1, pageSize = 25): Promise<OrderListResponse> {
   return unwrapBffResponse<OrderListResponse>(
-    api.get('/order/list', { params: { page, pageSize } }),
+    api.get('/order/list', { page, pageSize }),
   );
 }
 

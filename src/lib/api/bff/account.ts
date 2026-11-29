@@ -26,7 +26,7 @@ export function getReferral(): Promise<ReferralResponse> {
 export function getCredit(
   params?: { page?: number; pageSize?: number },
 ): Promise<CreditHistoryResponse> {
-  return unwrapBffResponse<CreditHistoryResponse>(api.get('/account/credit', { params }));
+  return unwrapBffResponse<CreditHistoryResponse>(api.get('/account/credit', params));
 }
 
 /**
