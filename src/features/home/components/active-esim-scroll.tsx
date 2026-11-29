@@ -90,8 +90,11 @@ const createStyles = (colors: Palette) =>
       color: colors.cardForeground,
       textAlign: "center",
     },
+    // Same height for the install button and the data-remaining block, so cards in the row line up.
     footer: {
       marginTop: 8,
+      minHeight: 34,
+      justifyContent: "center",
     },
     quickInstallBtn: {
       alignSelf: "center",
