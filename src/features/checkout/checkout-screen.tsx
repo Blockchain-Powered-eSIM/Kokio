@@ -365,9 +365,9 @@ const Checkout = () => {
       <CheckoutSuccessModal
         visible={submit.showSuccessModal}
         loading={isCheckoutLoading}
-        variant={submit.topupSuccessInfo ? "topup" : "install"}
+        variant={submit.processingVariant ?? (submit.topupSuccessInfo ? "topup" : "install")}
         onInstallESIM={submit.handleInstallESIM}
-        onDone={submit.handleTopupDone}
+        onDone={submit.handleGoToOrders}
         topupFromLabel={submit.topupSuccessInfo?.fromLabel}
         topupToLabel={submit.topupSuccessInfo?.toLabel}
       />

@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 import * as Linking from 'expo-linking';
 
-import { pollOrderStatus, getOrderStatus, OrderNotFoundError } from '@/lib/api/bff/order';
+import { pollOrderStatus, getOrderStatus, OrderNotFoundError, OrderPollTimeoutError } from '@/lib/api/bff/order';
 import { createOrderSubmitter } from '../order-submitter';
 import { setSavedOrderPaymentStarted } from '../saved-order';
 import type { CreateOrderRequest, OrderPricing, OrderStatusResponse, PollUpdate } from '@/lib/api/bff/order';
@@ -96,6 +96,8 @@ async function pollToTerminal(
   onUpdate?: (update: PollUpdate) => void,
 ): Promise<OrderStatusResponse> {
   return pollOrderStatus(correlationId, { onUpdate }).catch((err) => {
+    // Checkout shows a timed-out order as still processing, not as a failure.
+    if (err instanceof OrderPollTimeoutError) throw err;
     const message = err instanceof OrderNotFoundError ? 'Order not found' : 'Order confirmation timed out';
     throw new OrderCreationError(message, correlationId);
   });

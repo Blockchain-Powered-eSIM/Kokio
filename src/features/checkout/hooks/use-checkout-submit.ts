@@ -6,7 +6,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { Esim } from "@/components/ui/esim-item";
 import { useToast } from "@/providers/toast-context";
 import { useKokio } from "@/hooks/use-kokio";
-import { isOrderSuccess, pollOrderStatus, TERMINAL_ORDER_STATUSES } from "@/lib/api/bff/order";
+import {
+  isOrderSuccess, isPaymentConfirmed, OrderPollTimeoutError, pollOrderStatus, TERMINAL_ORDER_STATUSES,
+} from "@/lib/api/bff/order";
 import type { CreateOrderRequest, CreateOrderResponse, OrderStatusResponse, PollUpdate } from "@/lib/api/bff/order";
 import { formatBffError } from "@/lib/api/bff/client";
 import { resolveBffErrorMessage } from "@/lib/api/bff/errors";
@@ -71,6 +73,7 @@ export function useCheckoutSubmit({
   const [pendingHelioOrder, setPendingHelioOrder]         = useState<CreateOrderResponse | null>(null);
   const [orderResponse, setOrderResponse]                 = useState<OrderStatusResponse | null>(null);
   const [topupSuccessInfo, setTopupSuccessInfo]           = useState<{ fromLabel: string; toLabel: string } | null>(null);
+  const [processingVariant, setProcessingVariant]         = useState<'processing' | 'confirming' | null>(null);
   const [showManualReviewModal, setShowManualReviewModal] = useState(false);
   const [failedOrderInfo, setFailedOrderInfo]             = useState<{
     orderStatus: string;
@@ -125,6 +128,7 @@ export function useCheckoutSubmit({
             }
           : null,
       );
+      setProcessingVariant(null);
       setShowSuccessModal(true);
       return;
     }
@@ -143,6 +147,16 @@ export function useCheckoutSubmit({
       'Order could not be completed. Please try again.';
     showMessage(msg, 'info');
   }, [queryClient, showMessage, eSimItem, buildTopupEsimLabel, onOrderCompleted]);
+
+  // The order outlived the wait but may still complete, so point to Orders instead of reporting a failure.
+  const showStillProcessing = useCallback((err: unknown): boolean => {
+    if (!(err instanceof OrderPollTimeoutError)) return false;
+    queryClient.invalidateQueries({ queryKey: [DEVICE_ORDERS_KEY] });
+    queryClient.invalidateQueries({ queryKey: [CREDIT_BALANCE_KEY] });
+    setProcessingVariant(isPaymentConfirmed(err.lastStatus) ? 'processing' : 'confirming');
+    setShowSuccessModal(true);
+    return true;
+  }, [queryClient]);
 
   const resetHelioState = useCallback(() => {
     setHelioChargeToken(null);
@@ -166,14 +180,18 @@ export function useCheckoutSubmit({
       setLoadingMessage('Checking payment status...');
       try {
         const finalOrder = cid
-          ? await pollOrderStatus(cid, { onUpdate: handlePollUpdate }).catch(() => null)
+          ? await pollOrderStatus(cid, { onUpdate: handlePollUpdate }).catch((err) => {
+              if (err instanceof OrderPollTimeoutError) throw err;
+              return null;
+            })
           : null;
         setIsCheckoutLoading(false);
         setLoadingMessage('');
         await handleOrderResult(finalOrder, cid);
-      } catch {
+      } catch (err) {
         setIsCheckoutLoading(false);
         setLoadingMessage('');
+        showStillProcessing(err);
       }
     };
     const appStateSub = AppState.addEventListener('change', (state) => {
@@ -182,7 +200,7 @@ export function useCheckoutSubmit({
     await WebBrowser.openBrowserAsync(url, { dismissButtonStyle: 'cancel' });
     appStateSub.remove();
     doPoll();
-  }, [handleOrderResult, handlePollUpdate]);
+  }, [handleOrderResult, handlePollUpdate, showStillProcessing]);
 
   const handleDeviceWalletPayment = useCallback(async (
     userOperations: { to: string; data: string }[],
@@ -224,10 +242,11 @@ export function useCheckoutSubmit({
         await untrack();
         return;
       }
+      if (showStillProcessing(err)) return;
       logger.error('DEVICE_WALLET_PAYMENT_FAILED', { err });
       showMessage(formatOnChainError(err, 'Could not complete the payment.'), 'info');
     }
-  }, [kokio.sdk, handlePollUpdate, handleOrderResult, showMessage, queryClient]);
+  }, [kokio.sdk, handlePollUpdate, handleOrderResult, showMessage, queryClient, showStillProcessing]);
 
   const handleCheckout = useCallback(async (override?: TopupSelection) => {
     const topupSelection = override ?? { applyAsTopup, compatibleTopUpEsimRef };
@@ -287,6 +306,11 @@ export function useCheckoutSubmit({
         setLoadingMessage('');
         return;
       }
+      if (showStillProcessing(err)) {
+        setIsCheckoutLoading(false);
+        setLoadingMessage('');
+        return;
+      }
       const errorCode = err instanceof OrderCreationError ? err.code : null;
       if (errorCode && MAPPED_ORDER_ERROR_CODES.has(errorCode)) {
         const message = resolveBffErrorMessage(errorCode);
@@ -315,7 +339,7 @@ export function useCheckoutSubmit({
   }, [
     selectedPaymentMethod, eSimItem, applyAsTopup, compatibleTopUpEsimRef, buildOrderRequest,
     createOrderMutation, handleOrderResult, handleBrowserPay, showMessage,
-    handleDeviceWalletPayment, refetchCredit, refreshPreview, onCodeRejected,
+    handleDeviceWalletPayment, refetchCredit, refreshPreview, onCodeRejected, showStillProcessing,
   ]);
 
   const handleInstallESIM = useCallback(() => {
@@ -332,7 +356,7 @@ export function useCheckoutSubmit({
     });
   }, [orderResponse]);
 
-  const handleTopupDone = useCallback(() => {
+  const handleGoToOrders = useCallback(() => {
     setShowSuccessModal(false);
     router.dismissAll();
     router.navigate("/(tabs)/orders");
@@ -346,8 +370,9 @@ export function useCheckoutSubmit({
     setLoadingMessage,
     showSuccessModal,
     topupSuccessInfo,
+    processingVariant,
     handleInstallESIM,
-    handleTopupDone,
+    handleGoToOrders,
     showManualReviewModal,
     failedOrderInfo,
     dismissManualReview: () => setShowManualReviewModal(false),

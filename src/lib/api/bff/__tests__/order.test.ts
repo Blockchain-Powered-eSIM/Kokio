@@ -186,4 +186,14 @@ describe('pollOrderStatus', () => {
 
     await assertion;
   });
+
+  it('reports the last status seen when it times out', async () => {
+    mockGet.mockResolvedValueOnce(status('PAYMENT_PENDING')).mockResolvedValue(status('VENDOR_PROCESSING'));
+
+    const poll = pollOrderStatus('key-123', { intervalMs: 1000, maxDurationMs: 3000 });
+    const assertion = expect(poll).rejects.toMatchObject({ lastStatus: 'VENDOR_PROCESSING' });
+    await jest.advanceTimersByTimeAsync(3000);
+
+    await assertion;
+  });
 });

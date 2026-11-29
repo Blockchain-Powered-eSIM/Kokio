@@ -26,8 +26,10 @@ interface CheckoutSuccessModalProps {
   visible: boolean;
   loading?: boolean;
   onClose?: () => void;
-  variant?: "install" | "topup";
+  /** `processing` and `confirming` are for an order still going when checkout stopped waiting. */
+  variant?: "install" | "topup" | "processing" | "confirming";
   onInstallESIM?: () => void;
+  /** Goes to Orders; used by every variant except `install`. */
   onDone?: () => void;
   /** Label of the plan just purchased, e.g. "United Arab Emirates · 7 Days · 1GB" — topup variant only. */
   topupFromLabel?: string;
@@ -160,21 +162,36 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
     </View>
   );
 
+  const isConfirming = variant === "confirming";
+  const isStillProcessing = variant === "processing" || isConfirming;
+
   const successContent = (
     <>
       <Animated.View style={[styles.successIcon, animatedIconStyle]}>
         <Ionicons
-          name="checkmark-circle"
+          name={isConfirming ? "alert-circle" : "checkmark-circle"}
           size={42}
-          color={colors.success}
+          color={isConfirming ? colors.warning : colors.success}
         />
       </Animated.View>
 
       <ThemedText bold style={[styles.title, { color: textColor }]}>
-        {variant === "topup" ? "Top-up Successful" : "Transaction Successful"}
+        {variant === "topup"
+          ? "Top-up Successful"
+          : variant === "processing"
+            ? "Payment Received"
+            : isConfirming
+              ? "Confirming Payment"
+              : "Transaction Successful"}
       </ThemedText>
 
-      {variant === "topup" ? (
+      {isStillProcessing ? (
+        <ThemedText style={[styles.subtitle, { color: textColor }]}>
+          {isConfirming
+            ? "We're still confirming your payment. Check Orders for the result."
+            : "Your eSIM is still being prepared and will appear in Orders shortly."}
+        </ThemedText>
+      ) : variant === "topup" ? (
         <ThemedText style={[styles.subtitle, { color: textColor }]}>
           {`Top-up of ${topupFromLabel ?? "your new plan"} is applied to ${topupToLabel ?? "your eSIM"}.`}
         </ThemedText>
@@ -196,10 +213,10 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   const actionButton = (
     <TouchableOpacity
       style={[styles.installButton, { backgroundColor: colors.ctaBackground, marginBottom: bottomInset }]}
-      onPress={variant === "topup" ? onDone : onInstallESIM}
+      onPress={variant === "install" ? onInstallESIM : onDone}
     >
       <ThemedText style={[styles.installButtonText, { color: colors.ctaForeground }]}>
-        {variant === "topup" ? "Done" : "Install eSIM"}
+        {variant === "install" ? "Install eSIM" : isStillProcessing ? "Go to Orders" : "Done"}
       </ThemedText>
     </TouchableOpacity>
   );

@@ -103,6 +103,22 @@ export class OrderNotFoundError extends Error {
   }
 }
 
+/** Thrown when polling gives up before the order settles. The order may still complete. */
+export class OrderPollTimeoutError extends Error {
+  /** The last status seen, or null when no status came back. */
+  readonly lastStatus: string | null;
+  constructor(lastStatus: string | null) {
+    super('Order confirmation timed out');
+    this.name = 'OrderPollTimeoutError';
+    this.lastStatus = lastStatus;
+  }
+}
+
+/** True once the backend has the payment, so only the eSIM is still pending. */
+export function isPaymentConfirmed(status: string | null): boolean {
+  return status != null && status !== 'CREATED' && status !== 'PAYMENT_PENDING';
+}
+
 export type PollUpdate =
   | { kind: 'status'; orderStatus: string }
   | { kind: 'retrying'; attempt: number; waitMs: number };
@@ -130,6 +146,7 @@ export async function pollOrderStatus(
   const deadline = Date.now() + maxDurationMs;
   let backoffMs = intervalMs;
   let retryAttempt = 0;
+  let lastStatus: string | null = null;
 
   while (Date.now() < deadline) {
     let status: OrderStatusResponse;
@@ -154,6 +171,7 @@ export async function pollOrderStatus(
 
     if (!status.orderId) throw new OrderNotFoundError();
     if (TERMINAL_ORDER_STATUSES.has(status.orderStatus)) return status;
+    lastStatus = status.orderStatus;
 
     onUpdate?.({ kind: 'status', orderStatus: status.orderStatus });
     backoffMs = intervalMs; // reset after any successful, non-throttled call
@@ -163,5 +181,5 @@ export async function pollOrderStatus(
     await new Promise<void>((r) => setTimeout(r, Math.min(intervalMs, remaining)));
   }
 
-  throw new Error('Order confirmation timed out');
+  throw new OrderPollTimeoutError(lastStatus);
 }

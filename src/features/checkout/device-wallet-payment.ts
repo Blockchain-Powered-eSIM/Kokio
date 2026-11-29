@@ -1,5 +1,5 @@
 import type { Kokio } from "kokio-sdk";
-import { pollOrderStatus, submitPaymentHash } from "@/lib/api/bff/order";
+import { OrderPollTimeoutError, pollOrderStatus, submitPaymentHash } from "@/lib/api/bff/order";
 import type { OrderStatusResponse, PollUpdate } from "@/lib/api/bff/order";
 import { logger } from "@/lib/logger";
 import { sendAndConfirmUserOperation } from "@/lib/chain/send-user-operation";
@@ -58,11 +58,17 @@ export async function waitForDeviceWalletOrder(
     });
   }, DEVICE_WALLET_PAYMENT_SUBMISSION_DELAY_MS);
 
-  const finalOrder = await pollOrderStatus(correlationId, {
-    onUpdate,
-    maxDurationMs: DEVICE_WALLET_PAYMENT_POLL_MAX_DURATION_MS,
-    intervalMs: DEVICE_WALLET_PAYMENT_POLL_INTERVAL_MS,
-  }).catch(() => null);
-  clearTimeout(fallbackTimer);
-  return finalOrder;
+  try {
+    return await pollOrderStatus(correlationId, {
+      onUpdate,
+      maxDurationMs: DEVICE_WALLET_PAYMENT_POLL_MAX_DURATION_MS,
+      intervalMs: DEVICE_WALLET_PAYMENT_POLL_INTERVAL_MS,
+    });
+  } catch (err) {
+    // Checkout shows a timed-out order as still processing.
+    if (err instanceof OrderPollTimeoutError) throw err;
+    return null;
+  } finally {
+    clearTimeout(fallbackTimer);
+  }
 }
