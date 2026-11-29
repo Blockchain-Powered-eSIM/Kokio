@@ -8,6 +8,8 @@ export type UseEsimCompatibilityParams = {
   eSimRef?: string;
 };
 
+const COMPATIBILITY_STALE_TIME = 5 * 60_000;
+
 type ExtraOptions = Omit<
   UseQueryOptions<CompatibilityResponse>,
   'queryKey' | 'queryFn'
@@ -31,6 +33,8 @@ export function useEsimCompatibility(
     queryKey: [ESIM_COMPATIBILITY_KEY, params.planId, params.eSimRef],
     queryFn:  () => checkEsimCompatibility({ planId: params.planId } as CheckCompatibilityParams, params.eSimRef),
     enabled:  (options?.enabled ?? true) && !!params.planId,
+    // The answer changes only when the user's eSIMs do, and a purchase clears it.
+    staleTime: COMPATIBILITY_STALE_TIME,
     ...options,
   });
 
