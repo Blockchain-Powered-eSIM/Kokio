@@ -180,7 +180,7 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
     </View>
   );
 
-  const text = CHECKOUT_POPUP_TEXT[variant];
+  const popup = CHECKOUT_POPUP_TEXT[variant];
   const isConfirming = variant === "confirming";
 
   const successContent = (
@@ -194,11 +194,11 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
       </Animated.View>
 
       <ThemedText bold style={[styles.title, { color: textColor }]}>
-        {text.title}
+        {popup.title}
       </ThemedText>
 
-      {text.message ? (
-        <ThemedText style={[styles.subtitle, { color: textColor }]}>{text.message}</ThemedText>
+      {popup.message ? (
+        <ThemedText style={[styles.subtitle, { color: textColor }]}>{popup.message}</ThemedText>
       ) : variant === "topup" ? (
         <ThemedText style={[styles.subtitle, { color: textColor }]}>
           {`Top-up of ${topupFromLabel ?? "your new plan"} is applied to ${topupToLabel ?? "your eSIM"}.`}
@@ -224,7 +224,7 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
       onPress={variant === "install" ? onInstallESIM : onDone}
     >
       <ThemedText style={[styles.installButtonText, { color: colors.ctaForeground }]}>
-        {text.button}
+        {popup.button}
       </ThemedText>
     </TouchableOpacity>
   );
