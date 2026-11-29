@@ -64,12 +64,13 @@ beforeEach(() => {
 // ─── getCatalogue ─────────────────────────────────────────────────────────────
 
 describe('getCatalogue', () => {
-  it('calls api.get with /catalogue as a public request', async () => {
+  // Jest runs with __DEV__ true, so the dev-only VENDOR1 filter is expected here.
+  it('calls api.get with /catalogue as a public request, limited to VENDOR1 in dev', async () => {
     mockGet.mockResolvedValue(catalogueEnvelope());
     await getCatalogue({ serviceRegionCode: 'US' });
     expect(mockGet).toHaveBeenCalledWith(
       '/catalogue',
-      { serviceRegionCode: 'US' },
+      { serviceRegionCode: 'US', vendor: 'VENDOR1' },
       expect.objectContaining({ skipAuth: true }),
     );
   });

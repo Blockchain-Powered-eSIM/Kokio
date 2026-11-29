@@ -12,13 +12,17 @@ export type { GetCatalogueParams, CatalogueResponse, ServiceRegionsResponse };
 
 // ─── Catalogue plans ──────────────────────────────────────────────────────────
 
-/* FOR DEVELOPMENT ONLY USE CATALOGUE WITH VENDOR1 filter*/
-// export function getCatalogue(params: GetCatalogueParams): Promise<CatalogueResponse> {
-//   return unwrapBffResponse(api.get('/catalogue', { ...params, vendor: 'VENDOR1' } as Record<string, unknown>, { ...api.getConfig(), skipAuth: true }));
-// }
+// Dev builds show only VENDOR1 plans: it is the only vendor with a sandbox, so a VENDOR2
+// plan bought while testing would issue a real eSIM.
+const DEV_CATALOGUE_FILTER: Partial<GetCatalogueParams> = __DEV__ ? { vendor: 'VENDOR1' } : {};
 
 export function getCatalogue(params: GetCatalogueParams): Promise<CatalogueResponse> {
-  return unwrapBffResponse(api.get('/catalogue', params as Record<string, unknown>, { ...api.getConfig(), skipAuth: true }));
+  return unwrapBffResponse(
+    api.get('/catalogue', { ...params, ...DEV_CATALOGUE_FILTER } as Record<string, unknown>, {
+      ...api.getConfig(),
+      skipAuth: true,
+    }),
+  );
 }
 
 const CATALOGUE_PAGE_SIZE = 250;
