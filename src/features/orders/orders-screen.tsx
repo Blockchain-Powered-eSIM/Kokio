@@ -226,11 +226,7 @@ export default function OrdersScreen() {
             onEndReached={loadMore}
             onEndReachedThreshold={0.5}
             ListFooterComponent={
-              isLoadingMore ? (
-                <ActivityIndicator style={{ marginVertical: 16 }} color={colors.text} />
-              ) : (
-                <Text style={[styles.refreshHint, !isDark && { color: colors.text }]}>Swipe down to refresh</Text>
-              )
+              isLoadingMore ? <ActivityIndicator style={{ marginVertical: 16 }} color={colors.text} /> : undefined
             }
             refreshControl={
               <RefreshControl
