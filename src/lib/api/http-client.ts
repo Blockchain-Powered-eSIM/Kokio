@@ -157,7 +157,7 @@ instance.interceptors.request.use(async (config: InternalAxiosRequestConfig) => 
 
 // ── Response interceptor ──────────────────────────────────────────────────────
 // Success: cache BFF nonce + unwrap .data.
-// 401 INVALID_TOKEN   (3): refresh once, retry.
+// 401 INVALID_TOKEN or TOKEN_EXPIRED (3): refresh once, retry.
 // 401 STEP_UP_REQUIRED(4): wait for step-up, retry.
 // 401 use_dpop_nonce  (5): nonce cached above, retry.
 // Refresh failure     (6): clear tokens, dispatch UNAUTHENTICATED.
@@ -223,7 +223,12 @@ instance.interceptors.response.use(
     }
 
     // 3. Invalid / expired token — refresh once, retry with new AT.
-    if (body?.code === 'INVALID_TOKEN' || wwwAuth.includes('invalid_token')) {
+    // The BFF sends TOKEN_EXPIRED without a WWW-Authenticate header.
+    if (
+      body?.code === 'INVALID_TOKEN' ||
+      body?.code === 'TOKEN_EXPIRED' ||
+      wwwAuth.includes('invalid_token')
+    ) {
       try {
         await refreshAccessToken();
         return instance(cfg);

@@ -195,3 +195,19 @@ describe('401 body code: INVALID_TOKEN — refresh fails', () => {
     expect(router.replace as jest.Mock).toHaveBeenCalledWith('/');
   });
 });
+
+describe('401 body code: TOKEN_EXPIRED', () => {
+  it('refreshes once and retries the original request', async () => {
+    const instance = getInstanceMock();
+    const error    = make401({ code: 'TOKEN_EXPIRED' });
+
+    (refreshAccessToken as jest.Mock).mockResolvedValueOnce(undefined);
+    instance.mockResolvedValueOnce({ ok: true });
+
+    await expect(getResErrorHandler()(error)).resolves.toEqual({ ok: true });
+
+    expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(instance).toHaveBeenCalledWith(expect.objectContaining({ _retried: true }));
+    expect(mockClearTokens).not.toHaveBeenCalled();
+  });
+});
