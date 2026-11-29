@@ -114,7 +114,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
 type Variant = NonNullable<CheckoutSuccessModalProps["variant"]>;
 
 // `message` is set only where the text is fixed; install and topup build theirs below.
-const VARIANT_COPY: Record<Variant, { title: string; message?: string; button: string }> = {
+const CHECKOUT_POPUP_TEXT: Record<Variant, { title: string; message?: string; button: string }> = {
   install:    { title: "Transaction Successful", button: "Install eSIM" },
   topup:      { title: "Top-up Successful", button: "Done" },
   processing: {
@@ -180,7 +180,7 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
     </View>
   );
 
-  const copy = VARIANT_COPY[variant];
+  const text = CHECKOUT_POPUP_TEXT[variant];
   const isConfirming = variant === "confirming";
 
   const successContent = (
@@ -194,11 +194,11 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
       </Animated.View>
 
       <ThemedText bold style={[styles.title, { color: textColor }]}>
-        {copy.title}
+        {text.title}
       </ThemedText>
 
-      {copy.message ? (
-        <ThemedText style={[styles.subtitle, { color: textColor }]}>{copy.message}</ThemedText>
+      {text.message ? (
+        <ThemedText style={[styles.subtitle, { color: textColor }]}>{text.message}</ThemedText>
       ) : variant === "topup" ? (
         <ThemedText style={[styles.subtitle, { color: textColor }]}>
           {`Top-up of ${topupFromLabel ?? "your new plan"} is applied to ${topupToLabel ?? "your eSIM"}.`}
@@ -224,7 +224,7 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
       onPress={variant === "install" ? onInstallESIM : onDone}
     >
       <ThemedText style={[styles.installButtonText, { color: colors.ctaForeground }]}>
-        {copy.button}
+        {text.button}
       </ThemedText>
     </TouchableOpacity>
   );
