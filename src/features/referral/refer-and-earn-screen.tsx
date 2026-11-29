@@ -1,6 +1,8 @@
 import React, { useCallback } from "react";
 import {
   ActivityIndicator,
+  RefreshControl,
+  ScrollView,
   Share,
   StyleSheet,
   TouchableOpacity,
@@ -16,6 +18,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
+import { useCooldownRefresh } from "@/hooks/use-cooldown-refresh";
 import type { Palette } from "@/theme/colors";
 import { useReferral } from "./hooks/use-referral";
 import { heldCreditCents, useCreditBalance } from "./hooks/use-credit-history";
@@ -112,6 +115,14 @@ export default function ReferAndEarnModal() {
   const credit = useCreditBalance();
   const { copied, copy } = useCopyFeedback();
 
+  const { refetch: refetchReferral } = referral;
+  const { refetch: refetchCredit } = credit;
+  const refreshReferral = useCallback(
+    () => Promise.all([refetchReferral(), refetchCredit()]),
+    [refetchReferral, refetchCredit],
+  );
+  const { refreshing, onRefresh } = useCooldownRefresh(refreshReferral);
+
   const code = referral.data?.referralCode;
   const held = credit.data ? heldCreditCents(credit.data) : 0;
   const successTextColor = isDark ? colors.success : LIGHT_SUCCESS_TEXT;
@@ -172,7 +183,10 @@ export default function ReferAndEarnModal() {
           </TouchableOpacity>
         </View>
       ) : (
-        <View style={styles.content}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} />}
+        >
           <View style={styles.heroCard}>
             <LinearGradient
               colors={[colors.primary + "1f", colors.surfaceElevated]}
@@ -259,7 +273,7 @@ export default function ReferAndEarnModal() {
               store credit once their order completes.
             </ThemedText>
           </View>
-        </View>
+        </ScrollView>
       )}
     </SafeAreaView>
   );

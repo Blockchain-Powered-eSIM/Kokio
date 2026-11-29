@@ -23,6 +23,9 @@ export type DeviceWalletPaymentAsset =
 // Dev builds pay with the test token, so start there.
 export const DEFAULT_DEVICE_WALLET_PAYMENT_ASSET: DeviceWalletPaymentAsset = __DEV__ ? "USDCt" : "USDC";
 
+// Minimum gap between two pull-to-refresh requests on the same screen.
+export const PULL_REFRESH_COOLDOWN_MS = 30_000;
+
 export const PROMO_CODE_PATTERN = /^[A-Za-z0-9]{4,16}$/;
 
 // Display copy for the platform biometric, e.g. "Your Kokio wallet lives on this
