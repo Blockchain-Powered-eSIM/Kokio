@@ -18,7 +18,7 @@ import {
   base64url,
   type JWK,
 } from 'jose';
-import { buildDpopProof, syncDpopClock } from '../dpop-proof';
+import { buildDpopProof, syncClockOnStaleProof } from '../dpop-proof';
 import type { DpopKeyPair } from '../dpop-keystore';
 
 // ─── Mock getDpopKeyPair ──────────────────────────────────────────────────────
@@ -105,20 +105,24 @@ describe('proof structure — payload claims', () => {
     expect(payload.iat).toBeLessThanOrEqual(after);
   });
 
-  it('iat follows the server clock once synced from a Date header', async () => {
+  it('iat follows the server clock after a stale-proof rejection', async () => {
     const twoHoursAhead = new Date(Date.now() + 2 * 3_600_000).toUTCString();
-    syncDpopClock(twoHoursAhead);
+    expect(syncClockOnStaleProof('DPOP_PROOF_STALE', twoHoursAhead)).toBe(true);
     const proof = await buildDpopProof({ htu: 'https://auth.kokio.app/v2/auth/token', htm: 'POST' });
     // Read without verifying: jwtVerify rejects an iat in the future.
     const { iat } = decodeJwt(proof);
-    syncDpopClock(new Date().toUTCString());
+    syncClockOnStaleProof('DPOP_PROOF_STALE', new Date().toUTCString());
 
     const expected = Math.floor(Date.now() / 1000) + 2 * 3_600;
     expect(Math.abs((iat as number) - expected)).toBeLessThanOrEqual(2);
   });
 
-  it('ignores a Date header it cannot parse', async () => {
-    syncDpopClock('not a date');
+  it('leaves the clock alone for other errors, a missing date or an unparseable one', async () => {
+    const later = new Date(Date.now() + 3_600_000).toUTCString();
+    expect(syncClockOnStaleProof('INVALID_TOKEN', later)).toBe(false);
+    expect(syncClockOnStaleProof('DPOP_PROOF_STALE', null)).toBe(false);
+    expect(syncClockOnStaleProof('DPOP_PROOF_STALE', 'not a date')).toBe(false);
+
     const before = Math.floor(Date.now() / 1000);
     const proof = await buildDpopProof({ htu: 'https://auth.kokio.app/v2/auth/token', htm: 'POST' });
     const { iat } = decodeJwt(proof);

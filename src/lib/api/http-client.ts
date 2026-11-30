@@ -7,7 +7,7 @@ import { logger } from '@/lib/logger';
 
 import { Config } from '@/lib/config';
 import { useAuthStore } from '@/lib/auth/auth-store';
-import { buildDpopProof, syncDpopClock } from '@/lib/auth/dpop-proof';
+import { buildDpopProof, syncClockOnStaleProof } from '@/lib/auth/dpop-proof';
 import { refreshAccessToken, TokenFamilyRevokedError } from '@/lib/auth/refresh';
 import { StepUpCancelledError } from '@/lib/auth/errors';
 import { markAccountDeleted } from '@/lib/auth/account-deleted';
@@ -208,9 +208,7 @@ instance.interceptors.response.use(
     }
 
     // 7. The device clock is too far from the server's. Align proofs to the server time and retry.
-    const serverDate = error.response?.headers?.['date'] as string | undefined;
-    if (body?.code === 'DPOP_PROOF_STALE' && serverDate) {
-      syncDpopClock(serverDate);
+    if (syncClockOnStaleProof(body?.code, error.response?.headers?.['date'] as string | undefined)) {
       return instance(cfg);
     }
 

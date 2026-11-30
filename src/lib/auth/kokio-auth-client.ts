@@ -3,6 +3,7 @@ import { Config } from '@/lib/config';
 import { v4 as uuidv4 } from 'uuid';
 import { AuthError } from './errors';
 import { logger } from '@/lib/logger';
+import { syncClockOnStaleProof } from './dpop-proof';
 
 // ─── Re-export generated types consumed across the auth layer ────────────────
 
@@ -83,6 +84,12 @@ function computeHtu(base: string, path: string): string {
   }
 }
 
+// Reads a clone so the caller can still read the original body.
+async function readErrorCode(res: Response): Promise<string | undefined> {
+  const body = (await res.clone().json().catch(() => null)) as { code?: string } | null;
+  return body?.code;
+}
+
 async function authFetch<T>(
   path: string,
   method: Method,
@@ -143,6 +150,10 @@ async function authFetch<T>(
       if (wwwAuth.includes('use_dpop_nonce')) {
         if (attempt === 1) throw new DpopNonceError();
         continue; // retry — next iteration picks up freshNonce from cache
+      }
+      // The device clock is too far from the server's. Align proofs to the server time and retry once.
+      if (attempt === 0 && syncClockOnStaleProof(await readErrorCode(res), res.headers.get('Date'))) {
+        continue;
       }
     }
 

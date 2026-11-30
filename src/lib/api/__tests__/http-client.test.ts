@@ -13,7 +13,7 @@ import {
 } from '@/lib/api/http-client';
 import { useAuthStore }     from '@/lib/auth/auth-store';
 import { refreshAccessToken } from '@/lib/auth/refresh';
-import { syncDpopClock }     from '@/lib/auth/dpop-proof';
+import { syncClockOnStaleProof } from '@/lib/auth/dpop-proof';
 import { StepUpCancelledError } from '@/lib/auth/errors';
 import { router }           from 'expo-router';
 
@@ -52,7 +52,8 @@ jest.mock('@/lib/config',   () => ({ Config: { API_BASE_URL: 'https://api.test.k
 
 jest.mock('@/lib/auth/dpop-proof', () => ({
   buildDpopProof: jest.fn().mockResolvedValue('mock-dpop-proof'),
-  syncDpopClock:  jest.fn(),
+  syncClockOnStaleProof: jest.fn((code: string | undefined, date: string | undefined) =>
+    code === 'DPOP_PROOF_STALE' && !!date),
 }));
 
 jest.mock('@/lib/auth/refresh', () => {
@@ -208,7 +209,7 @@ describe('401 body code: DPOP_PROOF_STALE', () => {
 
     await expect(getResErrorHandler()(error)).resolves.toEqual({ ok: true });
 
-    expect(syncDpopClock).toHaveBeenCalledWith(serverDate);
+    expect(syncClockOnStaleProof).toHaveBeenCalledWith('DPOP_PROOF_STALE', serverDate);
     expect(instance).toHaveBeenCalledWith(expect.objectContaining({ _retried: true }));
     expect(mockClearTokens).not.toHaveBeenCalled();
   });

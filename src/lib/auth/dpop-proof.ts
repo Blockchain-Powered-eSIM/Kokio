@@ -22,12 +22,21 @@ export type BuildDpopProofParams = {
 // 60 s off its own clock, so a phone with a wrong clock would fail every authenticated call.
 let clockOffsetSeconds = 0;
 
-/** Aligns future proofs to the server clock, from a response's HTTP `Date` header. Ignores an unparseable date. */
-export function syncDpopClock(serverDate: string): void {
+/**
+ * On a `DPOP_PROOF_STALE` rejection, aligns future proofs to the server clock from the response's
+ * HTTP `Date` header. Returns true when the clock was synced and the request should be retried.
+ * Shared by the BFF client and the auth server client.
+ */
+export function syncClockOnStaleProof(
+  errorCode: string | undefined,
+  serverDate: string | null | undefined,
+): boolean {
+  if (errorCode !== 'DPOP_PROOF_STALE' || !serverDate) return false;
   const serverMs = Date.parse(serverDate);
-  if (Number.isNaN(serverMs)) return;
+  if (Number.isNaN(serverMs)) return false;
   clockOffsetSeconds = Math.round((serverMs - Date.now()) / 1_000);
   logger.debug('DPOP_CLOCK_SYNCED', { clockOffsetSeconds });
+  return true;
 }
 
 /**

@@ -20,13 +20,14 @@ function makeHeaders(map: Record<string, string>) {
   };
 }
 
-function makeResponse(status: number, body: unknown, headers: Record<string, string> = {}) {
+function makeResponse(status: number, body: unknown, headers: Record<string, string> = {}): Response {
   return {
     status,
     ok: status >= 200 && status < 300,
     headers: makeHeaders({ 'content-type': 'application/json', ...headers }),
     json: () => Promise.resolve(body),
     text: () => Promise.resolve(JSON.stringify(body)),
+    clone: () => makeResponse(status, body, headers),
   } as unknown as Response;
 }
 
@@ -55,6 +56,31 @@ function freshClient() {
 }
 
 // ─── Tests ───────────────────────────────────────────────────────────────────
+
+describe('DPoP clock skew: retry on DPOP_PROOF_STALE', () => {
+  it('syncs the proof clock from the Date header and retries once', async () => {
+    const { kokioAuthClient } = freshClient();
+    const { syncClockOnStaleProof } = require('../dpop-proof') as typeof import('../dpop-proof');
+    const stale = makeResponse(401, { success: false, code: 'DPOP_PROOF_STALE' }, {
+      date: new Date(Date.now() + 3_600_000).toUTCString(),
+    });
+
+    const mockFetch = jest.fn().mockResolvedValueOnce(stale).mockResolvedValueOnce(success());
+    global.fetch = mockFetch;
+    const buildProof = jest.fn(async () => 'proof');
+
+    const result = await kokioAuthClient.token(
+      { grant_type: 'authorization_code', code: 'c', redirect_uri: 'kokio://callback', code_verifier: 'v'.repeat(43) },
+      buildProof,
+    );
+
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    expect(buildProof).toHaveBeenCalledTimes(2);
+    expect(result).toEqual(SUCCESS_BODY);
+    // Put the module clock back for later tests in this file.
+    syncClockOnStaleProof('DPOP_PROOF_STALE', new Date().toUTCString());
+  });
+});
 
 describe('DPoP nonce: retry on use_dpop_nonce challenge', () => {
   it('retries once and succeeds when server issues a nonce on first attempt', async () => {
