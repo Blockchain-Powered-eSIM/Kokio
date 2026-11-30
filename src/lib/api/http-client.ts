@@ -7,7 +7,7 @@ import { logger } from '@/lib/logger';
 
 import { Config } from '@/lib/config';
 import { useAuthStore } from '@/lib/auth/auth-store';
-import { buildDpopProof } from '@/lib/auth/dpop-proof';
+import { buildDpopProof, syncDpopClock } from '@/lib/auth/dpop-proof';
 import { refreshAccessToken, TokenFamilyRevokedError } from '@/lib/auth/refresh';
 import { StepUpCancelledError } from '@/lib/auth/errors';
 import { markAccountDeleted } from '@/lib/auth/account-deleted';
@@ -161,6 +161,7 @@ instance.interceptors.request.use(async (config: InternalAxiosRequestConfig) => 
 // 401 STEP_UP_REQUIRED(4): wait for step-up, retry.
 // 401 use_dpop_nonce  (5): nonce cached above, retry.
 // Refresh failure     (6): clear tokens, dispatch UNAUTHENTICATED.
+// 401 DPOP_PROOF_STALE(7): sync the proof clock from the Date header, retry.
 instance.interceptors.response.use(
   (res: AxiosResponse) => {
     // Proactively cache any BFF-issued nonce for the next request.
@@ -203,6 +204,13 @@ instance.interceptors.response.use(
 
     // 5. DPoP nonce challenge from BFF — nonce is now cached, retry re-builds proof.
     if (wwwAuth.includes('use_dpop_nonce')) {
+      return instance(cfg);
+    }
+
+    // 7. The device clock is too far from the server's. Align proofs to the server time and retry.
+    const serverDate = error.response?.headers?.['date'] as string | undefined;
+    if (body?.code === 'DPOP_PROOF_STALE' && serverDate) {
+      syncDpopClock(serverDate);
       return instance(cfg);
     }
 

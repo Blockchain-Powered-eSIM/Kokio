@@ -13,6 +13,7 @@ import {
 } from '@/lib/api/http-client';
 import { useAuthStore }     from '@/lib/auth/auth-store';
 import { refreshAccessToken } from '@/lib/auth/refresh';
+import { syncDpopClock }     from '@/lib/auth/dpop-proof';
 import { StepUpCancelledError } from '@/lib/auth/errors';
 import { router }           from 'expo-router';
 
@@ -51,6 +52,7 @@ jest.mock('@/lib/config',   () => ({ Config: { API_BASE_URL: 'https://api.test.k
 
 jest.mock('@/lib/auth/dpop-proof', () => ({
   buildDpopProof: jest.fn().mockResolvedValue('mock-dpop-proof'),
+  syncDpopClock:  jest.fn(),
 }));
 
 jest.mock('@/lib/auth/refresh', () => {
@@ -193,6 +195,22 @@ describe('401 body code: INVALID_TOKEN — refresh fails', () => {
     expect(mockClearTokens).toHaveBeenCalledTimes(1);
     expect(mockUnauthHandler).toHaveBeenCalledTimes(1);
     expect(router.replace as jest.Mock).toHaveBeenCalledWith('/');
+  });
+});
+
+describe('401 body code: DPOP_PROOF_STALE', () => {
+  it('syncs the proof clock from the Date header and retries once', async () => {
+    const instance = getInstanceMock();
+    const error    = make401({ code: 'DPOP_PROOF_STALE' });
+    const serverDate = 'Mon, 30 Nov 2026 10:00:00 GMT';
+    (error.response.headers as Record<string, string>)['date'] = serverDate;
+    instance.mockResolvedValueOnce({ ok: true });
+
+    await expect(getResErrorHandler()(error)).resolves.toEqual({ ok: true });
+
+    expect(syncDpopClock).toHaveBeenCalledWith(serverDate);
+    expect(instance).toHaveBeenCalledWith(expect.objectContaining({ _retried: true }));
+    expect(mockClearTokens).not.toHaveBeenCalled();
   });
 });
 

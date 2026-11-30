@@ -18,6 +18,18 @@ export type BuildDpopProofParams = {
   accessToken?: string;
 };
 
+// Server time minus device time, in seconds. The BFF rejects a proof whose iat is more than
+// 60 s off its own clock, so a phone with a wrong clock would fail every authenticated call.
+let clockOffsetSeconds = 0;
+
+/** Aligns future proofs to the server clock, from a response's HTTP `Date` header. Ignores an unparseable date. */
+export function syncDpopClock(serverDate: string): void {
+  const serverMs = Date.parse(serverDate);
+  if (Number.isNaN(serverMs)) return;
+  clockOffsetSeconds = Math.round((serverMs - Date.now()) / 1_000);
+  logger.debug('DPOP_CLOCK_SYNCED', { clockOffsetSeconds });
+}
+
 /**
  * Builds a fresh DPoP proof JWT (compact JWS) for one outgoing request.
  *
@@ -52,6 +64,6 @@ export async function buildDpopProof({
 
   return new SignJWT(payload)
     .setProtectedHeader({ typ: 'dpop+jwt', alg: 'ES256', jwk: publicJwk })
-    .setIssuedAt()
+    .setIssuedAt(Math.floor(Date.now() / 1_000) + clockOffsetSeconds)
     .sign(privateKey);
 }

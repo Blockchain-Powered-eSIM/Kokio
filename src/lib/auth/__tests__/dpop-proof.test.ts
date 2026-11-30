@@ -14,10 +14,11 @@ import {
   importJWK,
   jwtVerify,
   decodeProtectedHeader,
+  decodeJwt,
   base64url,
   type JWK,
 } from 'jose';
-import { buildDpopProof } from '../dpop-proof';
+import { buildDpopProof, syncDpopClock } from '../dpop-proof';
 import type { DpopKeyPair } from '../dpop-keystore';
 
 // ─── Mock getDpopKeyPair ──────────────────────────────────────────────────────
@@ -102,6 +103,26 @@ describe('proof structure — payload claims', () => {
     expect(typeof payload.iat).toBe('number');
     expect(payload.iat).toBeGreaterThanOrEqual(before);
     expect(payload.iat).toBeLessThanOrEqual(after);
+  });
+
+  it('iat follows the server clock once synced from a Date header', async () => {
+    const twoHoursAhead = new Date(Date.now() + 2 * 3_600_000).toUTCString();
+    syncDpopClock(twoHoursAhead);
+    const proof = await buildDpopProof({ htu: 'https://auth.kokio.app/v2/auth/token', htm: 'POST' });
+    // Read without verifying: jwtVerify rejects an iat in the future.
+    const { iat } = decodeJwt(proof);
+    syncDpopClock(new Date().toUTCString());
+
+    const expected = Math.floor(Date.now() / 1000) + 2 * 3_600;
+    expect(Math.abs((iat as number) - expected)).toBeLessThanOrEqual(2);
+  });
+
+  it('ignores a Date header it cannot parse', async () => {
+    syncDpopClock('not a date');
+    const before = Math.floor(Date.now() / 1000);
+    const proof = await buildDpopProof({ htu: 'https://auth.kokio.app/v2/auth/token', htm: 'POST' });
+    const { iat } = decodeJwt(proof);
+    expect(Math.abs((iat as number) - before)).toBeLessThanOrEqual(2);
   });
 
   it('jti is present and is a non-empty string', async () => {
