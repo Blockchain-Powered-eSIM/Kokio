@@ -74,16 +74,9 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       fontSize: 13,
       fontWeight: "600",
     },
-    usageBarTrack: {
-      height: 8,
-      borderRadius: 4,
-      overflow: "hidden",
+    usageBar: {
       marginTop: -2,
       marginBottom: 6,
-    },
-    usageBarFill: {
-      height: 8,
-      borderRadius: 4,
     },
     actionRow: {
       alignSelf: "stretch",

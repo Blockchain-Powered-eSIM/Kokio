@@ -16,6 +16,7 @@ import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import type { ESimDocument, ESimUsage } from "@/lib/api/bff/esim";
 import { esimDocToDisplayItem, remainingData } from "@/features/esim/esim-display";
 import { appleInstallUrl, buildLpa, openInstallation } from "@/features/esim/esim-install";
+import { UsageBar } from "@/features/esim/components/usage-bar";
 import { logger } from "@/lib/logger";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -114,15 +115,8 @@ const createStyles = (colors: Palette) =>
       fontSize: 13,
       fontWeight: "600",
     },
-    usageBarTrack: {
-      height: 8,
-      borderRadius: 4,
-      overflow: "hidden",
+    usageBar: {
       marginTop: 6,
-    },
-    usageBarFill: {
-      height: 8,
-      borderRadius: 4,
     },
   });
 
@@ -155,18 +149,6 @@ const HomeEsimCard = ({
   const isInstalled = doc.activationStatus === "INSTALLED";
   const lpa = buildLpa(doc);
   const remaining = remainingData(doc, { usage, isLoading: usageLoading, isError: usageIsError });
-
-  // Usage bar: green above 40% remaining, amber above 15%, red below.
-  const usageRatio = usage?.remaining && usage?.total ? usage.remaining / usage.total : null;
-  const usageBarColor =
-    usageRatio == null
-      ? colors.primary
-      : usageRatio > 0.4
-        ? colors.success
-        : usageRatio > 0.15
-          ? colors.warning
-          : colors.destructive;
-  const usageFillPct = usageRatio == null ? 0 : Math.min(100, usageRatio * 100);
 
   const handleQuickInstall = async () => {
     if (!lpa) return;
@@ -213,16 +195,7 @@ const HomeEsimCard = ({
           </TouchableOpacity>
         ) : null}
       </View>
-      {remaining.isLive && !usage?.isUnlimited && usage?.remaining != null && usage?.total != null ? (
-        <View style={[styles.usageBarTrack, { backgroundColor: colors.muted }]}>
-          <View
-            style={[
-              styles.usageBarFill,
-              { width: `${usageFillPct}%`, backgroundColor: usageBarColor },
-            ]}
-          />
-        </View>
-      ) : null}
+      {remaining.isLive ? <UsageBar usage={usage} style={styles.usageBar} /> : null}
     </View>
   ) : !lpa ? null : Platform.OS === "ios" ? (
     <TouchableOpacity
