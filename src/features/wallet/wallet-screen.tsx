@@ -23,7 +23,7 @@ import { useWalletActivityFeed } from './hooks/use-wallet-activity-feed';
 import { esimDisplayName, esimDocToDisplayItem } from '@/features/esim/esim-display';
 import type { ESimDocument } from '@/lib/api/bff/esim';
 import CountryFlag, { type CoverageType } from '@/components/ui/country-flag';
-import { shortenAddress } from './address';
+import { TransactionRow } from './components/transaction-row';
 import { logger } from '@/lib/logger';
 import { setPreferredCheckoutPaymentMethod } from '@/features/checkout/checkout-intent';
 import { RADIO_KEYS } from '@/lib/constants/app';
@@ -353,27 +353,9 @@ const WalletPage = () => {
           </View>
           {transactions.length > 0 ?
             <View className='flex-1 gap-y-6 mt-5 mb-3'>
-              {transactions.map((tr, index) => {
-                return (
-                  <View key={index} className='flex-row items-center justify-between  mx-5 '>
-                    <View className='flex-row items-center'>
-                      <Image source={tr.icon} className='h-[48px] w-[48px]  ' />
-                      <View className='flex-col items-start ml-3 '>
-                        <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} variant='xl'>{tr.name ?? shortenAddress(tr.walletId)}</ThemedText>
-                        {tr.type === "recieved"?<ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} variant='sm'>{tr.statusLabel}</ThemedText>:
-                        <ThemedText darkColor={colors.cardForeground} variant='sm'>{tr.statusLabel}</ThemedText>
-                        }
-                      </View>
-                    </View>
-                    <View className='flex-col items-end '>
-                      <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} variant='xl'>{tr.amount}</ThemedText>
-                      {tr.status === "completed"?<ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} variant='sm'>{tr.status}</ThemedText>:
-                        <ThemedText darkColor={colors.cardForeground} variant='sm'>{tr.status}</ThemedText>
-                        }
-                    </View>
-                  </View>
-                )
-              })}
+              {transactions.map((item, index) => (
+                <TransactionRow key={`${item.id}-${index}`} item={item} color={colors.cardForeground} />
+              ))}
             </View> :
             <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' mt-5 ml-6 mb-2' >No Transactions to show</ThemedText>}
 
