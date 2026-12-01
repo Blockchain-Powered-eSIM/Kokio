@@ -9,7 +9,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { v4 as uuidv4 } from 'uuid';
 import { router , useNavigation, useLocalSearchParams } from 'expo-router';
 import { ContactAvatar, pickUniqueAvatarColorKey } from './components/contact-avatar';
-import { useContacts, findContactConflict } from './hooks/use-contacts';
+import { useContacts, contactNameError, findContactConflict } from './hooks/use-contacts';
+import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
@@ -73,8 +74,9 @@ const AddContactScreen = () => {
     };
 
     const handleAdd = async () => {
-        if (alias === "" || walletAddress === "") {
-            showMessage("Please fill in an alias and address to proceed", "error");
+        const nameError = contactNameError(alias);
+        if (nameError) {
+            showMessage(nameError, "error");
             return;
         }
 
@@ -101,7 +103,7 @@ const AddContactScreen = () => {
 
             const contactObj = {
                 id: contactId,
-                alias: alias,
+                alias: alias.trim(),
                 walletAddress: parsed.address,
                 avatarColorKey: newContactColorKey,
                 createdAt: new Date(),
@@ -158,6 +160,7 @@ const AddContactScreen = () => {
                                 className='text-[15px] font-LexendLight mb-2 ml-6 mt-2 '
                                 style={{ color: inputTextColor }}
                                 placeholderTextColor={colors.mutedForeground}
+                                maxLength={MAX_CONTACT_NAME_LENGTH}
                                 onChangeText={(text) => setAlias(text)}
                             />
                         </ThemedView>

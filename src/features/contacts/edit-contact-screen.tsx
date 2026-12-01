@@ -8,7 +8,8 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router , useNavigation, useLocalSearchParams } from 'expo-router';
 import { ContactAvatar, pickUniqueAvatarColorKey } from './components/contact-avatar';
-import { useContacts, findContactConflict } from './hooks/use-contacts';
+import { useContacts, contactNameError, findContactConflict } from './hooks/use-contacts';
+import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
@@ -57,8 +58,9 @@ const EditContact = () => {
     };
     
     const handleSave = async () => {
-        if (alias === "" || walletAddress === "") {
-          showMessage("Please fill in an alias and address to proceed", "error");
+        const nameError = contactNameError(alias);
+        if (nameError) {
+          showMessage(nameError, "error");
           return;
         }
 
@@ -91,7 +93,7 @@ const EditContact = () => {
 
           const editedContactObj = {
             id: contactId,
-            alias: alias,
+            alias: alias.trim(),
             walletAddress: parsed.address,
             // Preserve the color a contact was originally assigned - only
             // assign a fresh one if this contact predates avatar colors.
@@ -154,6 +156,7 @@ const EditContact = () => {
                                 className='text-[15px] font-LexendLight mb-2 ml-6 mt-2 '
                                 style={{ color: inputTextColor }}
                                 placeholderTextColor={colors.mutedForeground}
+                                maxLength={MAX_CONTACT_NAME_LENGTH}
                                 onChangeText={(text) => setAlias(text)}
                             />
                         </ThemedView>

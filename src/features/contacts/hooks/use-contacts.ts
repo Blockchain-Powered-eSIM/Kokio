@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { logger } from "@/lib/logger";
+import { MAX_CONTACT_NAME_LENGTH } from "@/lib/constants/wallet";
 import { CONTACT_IDS_KEY, contactKey } from "@/lib/storage/keys";
 import { checksumAddress } from "@/features/wallet/address";
 import type { ContactTransaction } from "../contact-history";
@@ -15,6 +16,14 @@ export interface Contact {
   createdAt?: string;
   updatedAt?: string;
   transactions?: ContactTransaction[];
+}
+
+/** Why a contact cannot be saved under this name, or null when it can. */
+export function contactNameError(alias: string): string | null {
+  const { length } = alias.trim();
+  if (length === 0) return "Please enter a name for this contact";
+  if (length > MAX_CONTACT_NAME_LENGTH) return `Names can have at most ${MAX_CONTACT_NAME_LENGTH} characters`;
+  return null;
 }
 
 /**
