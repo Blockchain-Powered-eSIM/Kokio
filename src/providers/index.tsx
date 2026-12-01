@@ -1,4 +1,4 @@
-import React, { ReactNode } from 'react';
+import React, { ReactNode, useMemo } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import {
@@ -12,6 +12,7 @@ import { AuthRelayProvider } from './auth-provider';
 import { KokioProvider } from './kokio-provider';
 import { KokioStripeProvider } from './stripe-provider';
 import { ToastProvider } from './toast-context';
+import { useColors } from '@/hooks/use-colors';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY } from '@/lib/query-keys';
 import { queryClient, asyncStoragePersister } from '@/lib/api/query-client';
@@ -23,9 +24,16 @@ const PERSISTED_KEYS: Set<string> = new Set([DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY
 
 export const Providers = ({ children }: { children: ReactNode }) => {
   const colorScheme = useColorScheme();
+  const { background } = useColors();
+  // The navigator's own background shows wherever a screen does not reach, like behind the
+  // rounded corners of the keyboard.
+  const navigationTheme = useMemo(() => {
+    const base = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+    return { ...base, colors: { ...base.colors, background } };
+  }, [colorScheme, background]);
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+    <ThemeProvider value={navigationTheme}>
       <SafeAreaProvider>
         <GestureHandlerRootView style={{ flex: 1 }}>
           <PersistQueryClientProvider
