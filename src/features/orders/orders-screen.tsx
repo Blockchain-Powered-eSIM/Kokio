@@ -24,6 +24,9 @@ import { CancelOrderConfirmModal } from "./components/cancel-order-confirm-modal
 import { OrderCard } from "./components/order-card";
 import { PendingOrderCard } from "./components/pending-order-card";
 
+const MAX_SCROLL_RETRIES = 10;
+const SCROLL_RETRY_MS = 100;
+
 // Key used for FlatList and expand/collapse tracking.
 const getOrderKey = (item: EnrichedOrder): string =>
   item.idempotencyKey ?? item.orderId ?? "";
@@ -86,13 +89,22 @@ export default function OrdersScreen() {
   const [details, setDetails] = useState<{ order: EnrichedOrder; lpa: string | null } | null>(null);
   const [detailsVisible, setDetailsVisible] = useState(false);
 
-  // Default: the eSIM targeted via expandOrderId (e.g. tapped from Home) if
-  // present, otherwise the top-most order — open until the user selects a
-  // different one. Re-derived on every arrival at this tab (and as data
-  // loads), matching on idempotencyKey, orderId, or eSimRef.
+  // Default: the order or eSIM targeted via expandOrderId (e.g. tapped from
+  // Home) if present, otherwise the top-most order — open until the user
+  // selects a different one. Settled once per arrival at this tab, so a later
+  // refresh neither moves the list nor reopens a card the user closed.
+  // An eSIM opens its original purchase, not one of its top-ups.
+  const listRef = useRef<FlatList<EnrichedOrder>>(null);
+  const scrollRetriesRef = useRef(0);
+  const arrivalSettledRef = useRef(false);
   useFocusEffect(
     useCallback(() => {
-      if (enrichedOrders.length === 0) return;
+      arrivalSettledRef.current = false;
+    }, []),
+  );
+  useFocusEffect(
+    useCallback(() => {
+      if (arrivalSettledRef.current || isLoading || enrichedOrders.length === 0) return;
       const matched = expandOrderId
         ? enrichedOrders.find(
             (o) =>
@@ -107,7 +119,25 @@ export default function OrdersScreen() {
         return;
       }
       setExpandedId(getOrderKey(matched ?? enrichedOrders[0]));
-    }, [expandOrderId, enrichedOrders, hasMore, loadMore]),
+      // A target missing from the list may be a new order the next refresh brings in.
+      arrivalSettledRef.current = !expandOrderId || !!matched;
+      if (!matched) return;
+      scrollRetriesRef.current = 0;
+      const index = enrichedOrders.indexOf(matched);
+      // After the card has opened, so its final position is used.
+      requestAnimationFrame(() => listRef.current?.scrollToIndex({ index, animated: true }));
+    }, [expandOrderId, enrichedOrders, hasMore, isLoading, loadMore]),
+  );
+
+  // Cards differ in height, so one that is not rendered yet is approached by estimate and tried again.
+  const handleScrollToIndexFailed = useCallback(
+    ({ index, averageItemLength }: { index: number; averageItemLength: number }) => {
+      if (scrollRetriesRef.current >= MAX_SCROLL_RETRIES) return;
+      scrollRetriesRef.current += 1;
+      listRef.current?.scrollToOffset({ offset: index * averageItemLength, animated: false });
+      setTimeout(() => listRef.current?.scrollToIndex({ index, animated: true }), SCROLL_RETRY_MS);
+    },
+    [],
   );
 
   const [cancelTarget, setCancelTarget] = useState<PendingOrderRecord | null>(null);
@@ -181,6 +211,8 @@ export default function OrdersScreen() {
           </ScrollView>
         ) : (
           <FlatList
+            ref={listRef}
+            onScrollToIndexFailed={handleScrollToIndexFailed}
             data={enrichedOrders}
             keyExtractor={getOrderKey}
             renderItem={({ item }) => (
