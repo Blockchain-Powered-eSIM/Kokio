@@ -1,6 +1,8 @@
 import { Stack, router } from "expo-router";
 
-import { ROUTE_NAMES } from "@/lib/constants/routes";
+import type { ColorValue } from "react-native";
+
+import { ROUTE_NAMES, TRANSACTION_FROM_CONTACT, TRANSACTION_FROM_SEND } from "@/lib/constants/routes";
 
 import { TopHeader } from "@/components/header";
 import { HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
@@ -36,20 +38,25 @@ export default function WalletStack() {
 
       <Stack.Screen
         name={ROUTE_NAMES.TRANSACTION_DETAILS}
-        options={{
+        options={({ route }: any) => ({
           title: "Transaction Details",
-          // Reached from several places (send flow, contact history, the list),
-          // so a plain back would land wherever it came from. Always return to
-          // the transaction list; dismissTo pops to it when it's already in the
-          // stack (navigate would push a duplicate) and swaps itself for it otherwise.
-          headerLeft: ({ tintColor }) => (
+          // dismissTo pops to a screen that's already in the stack (navigate would push a
+          // duplicate) and swaps itself for it otherwise.
+          headerLeft: ({ tintColor }: { tintColor?: ColorValue }) => (
             <HeaderBackControl
               tintColor={tintColor}
-              onPress={() => router.dismissTo("/(tabs)/(wallet)/transactions")}
+              onPress={() => {
+                const from = route?.params?.from;
+                if (from === TRANSACTION_FROM_CONTACT) router.back();
+                else if (from === TRANSACTION_FROM_SEND) router.dismissTo("/(tabs)/(wallet)");
+                else router.dismissTo("/(tabs)/(wallet)/transactions");
+              }}
             />
           ),
-        }}
+        })}
       />
+
+      <Stack.Screen name={ROUTE_NAMES.TRANSACTIONS} options={{ title: "Transactions" }} />
 
       <Stack.Screen
         name={ROUTE_NAMES.CONTACTS}

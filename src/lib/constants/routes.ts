@@ -23,11 +23,16 @@ export const ROUTE_NAMES = {
   CONTACT_TRANSACTIONS:   "contact-transactions",
   CREATE_WALLET:          "create-wallet",
   ESIM_WALLET:            "esim-wallet",
+  TRANSACTIONS:           "transactions",
   TRANSACTION_DETAILS:    "transaction-details",
   WELCOME_BACK:           "welcome-back",
 } as const;
 
 export type RouteName = (typeof ROUTE_NAMES)[keyof typeof ROUTE_NAMES];
+
+/** Transaction details `from` params, which decide where its back button goes. Without one it is the transaction list. */
+export const TRANSACTION_FROM_SEND = "send";
+export const TRANSACTION_FROM_CONTACT = "contact";
 
 /** Settings `view` param that opens Contact Support. */
 export const CONTACT_SUPPORT_VIEW = "contact";

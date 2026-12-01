@@ -205,6 +205,8 @@ const TransactionDetails = () => {
   }
 
   const received = tx.type === "received";
+  // The other side can be a person or a contract, so it is never called a wallet.
+  const addressLabel = received ? "From" : tx.type === "sent" ? "To" : "Address";
   const directionLabel = tx.statusLabel ?? tx.type;
   const status = tx.status?.toLowerCase();
   const isRealTxHash = !!tx.id && TX_HASH_PATTERN.test(tx.id);
@@ -233,7 +235,7 @@ const TransactionDetails = () => {
         {tx.name ? (
           <>
             <ContactAvatar seed={tx.name} alias={tx.name} size={64} />
-            <Text style={styles.heroName}>{tx.name}</Text>
+            <Text style={styles.heroName} numberOfLines={1}>{tx.name}</Text>
           </>
         ) : (
           <View style={styles.walletBadge}>
@@ -255,7 +257,7 @@ const TransactionDetails = () => {
       </View>
 
       <Section title="Details">
-        {!tx.name && tx.walletId ? <CopyRow label="Wallet" value={tx.walletId} /> : null}
+        {tx.walletId ? <CopyRow label={addressLabel} value={tx.walletId} /> : null}
         {tx.dateTime ? <InfoRow label="Date and Time" value={tx.dateTime} /> : null}
         {tx.status ? <InfoRow label="Status" value={tx.status} /> : null}
         {tx.id ? <CopyRow label="Transaction ID" value={tx.id} /> : null}
