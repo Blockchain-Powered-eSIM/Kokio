@@ -4,7 +4,10 @@ import { router, useLocalSearchParams } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
+import { CopyRow, LinkRow } from '@/components/ui/detail-rows';
 import { TransactionRow } from '@/features/wallet/components/transaction-row';
+import { checksumAddress } from '@/features/wallet/address';
+import { openAddressInExplorer } from '@/features/wallet/explorer-links';
 import { ContactAvatar } from './components/contact-avatar';
 import { useContactHistory } from './hooks/use-contact-history';
 import { useColors } from "@/hooks/use-colors";
@@ -17,6 +20,7 @@ const ContactDetails = () => {
   const { id, alias, avatarColorKey, walletAddress } = useLocalSearchParams<{
     id: string; alias: string; avatarColorKey?: string; walletAddress?: string;
   }>();
+  const address = walletAddress ? checksumAddress(walletAddress) : undefined;
   const transactions = useContactHistory(id);
   const hasTransactions = transactions.length > 0;
 
@@ -43,6 +47,12 @@ const ContactDetails = () => {
           </ThemedView>
         </Pressable>
       </View>
+      {address ? (
+        <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='mx-2 rounded-3xl mt-[20]'>
+          <CopyRow label="Address" value={address} />
+          <LinkRow label="Block explorer" onPress={() => openAddressInExplorer(address)} />
+        </ThemedView>
+      ) : null}
       <Pressable
         disabled={!hasTransactions}
         onPress={() => router.push({ pathname: "/(tabs)/(wallet)/(contacts)/contact-transactions", params: { id } })}
