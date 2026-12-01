@@ -9,9 +9,12 @@ export function shortenAddress(
   return `${address.slice(0, startLength)}...${address.slice(-endLength)}`;
 }
 
-/** The address in its checksummed form. Anything that is not an address is returned unchanged. */
+/**
+ * The address in its checksummed form. Anything else is returned unchanged, including an address whose
+ * checksum is wrong: giving it a new one would make a typo look valid.
+ */
 export function checksumAddress(address: string): string {
-  return isAddress(address, { strict: false }) ? getAddress(address) : address;
+  return isAddress(address) ? getAddress(address) : address;
 }
 
 /** Reads an address a user entered: checksummed when it is safe to save, otherwise why it is not. */

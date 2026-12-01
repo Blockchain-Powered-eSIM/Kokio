@@ -10,6 +10,11 @@ describe('checksumAddress', () => {
     expect(checksumAddress(CHECKSUMMED)).toBe(CHECKSUMMED);
     expect(checksumAddress('bob')).toBe('bob');
   });
+
+  it('does not repair a wrong checksum', () => {
+    const typo = CHECKSUMMED.replace('5aA', '5aa');
+    expect(checksumAddress(typo)).toBe(typo);
+  });
 });
 
 describe('parseAddressInput', () => {
