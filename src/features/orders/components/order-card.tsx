@@ -9,7 +9,7 @@ import type { ESimDocument } from "@/lib/api/bff/esim";
 import ESIMItem from "@/components/ui/esim-item";
 import type { Esim } from "@/components/ui/esim-item";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
-import { esimDisplayName, esimDocToDisplayItem } from "@/features/esim/esim-display";
+import { esimDisplayName, esimDocToDisplayItem, planForOrder, remainingData } from "@/features/esim/esim-display";
 import { colorForStatus, isUserActionableManualReview, labelForStatus } from "../order-status";
 import { createStyles } from "../orders-styles";
 import { CopyRow, type EnrichedOrder } from "./purchase-details-sheet";
@@ -62,23 +62,13 @@ export const OrderCard = ({
 
   const canHaveUsage =
     order.esim?.activationStatus === "RELEASED" || order.esim?.activationStatus === "INSTALLED";
-  const { usage, isLoading: usageLoading, isError: usageIsError, usageUnavailable } =
+  const { usage, isLoading: usageLoading, isError: usageIsError } =
     useEsimUsage(isExpanded && canHaveUsage ? order.eSimRef : undefined);
 
-  // True once the vendor returns real usage data, not just activationStatus.
-  const hasConfirmedInstall = isInstalled || (!!usage && usage.usageError == null);
-
-  const remainingDataText = !hasConfirmedInstall
-    ? "—"
-    : usageLoading
-      ? "Loading…"
-      : usageIsError || usageUnavailable
-        ? "Unavailable"
-        : usage?.isUnlimited
-          ? "Unlimited"
-          : usage?.remaining != null
-            ? `${usage.remaining.toFixed(2)} GB`
-            : "—";
+  const plan = order.esim ? planForOrder(order.esim, order.orderId) : undefined;
+  const remaining = order.esim
+    ? remainingData(order.esim, { usage, isLoading: usageLoading, isError: usageIsError }, plan)
+    : null;
 
   // Usage bar: green above 40% remaining, amber above 15%, red below.
   const usageRatio = usage?.remaining && usage?.total ? usage.remaining / usage.total : null;
@@ -106,7 +96,7 @@ export const OrderCard = ({
 
   // Display card: built from the linked ESimDocument when available.
   // Falls back to a minimal placeholder when the eSIM doc hasn't been provisioned yet
-  const displayItem: Esim | null = order.esim ? esimDocToDisplayItem(order.esim) : null;
+  const displayItem: Esim | null = order.esim ? esimDocToDisplayItem(order.esim, plan) : null;
 
   // Same text colour as the rest of the card, so the expanded part reads the same.
   const labelColor = colors.cardForeground;
@@ -153,10 +143,10 @@ export const OrderCard = ({
                   Data Remaining
                 </Text>
                 <Text style={[styles.summaryValue, { color: colors.cardForeground }]}>
-                  {remainingDataText}
+                  {remaining?.text}
                 </Text>
               </View>
-              {!usage?.isUnlimited && usage?.remaining != null && usage?.total != null ? (
+              {remaining?.isLive && !usage?.isUnlimited && usage?.remaining != null && usage?.total != null ? (
                 <View style={[styles.usageBarTrack, { backgroundColor: colors.muted }]}>
                   <View
                     style={[

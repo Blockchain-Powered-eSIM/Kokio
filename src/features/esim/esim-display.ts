@@ -1,4 +1,4 @@
-import type { ESimDocument, PlanHistoryEntry } from "@/lib/api/bff/esim";
+import type { ESimDocument, ESimUsage, PlanHistoryEntry } from "@/lib/api/bff/esim";
 import type { Esim } from "@/components/ui/esim-item";
 
 /** The user's label when set, otherwise the plan's region name. Used everywhere an eSIM is named. */
@@ -6,27 +6,92 @@ export function esimDisplayName(doc: ESimDocument): string {
   return doc.label?.trim() || esimDocToDisplayItem(doc).serviceRegionName || "eSIM";
 }
 
+/** The plan one order bought on this eSIM: its first plan or a top-up. */
+export function planForOrder(doc: ESimDocument, orderId: string): PlanHistoryEntry | undefined {
+  return doc.planHistory?.find((entry) => entry.orderId === orderId);
+}
+
 /**
- * Maps the server eSIM document to the minimal shape ESIMItem renders.
+ * Maps the server eSIM document to the minimal shape ESIMItem renders, using `plan` or the newest one.
  * serviceRegionCode is not on ESimDocument, the flag renders via serviceRegionFlag when available.
  * ESIMItem accepts an absent serviceRegionCode.
  */
-export function esimDocToDisplayItem(doc: ESimDocument): Esim {
+export function esimDocToDisplayItem(doc: ESimDocument, plan?: PlanHistoryEntry): Esim {
   const entries: PlanHistoryEntry[] = doc.planHistory ?? [];
-  const latest = entries[entries.length - 1] as PlanHistoryEntry | undefined;
+  return planToDisplayItem(plan ?? (entries[entries.length - 1] as PlanHistoryEntry | undefined));
+}
 
+function planToDisplayItem(shown: PlanHistoryEntry | undefined): Esim {
   return {
     catalogueId:        '',
     actualSellingPrice: 0,
-    isUnlimited:        latest?.isUnlimited      ?? false,
+    isUnlimited:        shown?.isUnlimited      ?? false,
     serviceRegionCode:  undefined,
-    serviceRegionFlag:  latest?.serviceRegionFlag ?? null,
-    serviceRegionName:  latest?.serviceRegionName ?? null,
-    coverageType:       latest?.coverageType      ?? 'LOCAL',
-    data:               latest?.data              ?? null,
-    sms:                latest?.sms               ?? null,
-    voice:              latest?.voice             ?? null,
-    validity:           latest?.validity          ?? null,
+    serviceRegionFlag:  shown?.serviceRegionFlag ?? null,
+    serviceRegionName:  shown?.serviceRegionName ?? null,
+    coverageType:       shown?.coverageType      ?? 'LOCAL',
+    data:               shown?.data              ?? null,
+    sms:                shown?.sms               ?? null,
+    voice:              shown?.voice             ?? null,
+    validity:           shown?.validity          ?? null,
     info:               null,
   };
+}
+
+export type UsageState = { usage: ESimUsage | undefined; isLoading: boolean; isError: boolean };
+
+type RemainingData = {
+  text: string;
+  /** Whether the text is the live usage figure, so a usage bar belongs with it. */
+  isLive: boolean;
+  /** Whether nothing is left to use, so buying again makes sense. */
+  hasEnded?: boolean;
+};
+
+const DATA_EXHAUSTED: RemainingData = { text: "Data exhausted", isLive: false, hasEnded: true };
+const EXPIRED: RemainingData        = { text: "Expired", isLive: false, hasEnded: true };
+const NOT_STARTED: RemainingData    = { text: "Not started", isLive: false };
+const TOPUP_WAITING: RemainingData  = { text: "Top-up queued", isLive: false };
+const UNAVAILABLE: RemainingData    = { text: "Unavailable", isLive: false };
+
+// A plan status that settles the text without needing live usage.
+function settledByStatus(plans: PlanHistoryEntry[]): RemainingData | null {
+  const statuses = plans.map((p) => p.bundleStatus);
+  if (statuses.length === 0) return null;
+  if (statuses.every((s) => s === 'EXPIRED')) return EXPIRED;
+  if (statuses.every((s) => s === 'EXPIRED' || s === 'FINISHED')) return DATA_EXHAUSTED;
+  return null;
+}
+
+/**
+ * Data left on an eSIM, or on one of its plans when `plan` is given.
+ * Live usage covers the whole eSIM and only its active plans, so plan statuses fill in the rest.
+ */
+export function remainingData(
+  doc: ESimDocument,
+  { usage, isLoading, isError }: UsageState,
+  plan?: PlanHistoryEntry,
+): RemainingData {
+  const history = doc.planHistory ?? [];
+  const plans = plan ? [plan] : history;
+
+  const settled = settledByStatus(plans);
+  if (settled) return settled;
+  // Another plan is being used, so the live figure is not this plan's.
+  if (plan?.bundleStatus === 'QUEUED' && history.some((p) => p.bundleStatus === 'ACTIVE')) {
+    return plan === history[0] ? NOT_STARTED : TOPUP_WAITING;
+  }
+
+  if (isLoading) return { text: "Loading…", isLive: false };
+  if (isError || usage?.usageError) return UNAVAILABLE;
+  if (usage?.isUnlimited) return { text: "Unlimited", isLive: true };
+  if (usage?.remaining === 0) return DATA_EXHAUSTED;
+  if (usage?.remaining != null) return { text: `${usage.remaining.toFixed(2)} GB`, isLive: true };
+
+  const queued = plans.find((p) => p.bundleStatus === 'QUEUED');
+  // The first entry is the original purchase; any later one is a top-up.
+  if (queued) return queued === history[0] ? NOT_STARTED : TOPUP_WAITING;
+  // Statuses sync later than usage: a plan still marked active with no usage has just ended.
+  if (usage && usage.expiresAt == null && plans.some((p) => p.bundleStatus === 'ACTIVE')) return DATA_EXHAUSTED;
+  return UNAVAILABLE;
 }

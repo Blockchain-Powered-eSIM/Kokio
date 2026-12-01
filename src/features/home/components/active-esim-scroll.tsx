@@ -13,7 +13,7 @@ import { useAllEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import ESIMItem from "@/components/ui/esim-item";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import type { ESimDocument, ESimUsage } from "@/lib/api/bff/esim";
-import { esimDocToDisplayItem } from "@/features/esim/esim-display";
+import { esimDocToDisplayItem, remainingData } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
 import { logger } from "@/lib/logger";
 
@@ -158,17 +158,7 @@ const HomeEsimCard = ({
 
   const isInstalled = doc.activationStatus === "INSTALLED";
   const lpa = buildLpa(doc);
-  const usageUnavailable = !!usage?.usageError;
-
-  const remainingDataText = usageLoading
-    ? "Loading…"
-    : usageIsError || usageUnavailable
-      ? "Unavailable"
-      : usage?.isUnlimited
-        ? "Unlimited"
-        : usage?.remaining != null
-          ? `${usage.remaining.toFixed(2)} GB`
-          : "—";
+  const remaining = remainingData(doc, { usage, isLoading: usageLoading, isError: usageIsError });
 
   // Usage bar: green above 40% remaining, amber above 15%, red below.
   const usageRatio = usage?.remaining && usage?.total ? usage.remaining / usage.total : null;
@@ -201,13 +191,15 @@ const HomeEsimCard = ({
             { color: isDark ? "rgba(0, 0, 0, 0.6)" : colors.mutedForeground },
           ]}
         >
-          Data Remaining
+          {remaining.isLive ? "Data Remaining" : remaining.text}
         </Text>
-        <Text style={[styles.remainingValue, { color: colors.cardForeground }]}>
-          {remainingDataText}
-        </Text>
+        {remaining.isLive ? (
+          <Text style={[styles.remainingValue, { color: colors.cardForeground }]}>
+            {remaining.text}
+          </Text>
+        ) : null}
       </View>
-      {!usage?.isUnlimited && usage?.remaining != null && usage?.total != null ? (
+      {remaining.isLive && !usage?.isUnlimited && usage?.remaining != null && usage?.total != null ? (
         <View style={[styles.usageBarTrack, { backgroundColor: colors.muted }]}>
           <View
             style={[
