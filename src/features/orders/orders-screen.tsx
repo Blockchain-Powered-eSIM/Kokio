@@ -11,7 +11,8 @@ import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { ESimDocument } from "@/lib/api/bff/esim";
 import type { CatalogueResponse } from "@/lib/api/bff/catalogue";
-import { CATALOGUE_KEY } from "@/lib/query-keys";
+import { CATALOGUE_KEY, ESIM_USAGE_ALL_KEY, ESIM_USAGE_KEY } from "@/lib/query-keys";
+import { useCooldownRefresh } from "@/hooks/use-cooldown-refresh";
 import { displayItemForPlanId } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
 import { useBuyAgain } from "@/features/esim/hooks/use-buy-again";
@@ -62,15 +63,18 @@ export default function OrdersScreen() {
 
   const isLoading = esimsLoading || ordersLoading;
 
-  const [refreshing, setRefreshing] = useState(false);
-  const handleRefresh = useCallback(async () => {
-    setRefreshing(true);
-    try {
-      await Promise.all([refetchEsims(), refetchOrders(), refetchPendingOrders()]);
-    } finally {
-      setRefreshing(false);
-    }
-  }, [refetchEsims, refetchOrders, refetchPendingOrders]);
+  const refreshOrders = useCallback(
+    () =>
+      Promise.all([
+        refetchEsims(),
+        refetchOrders(),
+        refetchPendingOrders(),
+        queryClient.invalidateQueries({ queryKey: [ESIM_USAGE_KEY] }),
+        queryClient.invalidateQueries({ queryKey: [ESIM_USAGE_ALL_KEY] }),
+      ]),
+    [refetchEsims, refetchOrders, refetchPendingOrders, queryClient],
+  );
+  const { refreshing, onRefresh: handleRefresh } = useCooldownRefresh(refreshOrders);
 
   // Self-healing: once the server's terminal list catches up with a
   // client-tracked pending order, the local entry is redundant — drop it.
