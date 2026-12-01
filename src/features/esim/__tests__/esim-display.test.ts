@@ -1,5 +1,6 @@
 import type { ESimDocument, ESimUsage, PlanHistoryEntry } from '@/lib/api/bff/esim';
-import { esimDocToDisplayItem, planForOrder, remainingData } from '../esim-display';
+import type { CataloguePlan } from '@/lib/api/bff/catalogue';
+import { displayItemForPlanId, esimDocToDisplayItem, planForOrder, remainingData } from '../esim-display';
 
 type Status = PlanHistoryEntry['bundleStatus'];
 
@@ -52,6 +53,17 @@ describe('remainingData for one plan', () => {
     const doc = makeEsim('FINISHED', 'ACTIVE');
     expect(textFor(doc, { remaining: 1 }, 'order-0')).toBe('Data exhausted');
     expect(textFor(doc, { remaining: 1 }, 'order-1')).toBe('1.00 GB');
+  });
+});
+
+describe('displayItemForPlanId', () => {
+  const owned = { planHistory: [{ planId: 'uae', data: 1 }] } as ESimDocument;
+  const sold = { planId: 'oman', data: 5 } as CataloguePlan;
+
+  it('reads a plan the user already has, then the catalogue', () => {
+    expect(displayItemForPlanId('uae', [owned], [sold])?.data).toBe(1);
+    expect(displayItemForPlanId('oman', [owned], [sold])?.data).toBe(5);
+    expect(displayItemForPlanId('peru', [owned], [sold])).toBeUndefined();
   });
 });
 

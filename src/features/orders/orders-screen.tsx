@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, FlatList, LayoutAnimation, RefreshControl, ScrollView, Text, View } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -9,6 +10,9 @@ import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { ESimDocument } from "@/lib/api/bff/esim";
+import type { CatalogueResponse } from "@/lib/api/bff/catalogue";
+import { CATALOGUE_KEY } from "@/lib/query-keys";
+import { displayItemForPlanId } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
 import { useEsims } from "@/features/esim/hooks/use-esims";
 import { cancelOrder } from "@/lib/api/bff/order";
@@ -36,6 +40,7 @@ export default function OrdersScreen() {
   const colors = useColors();
   const { isDark } = useTheme();
   const bg = useThemeColor({}, "background");
+  const queryClient = useQueryClient();
   const { expandOrderId } = useLocalSearchParams<{ expandOrderId?: string }>();
 
   // Tabs stay mounted, so poll for new eSIM wallets only while this screen is in view.
@@ -77,11 +82,14 @@ export default function OrdersScreen() {
   // Join orders with their matching ESimDocument by eSimRef.
   const enrichedOrders = useMemo<EnrichedOrder[]>(() => {
     const esimMap = new Map<string, ESimDocument>(esims.map((e) => [e.eSimRef, e]));
-    return orders.map((order) => ({
-      ...order,
-      esim: order.eSimRef ? esimMap.get(order.eSimRef) : undefined,
-    }));
-  }, [orders, esims]);
+    const catalogue = queryClient
+      .getQueriesData<CatalogueResponse>({ queryKey: [CATALOGUE_KEY] })
+      .flatMap(([, data]) => data?.plans ?? []);
+    return orders.map((order) => {
+      const esim = order.eSimRef ? esimMap.get(order.eSimRef) : undefined;
+      return { ...order, esim, orderedPlan: esim ? undefined : displayItemForPlanId(order.planId, esims, catalogue) };
+    });
+  }, [orders, esims, queryClient]);
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
 

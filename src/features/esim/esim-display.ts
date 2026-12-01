@@ -1,4 +1,5 @@
 import type { ESimDocument, ESimUsage, PlanHistoryEntry } from "@/lib/api/bff/esim";
+import type { CataloguePlan } from "@/lib/api/bff/catalogue";
 import type { Esim } from "@/components/ui/esim-item";
 
 /** The user's label when set, otherwise the plan's region name. Used everywhere an eSIM is named. */
@@ -36,6 +37,19 @@ function planToDisplayItem(shown: PlanHistoryEntry | undefined): Esim {
     validity:           shown?.validity          ?? null,
     info:               null,
   };
+}
+
+/**
+ * Details of a plan known only by its ID, for an order that never got an eSIM: from the same plan
+ * on one of the user's eSIMs, or from the catalogue plans already loaded.
+ */
+export function displayItemForPlanId(
+  planId: string,
+  esims: ESimDocument[],
+  catalogue: CataloguePlan[],
+): Esim | undefined {
+  const bought = esims.flatMap((doc) => doc.planHistory ?? []).find((entry) => entry.planId === planId);
+  return bought ? planToDisplayItem(bought) : catalogue.find((plan) => plan.planId === planId);
 }
 
 export type UsageState = { usage: ESimUsage | undefined; isLoading: boolean; isError: boolean };

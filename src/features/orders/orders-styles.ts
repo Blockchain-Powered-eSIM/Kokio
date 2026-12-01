@@ -25,6 +25,12 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       gap: 8,
       marginTop: 16,
     },
+    // Same size as the name on the other cards.
+    fallbackTitle: {
+      color: colors.cardForeground,
+      fontSize: 20,
+      fontWeight: "700",
+    },
     orderStatusBadge: {
       borderRadius: 8,
       paddingVertical: 3,

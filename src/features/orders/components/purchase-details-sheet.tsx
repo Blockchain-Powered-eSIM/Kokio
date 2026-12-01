@@ -23,9 +23,14 @@ import { colorForStatus, isTopupOrder, labelForStatus, labelForPricing } from ".
 import { formatCents } from "@/lib/format";
 import type { ESimDocument, PlanHistoryEntry } from "@/lib/api/bff/esim";
 import type { OrderListItem } from "@/lib/api/bff/order";
+import type { Esim } from "@/components/ui/esim-item";
 import { logger } from "@/lib/logger";
 
-export type EnrichedOrder = OrderListItem & { esim?: ESimDocument };
+export type EnrichedOrder = OrderListItem & {
+  esim?: ESimDocument;
+  /** Plan details for an order without an eSIM, when the app knows them. */
+  orderedPlan?: Esim;
+};
 
 const MONO = Platform.OS === "ios" ? "Menlo" : "monospace";
 
@@ -315,7 +320,7 @@ export default function PurchaseDetailsSheet({
   const invoiceUrl = order.stripeInvoiceUrl ?? null;
   // idempotencyKey is the correlation id equivalent on OrderListItem.
   const supportRef = order.idempotencyKey ?? order.orderId ?? null;
-  const subtitle = order.esim ? esimDisplayName(order.esim) : (order.planId ?? null);
+  const subtitle = order.esim ? esimDisplayName(order.esim) : (order.orderedPlan?.serviceRegionName ?? null);
   const plan = order.esim ? planForOrder(order.esim, order.orderId) : undefined;
   const pricing = order.pricing ?? null;
 

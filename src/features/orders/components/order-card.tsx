@@ -98,9 +98,9 @@ export const OrderCard = ({
   // An order under review can still have delivered its plan, which the user must be able to install.
   const showInstall = canInstall && (!flagged || !!plan);
 
-  // Display card: built from the linked ESimDocument when available.
-  // Falls back to a minimal placeholder when the eSIM doc hasn't been provisioned yet
-  const displayItem: Esim | null = order.esim ? esimDocToDisplayItem(order.esim, plan) : null;
+  // Display card: built from the linked ESimDocument when available, otherwise from what
+  // the app knows of the ordered plan.
+  const displayItem: Esim | undefined = order.esim ? esimDocToDisplayItem(order.esim, plan) : order.orderedPlan;
 
   // Same text colour as the rest of the card, so the expanded part reads the same.
   const labelColor = colors.cardForeground;
@@ -254,19 +254,17 @@ export const OrderCard = ({
       accessibilityState={{ expanded: isExpanded }}
       style={styles.orderCardWrapper}
     >
-      {displayItem && order.esim ? (
+      {displayItem ? (
         <ESIMItem
           item={displayItem}
           showBuyButton={false}
           footer={footer}
-          title={<EsimLabelEditor doc={order.esim} color={colors.cardForeground} />}
+          title={order.esim ? <EsimLabelEditor doc={order.esim} color={colors.cardForeground} /> : undefined}
         />
       ) : (
-        // Orders without a linked eSIM document get a plain card with the same footer.
+        // Nothing is known about the plan, so a plain card with the same footer.
         <View style={[styles.fallbackCard, { backgroundColor: colors.card }]}>
-          <Text style={{ color: colors.cardForeground, fontWeight: "600" }}>
-            {order.planId ?? "Order"}
-          </Text>
+          <Text style={styles.fallbackTitle}>eSIM order</Text>
           {footer}
         </View>
       )}
