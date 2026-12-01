@@ -29,7 +29,14 @@ const ContactsScreen = () => {
   const { showMessage } = useToast();
   const [isConfirming, setIsConfirming] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const text = deleteContactsText(selectedIds.length);
+  // Kept after the selection is cleared, so the question doesn't change while its dialog fades out.
+  const [confirmedCount, setConfirmedCount] = useState(0);
+  const text = deleteContactsText(confirmedCount);
+
+  const confirmDelete = () => {
+    setConfirmedCount(selectedIds.length);
+    setIsConfirming(true);
+  };
 
   const handleDelete = async () => {
     setIsDeleting(true);
@@ -54,7 +61,7 @@ const ContactsScreen = () => {
               <HeaderIconButton
                 icon="trash-outline"
                 accessibilityLabel="Delete selected contacts"
-                onPress={() => setIsConfirming(true)}
+                onPress={confirmDelete}
               />
             ) : (
               <HeaderIconButton
