@@ -61,12 +61,17 @@ export const OrderCard = ({
     DEACTIVATED: colors.destructive,
   };
 
+  const flagged = isUserActionableManualReview(order.flaggedForManualReview, order.manualReviewReason);
+  const plan = order.esim ? planForOrder(order.esim, order.orderId) : undefined;
+  // A top-up under review that was not delivered still links to the eSIM, whose data and
+  // status are not this order's.
+  const showEsimState = !!order.esim && (!flagged || !!plan);
+
   const canHaveUsage =
     order.esim?.activationStatus === "RELEASED" || order.esim?.activationStatus === "INSTALLED";
   const { usage, isLoading: usageLoading, isError: usageIsError } =
-    useEsimUsage(isExpanded && canHaveUsage ? order.eSimRef : undefined);
+    useEsimUsage(isExpanded && showEsimState && canHaveUsage ? order.eSimRef : undefined);
 
-  const plan = order.esim ? planForOrder(order.esim, order.orderId) : undefined;
   const remaining = order.esim
     ? remainingData(order.esim, { usage, isLoading: usageLoading, isError: usageIsError }, plan)
     : null;
@@ -93,10 +98,8 @@ export const OrderCard = ({
   // Based on status, not usage: the vendor can report usage for an eSIM that is not installed yet.
   const canInstall = !!lpa && order.esim?.activationStatus === "RELEASED";
 
-  const flagged = isUserActionableManualReview(order.flaggedForManualReview, order.manualReviewReason);
-
   // An order under review can still have delivered its plan, which the user must be able to install.
-  const showInstall = canInstall && (!flagged || !!plan);
+  const showInstall = canInstall && showEsimState;
 
   // Display card: built from the linked ESimDocument when available, otherwise from what
   // the app knows of the ordered plan.
@@ -145,7 +148,7 @@ export const OrderCard = ({
 
       {isExpanded && (
         <View style={[styles.detailSection, { borderTopColor: colors.muted }]}>
-          {order.esim ? (
+          {order.esim && showEsimState ? (
             <>
               <View style={styles.summaryRow}>
                 <Text style={[styles.summaryLabel, { color: labelColor }]}>
@@ -175,7 +178,6 @@ export const OrderCard = ({
                     { color: flagged ? colors.goldenYellow : ESIM_STATUS_COLOR[order.esim.activationStatus] },
                   ]}
                 >
-                  {/* A failed top-up still links to the eSIM, whose own status is not this order's. */}
                   {flagged ? "Under Review" : ESIM_STATUS_LABEL[order.esim.activationStatus]}
                 </Text>
               </View>
@@ -191,7 +193,8 @@ export const OrderCard = ({
             />
           ) : null}
 
-          {/* Same layout on every card: the main action filled on the left, Purchase Details outlined on the right. */}
+          {/* Two buttons on every card: the main action filled on the left, Purchase Details outlined on
+              the right. Contact Support is the main action when there is no other. */}
           <View style={styles.actionRow}>
             {lpa && onInstall && showInstall ? (
               <TouchableOpacity
@@ -201,16 +204,7 @@ export const OrderCard = ({
                 <Ionicons name="download-outline" size={15} color="white" />
                 <Text style={styles.installBtnText}>Install eSIM</Text>
               </TouchableOpacity>
-            ) : flagged ? (
-              <TouchableOpacity
-                onPress={openContactSupport}
-                style={[styles.actionBtn, { backgroundColor: colors.primary }]}
-                accessibilityRole="button"
-              >
-                <Ionicons name="headset-outline" size={15} color="white" />
-                <Text style={styles.installBtnText}>Contact Support</Text>
-              </TouchableOpacity>
-            ) : isInstalled && esimWalletId ? (
+            ) : !flagged && esimWalletId ? (
               <TouchableOpacity
                 onPress={openEsimWallet}
                 style={[styles.actionBtn, { backgroundColor: colors.primary }]}
@@ -219,7 +213,7 @@ export const OrderCard = ({
                 <Ionicons name="wallet-outline" size={15} color="white" />
                 <Text style={styles.installBtnText}>eSIM Wallet</Text>
               </TouchableOpacity>
-            ) : isInstalled ? (
+            ) : !flagged && isInstalled ? (
               // esim.esimId (the onchain wallet address) is filled in only once the device
               // wallet is deployed, so it can stay null for a while after install.
               <View
@@ -229,7 +223,16 @@ export const OrderCard = ({
                 <ActivityIndicator size="small" color="white" />
                 <Text style={styles.installBtnText}>eSIM Wallet</Text>
               </View>
-            ) : null}
+            ) : (
+              <TouchableOpacity
+                onPress={openContactSupport}
+                style={[styles.actionBtn, { backgroundColor: colors.primary }]}
+                accessibilityRole="button"
+              >
+                <Ionicons name="headset-outline" size={15} color="white" />
+                <Text style={styles.installBtnText}>Contact Support</Text>
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
               onPress={() => onShowDetails(lpa)}
               style={[styles.actionBtn, styles.secondaryBtn, { borderColor: colors.cardForeground }]}
