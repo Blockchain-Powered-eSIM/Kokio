@@ -16,6 +16,7 @@ import { erc20Abi, isAddress, type Address } from 'viem';
 import { useKokio } from '@/hooks/use-kokio';
 import { logger } from '@/lib/logger';
 import { CUSTOM_TOKENS_KEY } from '@/lib/storage/keys';
+import { WALLET_NOT_READY_MESSAGE } from '@/lib/constants/wallet';
 
 export interface CustomToken {
   address: Address;
@@ -63,7 +64,7 @@ export function useCustomTokens() {
 
     const client = kokio.sdk?.smartAccountClient;
     if (!client) {
-      throw new CustomTokenError("Wallet isn't ready yet - try again in a moment");
+      throw new CustomTokenError(WALLET_NOT_READY_MESSAGE);
     }
 
     let symbol: string;

@@ -2,3 +2,5 @@ export const BASE_SEPOLIA_TESTNET = "https://sepolia.basescan.org/address";
 export const BASE_SEPOLIA_TESTNET_TX = "https://sepolia.basescan.org/tx";
 export const BASE_MAINNET_EXPLORER = "https://basescan.org/address";
 export const BASE_MAINNET_EXPLORER_TX = "https://basescan.org/tx";
+
+export const WALLET_NOT_READY_MESSAGE = "Wallet isn't ready yet - try again in a moment";
