@@ -60,17 +60,17 @@ export function useBuyAgain() {
         : [];
       const plan = findSamePlan(plans, bought);
 
-      // Puts the shop's first screen under checkout, which closing checkout returns to.
+      // The shop and the region's plans go under checkout, so going back leads to more plans there.
       router.navigate('/(tabs)/(shop)');
+      if (code) (bought.coverageType === 'LOCAL' ? navigateToESIMsByCountry : navigateToESIMsByRegion)(code)();
       if (plan) {
         router.push({
           pathname: '/(tabs)/(shop)/checkout/[id]',
           params: { id: plan.catalogueId, item: JSON.stringify(plan) },
         });
-        return;
+      } else {
+        showMessage('This plan is no longer available. Pick another one.', 'info');
       }
-      showMessage('This plan is no longer available. Pick another one.', 'info');
-      if (code) (bought.coverageType === 'LOCAL' ? navigateToESIMsByCountry : navigateToESIMsByRegion)(code)();
     } catch (err) {
       logger.error('BUY_AGAIN_FAILED', { err });
       showMessage(formatBffError(err), 'error');
