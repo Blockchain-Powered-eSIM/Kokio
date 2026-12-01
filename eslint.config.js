@@ -24,6 +24,31 @@ const restrictImports = (...patterns) => ({
   "no-restricted-imports": ["error", { patterns }],
 });
 
+// Everything that makes the wallet sign. Only send-user-operation.ts may, because it
+// checks the calls first. Add any new SDK method that sends or signs.
+const SIGNING_METHODS = [
+  // viem clients and accounts
+  "sendUserOperation", "sendTransaction", "sendCalls", "writeContract", "signUserOperation", "signMessage",
+  "signTypedData",
+  // kokio-sdk device wallet
+  "addDeposit", "addESIMWallet", "deployAndBindESIMWallet", "removeESIMWallet", "toggleAccessToFunds",
+  "transferOwnership", "withdrawDepositTo",
+  // kokio-sdk eSIM wallet, factories and registry
+  "acceptOwnershipTransfer", "acceptAndBindESIMWallet", "buyDataBundleWithToken", "buyDataBundleWithTransfer",
+  "setAdminAllowanceUSDCents", "requestTransferOwnership", "sendETHToDeviceWallet", "sendTokenToDeviceWallet",
+  "setPriceCapUSDCents", "createAccountWithEOA", "deployESIMWalletWithUserOp", "bindESIMWallet",
+  "toggleESIMWalletStandbyStatus",
+].join("|");
+const SIGNING_MESSAGE = "Send through sendAndConfirmUserOperation, which checks the calls before the passkey prompt.";
+const restrictSigning = {
+  "no-restricted-syntax": [
+    "error",
+    { selector: `MemberExpression[property.name=/^(${SIGNING_METHODS})$/]`, message: SIGNING_MESSAGE },
+    { selector: `MemberExpression[property.value=/^(${SIGNING_METHODS})$/]`, message: SIGNING_MESSAGE },
+    { selector: `ObjectPattern > Property[key.name=/^(${SIGNING_METHODS})$/]`, message: SIGNING_MESSAGE },
+  ],
+};
+
 // Every folder and file under src/ is kebab-case. Expo Router's own names are
 // allowed: (group) and [param] folders, _layout, +not-found and +html.
 const KEBAB = "[a-z0-9]+(?:-[a-z0-9]+)*";
@@ -74,6 +99,11 @@ module.exports = defineConfig([
     files: ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js"],
     plugins: { "file-names": fileNamesPlugin },
     rules: { "file-names/kebab-case": "error" },
+  },
+  {
+    files: ["src/**/*.ts", "src/**/*.tsx", "src/**/*.js"],
+    ignores: ["src/lib/chain/send-user-operation.ts"],
+    rules: restrictSigning,
   },
   // Later entries replace the rule's options for their files, so each one
   // lists every pattern that applies to it.
