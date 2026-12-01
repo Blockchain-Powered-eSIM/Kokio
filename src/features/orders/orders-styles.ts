@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import type { Palette } from "@/theme/colors";
+import { Theme, type Palette } from "@/theme/colors";
 
 // Shared by the orders screen and its cards.
 export const createStyles = (colors: Palette) => StyleSheet.create({
@@ -23,7 +23,8 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       borderRadius: 21,
       padding: 16,
       gap: 8,
-      marginTop: 16,
+      // Same gap above as ESIMItem, so every card sits equally far from what is above it.
+      marginTop: Theme.spacing.lg,
     },
     // Same size as the name on the other cards.
     fallbackTitle: {
@@ -110,6 +111,11 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       textTransform: "uppercase",
       marginHorizontal: 4,
       marginTop: 4,
-      marginBottom: 8,
+      // Takes back part of the gap every card has above it.
+      marginBottom: -Theme.spacing.sm,
+    },
+    // Sets History apart from the processing card above it.
+    historyHeader: {
+      marginTop: Theme.spacing.lg,
     },
   });

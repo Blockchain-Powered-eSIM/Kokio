@@ -277,7 +277,13 @@ export default function OrdersScreen() {
                     />
                   ))}
                   {enrichedOrders.length > 0 ? (
-                    <Text style={[styles.sectionHeader, { color: isDark ? colors.inactive : colors.text }]}>
+                    <Text
+                      style={[
+                        styles.sectionHeader,
+                        styles.historyHeader,
+                        { color: isDark ? colors.inactive : colors.text },
+                      ]}
+                    >
                       History
                     </Text>
                   ) : null}
