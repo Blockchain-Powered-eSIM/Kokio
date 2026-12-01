@@ -29,7 +29,7 @@ export const SendReview = ({
       <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-full mb-3 px-5 py-4 rounded-3xl'>
         <View className='flex-row justify-between'>
           <ThemedText lightColor="#000000">To:</ThemedText>
-          <ThemedText lightColor="#000000" bold>{recipientLabel}</ThemedText>
+          <ThemedText lightColor="#000000" bold numberOfLines={1} className='ml-3' style={{ flexShrink: 1 }}>{recipientLabel}</ThemedText>
         </View>
         <View className='flex-row mt-2 justify-between'>
           <ThemedText lightColor="#000000">Amount:</ThemedText>

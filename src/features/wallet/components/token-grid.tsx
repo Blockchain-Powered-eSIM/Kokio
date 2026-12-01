@@ -17,10 +17,10 @@ function TokenCell({ token }: { token: WalletToken }) {
   return (
     <View style={{ flex: 1, alignItems: "center" }}>
       <TokenIcon symbol={token.symbol} icon={token.icon} size={40} />
-      <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold style={{ marginTop: 8 }}>
+      <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold numberOfLines={1} style={{ marginTop: 8 }}>
         {token.symbol}
       </ThemedText>
-      <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} variant="sm" style={{ marginTop: 2 }}>
+      <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} variant="sm" numberOfLines={1} style={{ marginTop: 2 }}>
         {token.amount ?? "—"}
       </ThemedText>
     </View>

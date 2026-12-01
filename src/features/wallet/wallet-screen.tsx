@@ -400,7 +400,7 @@ const WalletPage = () => {
                 <View className='flex-col items-center'>
                   <ContactAvatar seed={person.id} colorKey={person.avatarColorKey} alias={person.alias} size={53} />
                   <View className='flex-col items-start mt-3 '>
-                    <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground}>{person?.alias}</ThemedText>
+                    <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} numberOfLines={1} style={{ maxWidth: 72 }}>{person?.alias}</ThemedText>
                   </View>
                 </View>
               </Pressable>

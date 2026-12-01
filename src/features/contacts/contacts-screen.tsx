@@ -29,7 +29,7 @@ const ContactsScreen = () => {
                         <View className='flex-col items-center'>
                             <ContactAvatar seed={contact.id} colorKey={contact.avatarColorKey} alias={contact.alias} size={53} />
                             <View className='flex-col items-start mt-3 '>
-                                <ThemedText lightColor="#000000" >{contact.alias}</ThemedText>
+                                <ThemedText lightColor="#000000" numberOfLines={1} style={{ maxWidth: 72 }}>{contact.alias}</ThemedText>
 
                             </View>
                         </View>

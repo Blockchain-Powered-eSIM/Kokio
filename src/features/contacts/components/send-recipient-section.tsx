@@ -57,7 +57,7 @@ export const SendRecipientSection = ({
         <View className='h-[40px] w-[40px] rounded-full items-center justify-center' style={{ backgroundColor: colors.surfaceElevated }}>
           <Ionicons name="people-outline" size={19} color={colors.primary} />
         </View>
-        <ThemedText lightColor="#000000" bold className='ml-3' style={{ flex: 1 }}>
+        <ThemedText lightColor="#000000" bold numberOfLines={1} className='ml-3' style={{ flex: 1 }}>
           {activeContact ? activeContact.alias : 'Send to a contact'}
         </ThemedText>
         <Ionicons name={showContactPicker ? 'chevron-up' : 'chevron-down'} size={18} color={colors.mutedForeground} />
@@ -83,8 +83,8 @@ export const SendRecipientSection = ({
                 }}
               >
                 <ContactAvatar seed={c.id} colorKey={c.avatarColorKey} alias={c.alias} size={42} />
-                <View className='ml-3'>
-                  <ThemedText lightColor="#000000" bold>{c.alias}</ThemedText>
+                <View className='ml-3 flex-1'>
+                  <ThemedText lightColor="#000000" bold numberOfLines={1}>{c.alias}</ThemedText>
                 </View>
                 {selectedContactId === c.id && (
                   <View style={{ marginLeft: 'auto' }}>

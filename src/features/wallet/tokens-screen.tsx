@@ -30,9 +30,9 @@ const Tokens = () => {
             <View className='gap-y-3 mt-5 mb-3'>
               {sortTokensByBalance(tokens).map((token) => (
                 <View key={token.symbol} className='flex-row items-center justify-between mx-3'>
-                  <View className='flex-row items-center'>
+                  <View className='flex-row items-center flex-1'>
                     <TokenIcon symbol={token.symbol} icon={token.icon} size={48} />
-                    <ThemedText bold variant='xl' className='ml-3'>{token.symbol}</ThemedText>
+                    <ThemedText bold variant='xl' numberOfLines={1} className='ml-3 mr-3' style={{ flexShrink: 1 }}>{token.symbol}</ThemedText>
                   </View>
                   <View className='flex-col items-end'>
                     <ThemedText variant='xl'>{token.amount ?? '—'}</ThemedText>
