@@ -13,7 +13,8 @@
  * the real gas limits and fee-per-gas this preview resolves.
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { queryOptions, useQuery } from '@tanstack/react-query';
+import type { Kokio } from 'kokio-sdk';
 import type { Address } from 'viem';
 import { useKokio } from '@/hooks/use-kokio';
 import type { TransferCall } from '../wallet-transfer-call';
@@ -26,11 +27,9 @@ export interface GasEstimate {
   feeWei: bigint | undefined;
 }
 
-export function useGasEstimate(call: TransferCall | undefined) {
-  const { kokio } = useKokio();
-  const client = kokio.sdk?.smartAccountClient;
-
-  return useQuery<GasEstimate>({
+/** The estimate for one call, also for fetching it on demand outside the hook. */
+export function gasEstimateQuery(client: Kokio['smartAccountClient'] | undefined, call: TransferCall | undefined) {
+  return queryOptions<GasEstimate>({
     queryKey: [GAS_ESTIMATE_KEY, call?.to, call?.data, call?.value?.toString()],
     queryFn: async (): Promise<GasEstimate> => {
       if (!client || !call) {
@@ -71,6 +70,11 @@ export function useGasEstimate(call: TransferCall | undefined) {
     gcTime: 60_000,
     retry: 1,
   });
+}
+
+export function useGasEstimate(call: TransferCall | undefined) {
+  const { kokio } = useKokio();
+  return useQuery(gasEstimateQuery(kokio.sdk?.smartAccountClient, call));
 }
 
 const DISPLAY_DECIMALS = 6;

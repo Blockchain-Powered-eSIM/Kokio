@@ -5,6 +5,7 @@ import { ThemedText } from '@/components/themed-text'
 import { ThemedView } from '@/components/themed-view'
 import { BottomActionBar } from '@/components/ui/bottom-action-bar'
 import { router, useLocalSearchParams } from 'expo-router'
+import { useHeaderHeight } from 'expo-router/react-navigation'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useQueryClient } from '@tanstack/react-query'
 import { isAddress, parseUnits, formatUnits, type Address } from 'viem';
@@ -14,31 +15,23 @@ import { type Contact } from './hooks/use-contacts';
 import { TokenPickerSheet } from '@/features/wallet/components/token-picker-sheet';
 import { useWalletTokens, isZeroBalance, type WalletToken } from '@/features/wallet/hooks/use-wallet-tokens';
 import { useCustomTokens } from '@/features/wallet/hooks/use-custom-tokens';
-import { useGasEstimate, formatFeeEth } from '@/features/wallet/hooks/use-gas-estimate';
+import { gasEstimateQuery, useGasEstimate, formatFeeEth } from '@/features/wallet/hooks/use-gas-estimate';
 import { useSendRecipient } from './hooks/use-send-recipient';
 import { buildTransferCall } from '@/features/wallet/wallet-transfer-call';
 import { useKokio } from '@/hooks/use-kokio';
 import { logger } from '@/lib/logger';
 import { isUserCancelledPasskeyError } from '@/lib/chain/format-on-chain-error';
 import { sendAndConfirmUserOperation } from '@/lib/chain/send-user-operation';
-import { appendWalletActivityEntry } from '@/features/wallet/wallet-activity';
+import { appendWalletActivityEntry, type WalletActivityEntry } from '@/features/wallet/wallet-activity';
+import { walletActivityEntryToDisplayItem } from '@/features/wallet/wallet-activity-display';
+import { TRANSACTION_FROM_SEND } from '@/lib/constants/routes';
+import type { ContactTransaction } from './contact-history';
 import { WALLET_ACTIVITY_KEY } from '@/lib/query-keys';
 import { contactKey } from '@/lib/storage/keys';
 import { WALLET_NOT_READY_MESSAGE } from '@/lib/constants/wallet';
 import { SendRecipientSection } from './components/send-recipient-section';
 import { SendAmountSection } from './components/send-amount-section';
 import { SendReview } from './components/send-review';
-
-interface Transaction {
-  id: string;
-  dateTime: string | Date; // Can adjust based on how you want to store it
-  tokenAmount: string;
-  name?: string; // Contact-send only. Raw-address sends have no contact record.
-  walletId?: string; // Raw-address-send only, mirrors TransactionDetails' fallback branch.
-  amount: string;
-  status: "pending" | "completed"; // Union type for valid statuses
-  type: "sent" | "received"; // Union type for valid types
-}
 
 // Balances are zero-padded by the token hook; strip padding so the value
 // passes the decimals check.
@@ -54,8 +47,11 @@ const SendToContact = () => {
   const { activeContact, isRawAddressMode, trimmedAddress, isRecipientValid, previewRecipient } = to;
   const [amount, setAmount] = useState("0");
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedSymbol, setSelectedSymbol] = useState("USDC");
+  const [isMaxLoading, setIsMaxLoading] = useState(false);
+  const [pickedSymbol, setPickedSymbol] = useState<string | undefined>();
   const tokenSheetRef = useRef<BottomSheet>(null);
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const headerHeight = useHeaderHeight();
   const { showMessage } = useToast();
 
   const { tokens: customTokens } = useCustomTokens();
@@ -65,7 +61,12 @@ const SendToContact = () => {
   // so offering it would let a send attempt through with no real check.
   // A zero balance is excluded too - there's nothing to send.
   const sendableTokens = tokens.filter((t) => t.amount !== undefined && !isZeroBalance(t));
-  const selectedToken: WalletToken | undefined = tokens.find((t) => t.symbol === selectedSymbol);
+  // Set once and then kept, so a balance refresh never swaps the token under a typed amount.
+  if (pickedSymbol === undefined && sendableTokens.length > 0) {
+    setPickedSymbol(sendableTokens[0].symbol);
+  }
+  const selectedToken: WalletToken | undefined = tokens.find((t) => t.symbol === pickedSymbol);
+  const selectedSymbol = selectedToken?.symbol ?? '';
   const isBalanceLoading = isTokensLoading;
   const balance = selectedToken?.amount;
 
@@ -93,18 +94,11 @@ const SendToContact = () => {
 
   const previewCall = useMemo(() => {
     if (!selectedToken || !previewRecipient) return undefined;
-    // Gas cost for a plain transfer call doesn't meaningfully depend on the
-    // transferred value, so a 1-unit placeholder is used whenever the amount
-    // field isn't a valid positive number yet (e.g. still "0") - this keeps a
-    // fee estimate available as soon as a token and recipient are chosen,
-    // which Max (it has to hold gas back for an ETH send) depends on.
     const formatValid = new RegExp(`^\\d+(\\.\\d{1,${selectedToken.decimals}})?$`).test(debouncedAmount);
     const parsed = Number(debouncedAmount);
-    const amountInSmallestUnit = formatValid && Number.isFinite(parsed) && parsed > 0
-      ? parseUnits(debouncedAmount, selectedToken.decimals)
-      : 1n;
+    if (!formatValid || !Number.isFinite(parsed) || parsed <= 0) return undefined;
     try {
-      return buildTransferCall(selectedToken, previewRecipient, amountInSmallestUnit);
+      return buildTransferCall(selectedToken, previewRecipient, parseUnits(debouncedAmount, selectedToken.decimals));
     } catch {
       return undefined;
     }
@@ -131,21 +125,35 @@ const SendToContact = () => {
   // hold back first. For any other token, gas is a separate ETH cost that
   // doesn't reduce how much of THIS token can be sent.
   const isEthSelected = selectedToken?.symbol === 'ETH';
-  const ethFeeReady = !isEthSelected || (!isGasEstimateLoading && !isGasEstimateError && gasEstimate !== undefined);
-  const maxDisabled = isLoading || isBalanceLoading || !selectedToken || !isBalanceKnown || !ethFeeReady;
+  // Nothing can be edited while a send or the fee for Max is in progress.
+  const isBusy = isLoading || isMaxLoading;
+  const maxDisabled =
+    isBusy || isBalanceLoading || !selectedToken || !isBalanceKnown || (isEthSelected && !previewRecipient);
 
-  const handleMaxPress = () => {
-    if (balance === undefined) return;
-    if (isEthSelected && gasEstimate && !gasEstimate.isSponsored && gasEstimate.feeWei !== undefined) {
-      const balanceWei = parseUnits(balance, 18);
-      const maxWei = balanceWei > gasEstimate.feeWei ? balanceWei - gasEstimate.feeWei : 0n;
-      setAmount(normalizeAmount(formatUnits(maxWei, 18)));
+  const handleMaxPress = async () => {
+    if (balance === undefined || !selectedToken) return;
+    if (!isEthSelected) {
+      setAmount(normalizeAmount(balance));
       return;
     }
-    setAmount(normalizeAmount(balance));
+    if (!previewRecipient) return;
+    setIsMaxLoading(true);
+    try {
+      // The fee of a plain transfer doesn't meaningfully depend on the amount, so 1 wei stands in for it.
+      const { isSponsored, feeWei = 0n } = await queryClient.fetchQuery(
+        gasEstimateQuery(kokio.sdk?.smartAccountClient, buildTransferCall(selectedToken, previewRecipient, 1n)),
+      );
+      const balanceWei = parseUnits(balance, 18);
+      const reservedWei = isSponsored ? 0n : feeWei;
+      setAmount(normalizeAmount(formatUnits(balanceWei > reservedWei ? balanceWei - reservedWei : 0n, 18)));
+    } catch {
+      showMessage("Couldn't estimate the network fee. Please try again.", "error");
+    } finally {
+      setIsMaxLoading(false);
+    }
   };
 
-  const canSend = !isLoading && isRecipientValid && isAmountValid && isBalanceKnown && !exceedsBalance && !!selectedToken && !insufficientForGas;
+  const canSend = !isBusy && isRecipientValid && isAmountValid && isBalanceKnown && !exceedsBalance && !!selectedToken && !insufficientForGas;
 
   const networkFeeLabel = !previewCall
     ? '—'
@@ -174,6 +182,19 @@ const SendToContact = () => {
   const handleAmountChange = (text: string) => {
     setAmount(text.replace(/^0+(?=\d)/, ''));
   };
+
+  // The amount is the last thing in the list, which shrinks once the keyboard is up.
+  const isAmountFocusedRef = useRef(false);
+  const handleAmountFocus = (focused: boolean) => {
+    isAmountFocusedRef.current = focused;
+    if (focused && Keyboard.isVisible()) scrollRef.current?.scrollToEnd({ animated: true });
+  };
+  useEffect(() => {
+    const shown = Keyboard.addListener('keyboardDidShow', () => {
+      if (isAmountFocusedRef.current) scrollRef.current?.scrollToEnd({ animated: true });
+    });
+    return () => shown.remove();
+  }, []);
 
   const handleSend = async () => {
     if (isLoading) return;
@@ -254,25 +275,27 @@ const SendToContact = () => {
       });
       const displayAmount = `${trimmedAmount} ${selectedToken.symbol}`;
 
+      const entry: Omit<WalletActivityEntry, 'id'> = {
+        type: 'SENT',
+        timestamp: Date.now(),
+        txHash,
+        amount: amountInSmallestUnit.toString(),
+        decimals: selectedToken.decimals,
+        symbol: selectedToken.symbol,
+        counterparty: recipient,
+        label: activeContact?.alias,
+      };
+
       if (kokio.deviceUID) {
-        appendWalletActivityEntry(kokio.deviceUID, {
-          type: 'SENT',
-          timestamp: Date.now(),
-          txHash,
-          amount: amountInSmallestUnit.toString(),
-          decimals: selectedToken.decimals,
-          symbol: selectedToken.symbol,
-          counterparty: recipient,
-          label: activeContact?.alias,
-        })
+        appendWalletActivityEntry(kokio.deviceUID, entry)
           .then(() => queryClient.invalidateQueries({ queryKey: [WALLET_ACTIVITY_KEY, kokio.deviceUID] }))
           .catch((err) => logger.error('WALLET_ACTIVITY_LOG_FAILED', { err }));
       }
 
       if (contactForLog && activeContact) {
-        const newTransaction: Transaction = {
+        const newTransaction: ContactTransaction = {
           id: txHash,
-          dateTime: new Date().toISOString(),
+          dateTime: new Date(entry.timestamp).toISOString(),
           tokenAmount: displayAmount,
           name: activeContact.alias,
           amount: displayAmount,
@@ -280,35 +303,25 @@ const SendToContact = () => {
           type: "sent",
         };
 
-        const updatedTransactions = [...(contactForLog.transactions ?? []), newTransaction];
         const updatedContact: Contact = {
           ...contactForLog,
-          transactions: updatedTransactions,
+          transactions: [...(contactForLog.transactions ?? []), newTransaction],
           updatedAt: new Date().toISOString(),
         };
 
-        await AsyncStorage.setItem(contactKey(contactForLog.id), JSON.stringify(updatedContact));
-
-        logger.debug('TRANSACTION_ADDED', { newTransaction });
-        router.push({ pathname: "/(tabs)/(wallet)/transaction-details", params: { transaction: JSON.stringify(newTransaction) } });
-      } else {
-        // Raw-address sends have no contact record to append a log entry to.
-        // Skip the per-contact AsyncStorage write and navigate straight to
-        // TransactionDetails with a wallet-id-only record (that screen
-        // already has a fallback branch for a transaction with no `name`).
-        const newTransaction: Transaction = {
-          id: txHash,
-          dateTime: new Date().toISOString(),
-          tokenAmount: displayAmount,
-          walletId: recipient,
-          amount: displayAmount,
-          status: "completed",
-          type: "sent",
-        };
-
-        logger.debug('RAW_ADDRESS_TRANSACTION_SENT', { newTransaction });
-        router.push({ pathname: "/(tabs)/(wallet)/transaction-details", params: { transaction: JSON.stringify(newTransaction) } });
+        // Only a log of a send that already happened, so failing to save it must not report a failed send.
+        await AsyncStorage.setItem(contactKey(contactForLog.id), JSON.stringify(updatedContact)).catch((err) =>
+          logger.error('CONTACT_TRANSACTION_SAVE_FAILED', { err }),
+        );
       }
+
+      router.push({
+        pathname: "/(tabs)/(wallet)/transaction-details",
+        params: {
+          transaction: JSON.stringify(walletActivityEntryToDisplayItem({ ...entry, id: txHash })),
+          from: TRANSACTION_FROM_SEND,
+        },
+      });
 
       showMessage(`Sent ${displayAmount}`, "info");
     } catch (error) {
@@ -329,12 +342,13 @@ const SendToContact = () => {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={headerHeight}
       style={{ flex: 1 }}
     >
       <ThemedView className='flex-1'>
-        <ScrollView contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps='handled'>
+        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps='handled'>
           <SendRecipientSection
-            isLoading={isLoading}
+            isLoading={isBusy}
             contacts={to.contacts}
             activeContact={activeContact}
             selectedContactId={to.selectedContactId}
@@ -353,7 +367,8 @@ const SendToContact = () => {
 
           <SendAmountSection
             amount={amount}
-            isLoading={isLoading}
+            isLoading={isBusy}
+            onAmountFocusChange={handleAmountFocus}
             onChangeAmount={handleAmountChange}
             onMaxPress={handleMaxPress}
             maxDisabled={maxDisabled}
@@ -389,7 +404,7 @@ const SendToContact = () => {
           ref={tokenSheetRef}
           tokens={sendableTokens}
           selectedSymbol={selectedSymbol}
-          onSelect={(symbol) => { setSelectedSymbol(symbol); tokenSheetRef.current?.close(); }}
+          onSelect={(symbol) => { setPickedSymbol(symbol); tokenSheetRef.current?.close(); }}
         />
       </ThemedView>
     </KeyboardAvoidingView>

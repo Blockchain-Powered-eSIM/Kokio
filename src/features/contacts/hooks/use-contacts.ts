@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { logger } from "@/lib/logger";
 import { CONTACT_IDS_KEY, contactKey } from "@/lib/storage/keys";
+import type { ContactTransaction } from "../contact-history";
 
 export interface Contact {
   id: string;
@@ -12,7 +13,7 @@ export interface Contact {
   avatarColorKey?: string;
   createdAt?: string;
   updatedAt?: string;
-  transactions?: any[];
+  transactions?: ContactTransaction[];
 }
 
 /**

@@ -64,7 +64,7 @@ export const SendRecipientSection = ({
       </Pressable>
 
       {showContactPicker && (
-        <View className='mb-2'>
+        <View className='mb-2 p-2 rounded-2xl' style={{ backgroundColor: colors.surface }}>
           {contacts.length === 0 ? (
             <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} className='px-3 py-2'>
               No contacts yet.
@@ -77,7 +77,7 @@ export const SendRecipientSection = ({
                 onPress={() => onSelectContact(c.id)}
                 className='flex-row items-center py-2 px-2 rounded-2xl mb-1'
                 style={{
-                  backgroundColor: selectedContactId === c.id ? colors.surface : 'transparent',
+                  backgroundColor: selectedContactId === c.id ? colors.surfaceElevated : 'transparent',
                   borderWidth: selectedContactId === c.id ? 1.5 : 0,
                   borderColor: colors.primary,
                 }}

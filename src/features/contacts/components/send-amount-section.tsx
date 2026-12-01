@@ -10,6 +10,7 @@ import { useTheme } from '@/providers/theme-context';
 export const SendAmountSection = ({
   amount,
   isLoading,
+  onAmountFocusChange,
   onChangeAmount,
   onMaxPress,
   maxDisabled,
@@ -21,6 +22,7 @@ export const SendAmountSection = ({
 }: {
   amount: string;
   isLoading: boolean;
+  onAmountFocusChange: (focused: boolean) => void;
   onChangeAmount: (text: string) => void;
   onMaxPress: () => void;
   maxDisabled: boolean;
@@ -48,6 +50,8 @@ export const SendAmountSection = ({
               className='text-[18px] font-LexendSemiBold'
               style={{ color: amountTextColor, flex: 1 }}
               placeholderTextColor={colors.mutedForeground}
+              onFocus={() => onAmountFocusChange(true)}
+              onBlur={() => onAmountFocusChange(false)}
               onChangeText={onChangeAmount}
               keyboardType='numeric'
             />
@@ -71,10 +75,10 @@ export const SendAmountSection = ({
           <View>
             <ThemedText lightColor="#000000" light className='mt-2'>Token</ThemedText>
             <View className='flex-row mt-1 gap-x-2 items-center '>
-              <ThemedText lightColor="#000000" variant='xl'>{selectedSymbol}</ThemedText>
+              <ThemedText lightColor="#000000" variant='xl' numberOfLines={1}>{selectedSymbol || '—'}</ThemedText>
             </View>
             <ThemedText variant='xsm' numberOfLines={1} style={{ color: colors.mutedForeground }}>
-              {isBalanceLoading ? 'Loading…' : isBalanceKnown ? balance : 'Unavailable'}
+              {isBalanceLoading ? 'Loading…' : isBalanceKnown ? balance : selectedSymbol ? 'Unavailable' : 'No balance'}
             </ThemedText>
           </View>
           <Ionicons name='chevron-down' size={16} color={colors.mutedForeground} />
