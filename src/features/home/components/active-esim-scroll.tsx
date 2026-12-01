@@ -14,26 +14,16 @@ import { useAllEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import ESIMItem from "@/components/ui/esim-item";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import type { ESimDocument, ESimUsage } from "@/lib/api/bff/esim";
-import { esimDocToDisplayItem, remainingData } from "@/features/esim/esim-display";
+import { esimDocToDisplayItem, remainingData, selectHomeEsims } from "@/features/esim/esim-display";
 import { appleInstallUrl, buildLpa, openInstallation } from "@/features/esim/esim-install";
 import { UsageBar } from "@/features/esim/components/usage-bar";
 import { logger } from "@/lib/logger";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-// eSIMs visible to the user in the active scroll: provisioned (not yet installed) and installed (in use).
-// UNAVAILABLE and DEACTIVATED are omitted.
-const ACTIVE_STATUSES: Set<string> = new Set(['RELEASED', 'INSTALLED']);
-
 const SCREEN_WIDTH = Dimensions.get("window").width;
 const ITEM_WIDTH   = SCREEN_WIDTH * 0.9;
 const SPACING      = 8;
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function purchasedAtMs(doc: ESimDocument): number {
-  return doc.createdAt ? new Date(doc.createdAt).getTime() : 0;
-}
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
@@ -159,7 +149,8 @@ const HomeEsimCard = ({
     }
   };
 
-  const footer = isInstalled ? (
+  // A plan can end before its eSIM was ever installed, and installing it then is no use.
+  const footer = isInstalled || remaining.hasEnded ? (
     <View style={styles.footer}>
       <View style={styles.remainingRow}>
         <Text
@@ -242,16 +233,17 @@ const ActiveESIMsScroll = () => {
   const colors = useColors();
 
   const { esims, isLoading } = useEsims();
-  const { buyAgain, loadingKey } =useBuyAgain();
+  const { buyAgain, loadingKey } = useBuyAgain();
 
-  const activeEsims = esims
-    .filter((e) => ACTIVE_STATUSES.has(e.activationStatus))
-    .sort((a, b) => purchasedAtMs(b) - purchasedAtMs(a));
-  const hasInstalled = activeEsims.some((e) => e.activationStatus === "INSTALLED");
+  const hasInstalled = esims.some((e) => e.activationStatus === "INSTALLED");
 
   // One call for every card's usage instead of one GET per card.
   const { usageByEsimRef, isLoading: usageLoading, isError: usageIsError } =
     useAllEsimUsage(hasInstalled);
+
+  const homeEsims = selectHomeEsims(esims, (doc) =>
+    remainingData(doc, { usage: usageByEsimRef[doc.eSimRef], isLoading: usageLoading, isError: usageIsError }),
+  );
 
   // Navigate to the Orders tab, expanding the card for this eSIM.
   // Uses eSimRef as the expand key — orders.tsx matches on eSimRef.
@@ -264,9 +256,9 @@ const ActiveESIMsScroll = () => {
     };
   };
 
-  // Show the same empty-state card while loading and when no active eSIMs exist.
+  // Show the same empty-state card while loading and when there is no eSIM to show.
   // Silent on error — the user can check the Orders tab for the authoritative list.
-  if (isLoading || _isEmpty(activeEsims)) {
+  if (isLoading || _isEmpty(homeEsims)) {
     return (
       <View style={styles.container}>
         <Text style={[styles.title, { color: colors.text }]}>eSIMs</Text>
@@ -283,8 +275,8 @@ const ActiveESIMsScroll = () => {
     );
   }
 
-  if (activeEsims.length === 1) {
-    const doc = activeEsims[0];
+  if (homeEsims.length === 1) {
+    const doc = homeEsims[0];
     return (
       <View style={styles.container}>
         <Text style={styles.title}>eSIMs</Text>
@@ -307,7 +299,7 @@ const ActiveESIMsScroll = () => {
     <View style={styles.container}>
       <Text style={styles.title}>eSIMs</Text>
       <FlatList
-        data={activeEsims}
+        data={homeEsims}
         renderItem={({ item }) => (
           <View style={styles.itemWrapper}>
             <HomeEsimCard

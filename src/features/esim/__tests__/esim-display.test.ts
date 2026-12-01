@@ -1,7 +1,7 @@
 import type { ESimDocument, ESimUsage, PlanHistoryEntry } from '@/lib/api/bff/esim';
 import type { CataloguePlan } from '@/lib/api/bff/catalogue';
 import {
-  displayItemForPlanId, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData,
+  displayItemForPlanId, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData, selectHomeEsims,
 } from '../esim-display';
 
 type Status = PlanHistoryEntry['bundleStatus'];
@@ -77,6 +77,40 @@ describe('hasNothingLeft', () => {
     const doc = { ...makeEsim('ACTIVE'), activationStatus: 'INSTALLED' as const };
     const loading = remainingData(doc, { usage: undefined, isLoading: true, isError: false });
     expect(hasNothingLeft(doc, loading)).toBe(false);
+  });
+});
+
+describe('selectHomeEsims', () => {
+  // `day` is the purchase day, so a higher one is newer.
+  const esim = (day: number, activationStatus: ESimDocument['activationStatus'], ...statuses: Status[]) => ({
+    ...makeEsim(...statuses), eSimRef: `${day}`, activationStatus, createdAt: `2026-11-0${day}T00:00:00Z`,
+  });
+  const shown = (esims: ESimDocument[], usage?: Partial<ESimUsage>) =>
+    selectHomeEsims(esims, (doc) => remainingData(doc, state(usage))).map((doc) => doc.eSimRef);
+
+  it('shows every usable eSIM first, then the last two whose data ended', () => {
+    const esims = [
+      esim(1, 'INSTALLED', 'ACTIVE'), esim(2, 'INSTALLED', 'FINISHED'), esim(3, 'RELEASED', 'QUEUED'),
+      esim(4, 'INSTALLED', 'EXPIRED'), esim(5, 'INSTALLED', 'FINISHED'),
+    ];
+    expect(shown(esims, { remaining: 1 })).toEqual(['3', '1', '5', '4']);
+  });
+
+  it('shows only the last two when all have ended', () => {
+    expect(shown([1, 2, 3].map((day) => esim(day, 'INSTALLED', 'FINISHED')))).toEqual(['3', '2']);
+  });
+
+  it('keeps a used up eSIM with a queued top-up among the usable ones', () => {
+    expect(shown([esim(1, 'INSTALLED', 'FINISHED', 'QUEUED'), esim(2, 'INSTALLED', 'FINISHED')], {})).toEqual(['1', '2']);
+  });
+
+  it('shows a dead eSIM only when its data ended', () => {
+    expect(shown([esim(1, 'DEACTIVATED', 'ACTIVE'), esim(2, 'UNAVAILABLE', 'QUEUED')])).toEqual([]);
+    expect(shown([esim(1, 'DEACTIVATED', 'FINISHED')])).toEqual(['1']);
+  });
+
+  it('keeps an installed eSIM whose usage is not known', () => {
+    expect(shown([esim(1, 'INSTALLED', 'ACTIVE')])).toEqual(['1']);
   });
 });
 

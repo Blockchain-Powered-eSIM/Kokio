@@ -81,6 +81,24 @@ export function hasNothingLeft(doc: ESimDocument, remaining: RemainingData): boo
   return doc.activationStatus === 'UNAVAILABLE' || doc.activationStatus === 'DEACTIVATED' || !!remaining.hasEnded;
 }
 
+const MAX_ENDED_ON_HOME = 2;
+
+/**
+ * The eSIMs Home shows, newest first: every one that can still be used, then the last few whose
+ * data ended, so they can be bought again. The vendor retires used eSIMs, so those can be dead.
+ */
+export function selectHomeEsims(
+  esims: ESimDocument[],
+  remainingFor: (doc: ESimDocument) => RemainingData,
+): ESimDocument[] {
+  const newestFirst = [...esims].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+  const ended = newestFirst.filter((doc) => remainingFor(doc).hasEnded);
+  const usable = newestFirst.filter(
+    (doc) => (doc.activationStatus === 'RELEASED' || doc.activationStatus === 'INSTALLED') && !ended.includes(doc),
+  );
+  return [...usable, ...ended.slice(0, MAX_ENDED_ON_HOME)];
+}
+
 /**
  * Data left on an eSIM, or on one of its plans when `plan` is given.
  * Live usage covers the whole eSIM and only its active plans, so plan statuses fill in the rest.
