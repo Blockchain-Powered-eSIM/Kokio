@@ -4,9 +4,12 @@ import type { WalletActivityEntry } from './wallet-activity';
 import type { ActivityEntry } from '@/lib/api/bff/account';
 import { truncateDecimals } from './hooks/use-wallet-tokens';
 import { shortenAddress } from './address';
-import { DEVICE_WALLET_PAYMENT_ASSETS } from '@/lib/constants/app';
+import { DEV_DEVICE_WALLET_PAYMENT_ASSETS, DEVICE_WALLET_PAYMENT_ASSETS } from '@/lib/constants/app';
 
-const STABLECOIN_SYMBOLS: ReadonlySet<string> = new Set(DEVICE_WALLET_PAYMENT_ASSETS);
+const STABLECOIN_SYMBOLS: ReadonlySet<string> = new Set([
+  ...DEVICE_WALLET_PAYMENT_ASSETS,
+  ...DEV_DEVICE_WALLET_PAYMENT_ASSETS,
+]);
 
 // transaction-details-screen.tsx keys its top icon/color off `type === 'received'`
 // specifically - reused here (rather than adding a new field there) so a
@@ -30,12 +33,14 @@ export interface WalletActivityDisplayItem {
   status: string;
   icon: ImageSourcePropType;
   dateTime: string;
+  // Milliseconds, for sorting.
+  time: number;
   // Counterparty address (transfer) or eSIM-wallet address (price cap) -
   // shown/copyable when there's no resolved name.
   walletId?: string;
 }
 
-function formatDateTime(timestamp: number): string {
+export function formatDateTime(timestamp: number): string {
   return new Date(timestamp).toLocaleString(undefined, {
     day: 'numeric',
     month: 'short',
@@ -49,7 +54,7 @@ export function walletActivityEntryToDisplayItem(entry: WalletActivityEntry): Wa
   if (entry.type === 'SENT') {
     return {
       id: entry.txHash ?? entry.id,
-      name: entry.label ? `Sent to ${entry.label}` : undefined,
+      name: entry.label,
       type: 'sent',
       statusLabel: 'Sent',
       amount: entry.amount
@@ -58,6 +63,7 @@ export function walletActivityEntryToDisplayItem(entry: WalletActivityEntry): Wa
       status: 'completed',
       icon: require('@/assets/images/wallet/sendImg.png'),
       dateTime: formatDateTime(entry.timestamp),
+      time: entry.timestamp,
       walletId: entry.counterparty,
     };
   }
@@ -71,7 +77,26 @@ export function walletActivityEntryToDisplayItem(entry: WalletActivityEntry): Wa
     status: 'completed',
     icon: require('@/assets/images/wallet/wallet.png'),
     dateTime: formatDateTime(entry.timestamp),
+    time: entry.timestamp,
   };
+}
+
+/** A decimal amount and its token, e.g. "10.00 USDC". Stablecoins get 2 decimals, everything else 6. */
+export function formatTokenAmount(value: string, label: string): string {
+  const places = STABLECOIN_SYMBOLS.has(label) ? 2 : 6;
+  return `${truncateDecimals(value, places)} ${label}`.trim();
+}
+
+/** Puts the saved contact's name on every transfer to or from their address. */
+export function withContactNames(
+  items: WalletActivityDisplayItem[],
+  contacts: { alias: string; walletAddress: string }[],
+): WalletActivityDisplayItem[] {
+  const names = new Map(contacts.map((c) => [c.walletAddress.trim().toLowerCase(), c.alias]));
+  return items.map((item) => {
+    const name = item.walletId ? names.get(item.walletId.toLowerCase()) : undefined;
+    return name ? { ...item, name } : item;
+  });
 }
 
 function formatActivityAmount(
@@ -80,10 +105,7 @@ function formatActivityAmount(
   symbol: string | null | undefined,
   token: string | null | undefined,
 ): string {
-  const places = symbol && STABLECOIN_SYMBOLS.has(symbol) ? 2 : 6;
-  const formatted = truncateDecimals(formatUnits(BigInt(amount), decimals ?? 18), places);
-  const label = symbol ?? shortenAddress(token ?? undefined);
-  return `${formatted} ${label}`.trim();
+  return formatTokenAmount(formatUnits(BigInt(amount), decimals ?? 18), symbol ?? shortenAddress(token ?? undefined));
 }
 
 /**
@@ -92,7 +114,8 @@ function formatActivityAmount(
  * uses, so both can render through one set of list/detail screens.
  */
 export function activityEntryToDisplayItem(entry: ActivityEntry): WalletActivityDisplayItem {
-  const dateTime = formatDateTime(new Date(entry.time).getTime());
+  const time = new Date(entry.time).getTime();
+  const dateTime = formatDateTime(time);
 
   if (entry.type === 'PRICE_CAP') {
     const capLabel = entry.priceCapUSDCents && entry.priceCapUSDCents !== '0'
@@ -106,6 +129,7 @@ export function activityEntryToDisplayItem(entry: ActivityEntry): WalletActivity
       status: 'completed',
       icon: require('@/assets/images/wallet/incomplete.png'),
       dateTime,
+      time,
       walletId: entry.eSIMWallet ?? undefined,
     };
   }
@@ -119,6 +143,7 @@ export function activityEntryToDisplayItem(entry: ActivityEntry): WalletActivity
     status: 'completed',
     icon: received ? require('@/assets/images/wallet/recieveImg.png') : require('@/assets/images/wallet/sendImg.png'),
     dateTime,
+    time,
     walletId: (received ? entry.from : entry.to) ?? undefined,
   };
 }

@@ -115,7 +115,7 @@ const WalletPage = () => {
   const { kokio } = useKokio();
   const { esims } = useEsims();
   const { contacts } = useContacts();
-  const { entries: walletActivityEntries } = useWalletActivityFeed();
+  const { entries: walletActivityEntries } = useWalletActivityFeed(contacts);
   const transactions = walletActivityEntries.slice(0, TRANSACTIONS_PREVIEW_COUNT);
   const { tokens: customTokens, addToken } = useCustomTokens();
   const { tokens, totalUsd: deviceBalance, isLoading: isDeviceBalanceLoading, refetch: refetchDeviceBalance } = useWalletTokens(kokio.deviceWalletAddress, customTokens);

@@ -1,9 +1,10 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useWalletActivity } from './use-wallet-activity';
 import { useAccountActivity } from './use-account-activity';
 import {
   walletActivityEntryToDisplayItem,
   activityEntryToDisplayItem,
+  withContactNames,
   type WalletActivityDisplayItem,
 } from '../wallet-activity-display';
 
@@ -11,7 +12,7 @@ export interface UseWalletActivityFeedResult {
   entries:   WalletActivityDisplayItem[];
   isLoading: boolean;
   isError:   boolean;
-  refetch:   () => void;
+  refetch:   () => Promise<unknown>;
 }
 
 /**
@@ -23,26 +24,32 @@ export interface UseWalletActivityFeedResult {
  * dropped once the backend's own record of that same transfer (matched by
  * txHash) shows up, so a send doesn't appear twice while cross-device/
  * reinstall history is simply whatever the backend has.
+ *
+ * Transfers to or from one of `contacts` carry that contact's name.
  */
-export function useWalletActivityFeed(): UseWalletActivityFeedResult {
+export function useWalletActivityFeed(
+  contacts: { alias: string; walletAddress: string }[],
+): UseWalletActivityFeedResult {
   const local  = useWalletActivity();
   const remote = useAccountActivity();
 
   const entries = useMemo(() => {
     const remoteTxHashes = new Set(remote.entries.map((e) => e.txHash));
-    const localRows = local.entries
+    const localItems = local.entries
       .filter((e) => e.type !== 'SENT' || !e.txHash || !remoteTxHashes.has(e.txHash))
-      .map((e) => ({ time: e.timestamp, item: walletActivityEntryToDisplayItem(e) }));
-    const remoteRows = remote.entries.map((e) => ({ time: new Date(e.time).getTime(), item: activityEntryToDisplayItem(e) }));
-    return [...localRows, ...remoteRows]
-      .sort((a, b) => b.time - a.time)
-      .map((row) => row.item);
-  }, [local.entries, remote.entries]);
+      .map(walletActivityEntryToDisplayItem);
+    const items = [...localItems, ...remote.entries.map(activityEntryToDisplayItem)].sort((a, b) => b.time - a.time);
+    return withContactNames(items, contacts);
+  }, [local.entries, remote.entries, contacts]);
+
+  const refetchLocal = local.refetch;
+  const refetchRemote = remote.refetch;
+  const refetch = useCallback(() => Promise.all([refetchLocal(), refetchRemote()]), [refetchLocal, refetchRemote]);
 
   return {
     entries,
     isLoading: local.isLoading || remote.isLoading,
     isError:   remote.isError,
-    refetch:   remote.refetch,
+    refetch,
   };
 }

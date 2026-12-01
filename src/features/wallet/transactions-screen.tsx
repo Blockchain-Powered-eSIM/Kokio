@@ -5,13 +5,15 @@ import { ThemedText } from '@/components/themed-text';
 import { useRouter } from 'expo-router';
 import _ from "lodash"
 import { useColors } from "@/hooks/use-colors";
+import { useContacts } from '@/features/contacts/hooks/use-contacts';
 import { useWalletActivityFeed } from './hooks/use-wallet-activity-feed';
 import { shortenAddress } from './address';
 
 const Transactions = () => {
   const router = useRouter();
   const colors = useColors();
-  const { entries: transactions } = useWalletActivityFeed();
+  const { contacts } = useContacts();
+  const { entries: transactions } = useWalletActivityFeed(contacts);
 
 
   return (

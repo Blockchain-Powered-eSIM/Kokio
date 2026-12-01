@@ -6,6 +6,7 @@ import { WALLET_ACTIVITY_KEY } from '@/lib/query-keys';
 export interface UseWalletActivityResult {
   entries: WalletActivityEntry[];
   isLoading: boolean;
+  refetch: () => Promise<unknown>;
 }
 
 /**
@@ -28,5 +29,6 @@ export function useWalletActivity(): UseWalletActivityResult {
   return {
     entries: query.data ?? [],
     isLoading: query.isLoading,
+    refetch: query.refetch,
   };
 }

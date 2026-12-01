@@ -12,7 +12,7 @@ export interface UseAccountActivityResult {
   entries:   ActivityEntry[];
   isLoading: boolean;
   isError:   boolean;
-  refetch:   () => void;
+  refetch:   () => Promise<unknown>;
 }
 
 /**
