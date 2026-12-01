@@ -17,7 +17,8 @@
  */
 
 import { useQuery } from '@tanstack/react-query';
-import { erc20Abi, formatUnits, stringToHex, type Address } from 'viem';
+import { erc20Abi, formatUnits, type Address } from 'viem';
+import { toAssetId } from '@/lib/chain/asset-id';
 import type { ImageSourcePropType } from 'react-native';
 import { useKokio } from '@/hooks/use-kokio';
 import { useIsAppActive } from '@/hooks/use-is-app-active';
@@ -153,7 +154,7 @@ export function useWalletTokens(address?: string, customTokens: CustomToken[] = 
             if (!paymentAdapter) {
               throw new Error('Token balance query ran without required inputs');
             }
-            const asset = await paymentAdapter.resolveAsset(stringToHex(symbol, { size: 32 }));
+            const asset = await paymentAdapter.resolveAsset(toAssetId(symbol));
             const raw = await client.readContract({
               address: asset.token,
               abi: erc20Abi,
