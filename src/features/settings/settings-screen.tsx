@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState, useEffect } from "react";
 import { FlatList } from "react-native";
-import { useRouter, useNavigation } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter, useNavigation } from "expo-router";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { ThemedView } from "@/components/themed-view";
@@ -15,6 +15,7 @@ import * as SecureStore from 'expo-secure-store';
 import { LOCAL_DATA_VERSION_KEY } from '@/lib/storage/keys';
 import { clearWelcomeBackSeen } from '@/lib/auth/returning-user-probe';
 import { useToast } from '@/providers/toast-context';
+import { CONTACT_SUPPORT_VIEW } from "@/lib/constants/routes";
 import type { TabPressNavigation } from "@/lib/navigation";
 import { createStyles } from "./settings-styles";
 import { MenuItem } from "./components/menu-item";
@@ -48,6 +49,17 @@ export default function MenuScreen() {
     });
     return unsubscribe;
   }, [navigation]);
+
+  // Another screen can open Contact Support directly. The param is cleared so a later visit shows the menu.
+  const { view } = useLocalSearchParams<{ view?: string }>();
+  useFocusEffect(
+    useCallback(() => {
+      if (view !== CONTACT_SUPPORT_VIEW) return;
+      setShowAbout(false);
+      setShowContact(true);
+      router.setParams({ view: "" });
+    }, [view, router]),
+  );
 
   const menuItems = [
     {

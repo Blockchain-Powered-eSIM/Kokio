@@ -1,9 +1,9 @@
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { router } from "expo-router";
 
 import { ConfirmModal } from "@/components/ui/confirm-modal";
+import { openContactSupport } from "@/lib/navigation";
 import { ThemedText } from "@/components/themed-text";
 import { useColors } from "@/hooks/use-colors";
 import { labelForStatus } from "@/features/orders/order-status";
@@ -43,13 +43,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     marginHorizontal: 24,
     marginTop: 16,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
   },
   refLabel: { fontSize: 11, marginBottom: 2 },
-  refValue: { fontSize: 12, fontFamily: "monospace" },
+  refRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  refValue: { flex: 1, fontSize: 12, fontFamily: "monospace" },
 });
 
 const OrderFailureModal: React.FC<OrderFailureModalProps> = ({
@@ -66,9 +63,9 @@ const OrderFailureModal: React.FC<OrderFailureModalProps> = ({
     if (referenceId) copy(referenceId);
   };
 
-  const handleGoToOrders = () => {
+  const handleContactSupport = () => {
     onDismiss();
-    router.navigate('/(tabs)/orders');
+    openContactSupport();
   };
 
   const reasonText = manualReviewReason ? (REASON_LABELS[manualReviewReason] ?? UNKNOWN_REASON_LABEL) : null;
@@ -83,9 +80,9 @@ const OrderFailureModal: React.FC<OrderFailureModalProps> = ({
         + `\n\nOur team has been notified and will resolve this. Please contact support with your reference ID below.`
       }
       secondaryLabel="Dismiss"
-      primaryLabel="Go to Orders"
+      primaryLabel="Support"
       onSecondary={onDismiss}
-      onPrimary={handleGoToOrders}
+      onPrimary={handleContactSupport}
       onRequestClose={onDismiss}
     >
       <Text style={[styles.status, { color: colors.mutedForeground }]}>
@@ -98,17 +95,17 @@ const OrderFailureModal: React.FC<OrderFailureModalProps> = ({
           onPress={handleCopy}
           activeOpacity={0.7}
         >
-          <View style={{ flex: 1 }}>
-            <ThemedText style={[styles.refLabel, { color: colors.mutedForeground }]}>
-              Reference ID (tap to copy)
-            </ThemedText>
+          <ThemedText style={[styles.refLabel, { color: colors.mutedForeground }]}>
+            Reference ID (tap to copy)
+          </ThemedText>
+          <View style={styles.refRow}>
             <ThemedText style={styles.refValue} numberOfLines={1}>{referenceId}</ThemedText>
+            <Ionicons
+              name={copied ? 'checkmark' : 'copy-outline'}
+              size={16}
+              color={copied ? colors.success : colors.mutedForeground}
+            />
           </View>
-          <Ionicons
-            name={copied ? 'checkmark' : 'copy-outline'}
-            size={16}
-            color={copied ? colors.success : colors.mutedForeground}
-          />
         </TouchableOpacity>
       ) : null}
     </ConfirmModal>

@@ -31,6 +31,9 @@ export const ROUTE_NAMES = {
 
 export type RouteName = (typeof ROUTE_NAMES)[keyof typeof ROUTE_NAMES];
 
+/** Settings `view` param that opens Contact Support. */
+export const CONTACT_SUPPORT_VIEW = "contact";
+
 export const TAB_BAR_ENABLED_ROUTES: string[] = [
   ROUTE_NAMES.HOME,
   ROUTE_NAMES.SHOP,

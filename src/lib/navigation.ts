@@ -1,7 +1,8 @@
 import _includes from "lodash/includes";
+import { router } from "expo-router";
 import type { NavigationProp, NavigationState, ParamListBase, PartialState } from "expo-router/react-navigation";
 
-import { TAB_BAR_ENABLED_ROUTES } from "@/lib/constants/routes";
+import { CONTACT_SUPPORT_VIEW, TAB_BAR_ENABLED_ROUTES } from "@/lib/constants/routes";
 
 type AnyNavigationState = NavigationState | PartialState<NavigationState> | undefined;
 
@@ -17,6 +18,10 @@ export type TabPressNavigation = NavigationProp<
   object,
   { tabPress: { data: undefined; canPreventDefault: true } }
 >;
+
+/** Opens Settings on its Contact Support view. */
+export const openContactSupport = (): void =>
+  router.navigate({ pathname: "/(tabs)/settings", params: { view: CONTACT_SUPPORT_VIEW } });
 
 export const getRouteName = (navigationState: AnyNavigationState): string | undefined => {
   const currentRouteData = navigationState?.routes[(navigationState as NavigationState)?.index ?? 0];
