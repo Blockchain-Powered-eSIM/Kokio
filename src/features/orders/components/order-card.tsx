@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { Platform } from "react-native";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { useTheme } from "@/providers/theme-context";
 import { openContactSupport } from "@/lib/navigation";
 import { useEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import type { ESimDocument } from "@/lib/api/bff/esim";
@@ -48,7 +49,11 @@ export const OrderCard = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
+  const { isDark } = useTheme();
   const router = useRouter();
+
+  // Golden yellow is unreadable on the yellow card of dark mode.
+  const reviewColor = isDark ? colors.primary : colors.goldenYellow;
 
   const isInstalled = order.esim?.activationStatus === "INSTALLED";
   const esimWalletId = order.esim?.esimId ?? null;
@@ -106,7 +111,7 @@ export const OrderCard = ({
         <OrderBadge label={labelForStatus(order.orderStatus)} color={colorForStatus(order.orderStatus)} />
       ) : null}
       {isTopupOrder(order) ? <OrderBadge label="Top-up" color={colors.info} /> : null}
-      {flagged ? <OrderBadge label="Under Review" color={colors.goldenYellow} /> : null}
+      {flagged ? <OrderBadge label="Under Review" color={reviewColor} /> : null}
     </>
   );
 
@@ -119,7 +124,7 @@ export const OrderCard = ({
           <OrderSummaryRow
             label="Status"
             value={flagged ? "Under Review" : ESIM_STATUS_LABEL[order.esim.activationStatus]}
-            valueColor={flagged ? colors.goldenYellow : ESIM_STATUS_COLOR[order.esim.activationStatus]}
+            valueColor={flagged ? reviewColor : ESIM_STATUS_COLOR[order.esim.activationStatus]}
           />
         </>
       ) : null}
