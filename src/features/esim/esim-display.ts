@@ -59,8 +59,7 @@ type RemainingData = {
   /** Whether the text is the live usage figure, so a usage bar belongs with it. */
   isLive: boolean;
   /** Whether nothing is left to use, so buying again makes sense. */
-  hasEnded?: boolean;
-};
+  hasEnded?: boolean;};
 
 const DATA_EXHAUSTED: RemainingData = { text: "Data exhausted", isLive: false, hasEnded: true };
 const EXPIRED: RemainingData        = { text: "Expired", isLive: false, hasEnded: true };
@@ -75,6 +74,11 @@ function settledByStatus(plans: PlanHistoryEntry[]): RemainingData | null {
   if (statuses.every((s) => s === 'EXPIRED')) return EXPIRED;
   if (statuses.every((s) => s === 'EXPIRED' || s === 'FINISHED')) return DATA_EXHAUSTED;
   return null;
+}
+
+/** Whether the eSIM is known to have nothing left to use: it is dead, or its data ended with no top-up queued. */
+export function hasNothingLeft(doc: ESimDocument, remaining: RemainingData): boolean {
+  return doc.activationStatus === 'UNAVAILABLE' || doc.activationStatus === 'DEACTIVATED' || !!remaining.hasEnded;
 }
 
 /**

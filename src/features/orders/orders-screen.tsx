@@ -14,6 +14,7 @@ import type { CatalogueResponse } from "@/lib/api/bff/catalogue";
 import { CATALOGUE_KEY } from "@/lib/query-keys";
 import { displayItemForPlanId } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
+import { useBuyAgain } from "@/features/esim/hooks/use-buy-again";
 import { useEsims } from "@/features/esim/hooks/use-esims";
 import { cancelOrder } from "@/lib/api/bff/order";
 import { BffError, formatBffError, resolveBffErrorMessage } from "@/lib/api/bff/errors";
@@ -41,6 +42,7 @@ export default function OrdersScreen() {
   const { isDark } = useTheme();
   const bg = useThemeColor({}, "background");
   const queryClient = useQueryClient();
+  const { buyAgain, loadingKey } = useBuyAgain();
   const { expandOrderId } = useLocalSearchParams<{ expandOrderId?: string }>();
 
   // Tabs stay mounted, so poll for new eSIM wallets only while this screen is in view.
@@ -227,6 +229,8 @@ export default function OrdersScreen() {
               <OrderCard
                 order={item}
                 onInstall={openInstallation}
+                onBuyAgain={(plan) => buyAgain(plan, getOrderKey(item))}
+                isBuyAgainLoading={loadingKey === getOrderKey(item)}
                 isExpanded={expandedId === getOrderKey(item)}
                 onToggle={() => {
                   // Animates the opening card growing and the previous one shrinking.

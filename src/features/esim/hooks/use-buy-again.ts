@@ -2,14 +2,14 @@ import { useCallback, useRef, useState } from 'react';
 import { router } from 'expo-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { getServiceRegions, type CataloguePlan, type ServiceRegionsResponse } from '@/lib/api/bff/catalogue';
-import type { ESimDocument, PlanHistoryEntry } from '@/lib/api/bff/esim';
+import type { PlanHistoryEntry } from '@/lib/api/bff/esim';
 import { formatBffError } from '@/lib/api/bff/errors';
 import { logger } from '@/lib/logger';
 import { useToast } from '@/providers/toast-context';
 import { catalogueQuery } from '@/features/shop/hooks/use-catalogue';
 import { navigateToESIMsByCountry, navigateToESIMsByRegion } from '@/features/shop/shop-navigation';
 
-type PurchasedPlan = Pick<
+export type PurchasedPlan = Pick<
   PlanHistoryEntry,
   'planId' | 'coverageType' | 'serviceRegionName' | 'data' | 'validity' | 'isUnlimited' | 'sms' | 'voice'
 >;
@@ -39,18 +39,20 @@ export function findSamePlan(plans: CataloguePlan[], bought: PurchasedPlan): Cat
   );
 }
 
-/** Opens checkout for the eSIM's newest plan at today's price, or its region's plans when it is no longer sold. */
+/**
+ * Opens checkout for a bought plan at today's price, or its region's plans when it is no longer sold.
+ * `loadingKey` is the key passed for the card whose button is working, so only that one shows a spinner.
+ */
 export function useBuyAgain() {
   const queryClient = useQueryClient();
   const { showMessage } = useToast();
-  const [loadingEsimRef, setLoadingEsimRef] = useState<string | null>(null);
+  const [loadingKey, setLoadingKey] = useState<string | null>(null);
   const inFlight = useRef(false);
 
-  const buyAgain = useCallback(async (doc: ESimDocument) => {
-    const bought = doc.planHistory.at(-1);
+  const buyAgain = useCallback(async (bought: PurchasedPlan | undefined, key: string) => {
     if (!bought || inFlight.current) return;
     inFlight.current = true;
-    setLoadingEsimRef(doc.eSimRef);
+    setLoadingKey(key);
     try {
       const code = findRegionCode(await getServiceRegions(), bought);
       const plans = code
@@ -74,9 +76,9 @@ export function useBuyAgain() {
       showMessage(formatBffError(err), 'error');
     } finally {
       inFlight.current = false;
-      setLoadingEsimRef(null);
+      setLoadingKey(null);
     }
   }, [queryClient, showMessage]);
 
-  return { buyAgain, loadingEsimRef };
+  return { buyAgain, loadingKey };
 }

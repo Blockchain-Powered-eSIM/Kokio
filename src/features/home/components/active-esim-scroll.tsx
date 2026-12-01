@@ -9,6 +9,7 @@ import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { useEsims } from "@/features/esim/hooks/use-esims";
+import { useBuyAgain } from "@/features/esim/hooks/use-buy-again";
 import { useAllEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import ESIMItem from "@/components/ui/esim-item";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
@@ -16,7 +17,6 @@ import type { ESimDocument, ESimUsage } from "@/lib/api/bff/esim";
 import { esimDocToDisplayItem, remainingData } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
 import { logger } from "@/lib/logger";
-import { useBuyAgain } from "../hooks/use-buy-again";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -279,7 +279,7 @@ const ActiveESIMsScroll = () => {
   const colors = useColors();
 
   const { esims, isLoading } = useEsims();
-  const { buyAgain, loadingEsimRef } = useBuyAgain();
+  const { buyAgain, loadingKey } =useBuyAgain();
 
   const activeEsims = esims
     .filter((e) => ACTIVE_STATUSES.has(e.activationStatus))
@@ -329,8 +329,8 @@ const ActiveESIMsScroll = () => {
           <HomeEsimCard
             doc={doc}
             onPress={handleESIMPress(doc)}
-            onBuyAgain={() => buyAgain(doc)}
-            isBuyAgainLoading={loadingEsimRef === doc.eSimRef}
+            onBuyAgain={() => buyAgain(doc.planHistory.at(-1), doc.eSimRef)}
+            isBuyAgainLoading={loadingKey === doc.eSimRef}
             usage={usageByEsimRef[doc.eSimRef]}
             usageLoading={usageLoading}
             usageIsError={usageIsError}
@@ -350,8 +350,8 @@ const ActiveESIMsScroll = () => {
             <HomeEsimCard
               doc={item}
               onPress={handleESIMPress(item)}
-              onBuyAgain={() => buyAgain(item)}
-              isBuyAgainLoading={loadingEsimRef === item.eSimRef}
+              onBuyAgain={() => buyAgain(item.planHistory.at(-1), item.eSimRef)}
+              isBuyAgainLoading={loadingKey === item.eSimRef}
               usage={usageByEsimRef[item.eSimRef]}
               usageLoading={usageLoading}
               usageIsError={usageIsError}

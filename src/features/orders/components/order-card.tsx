@@ -10,7 +10,10 @@ import type { ESimDocument } from "@/lib/api/bff/esim";
 import ESIMItem from "@/components/ui/esim-item";
 import type { Esim } from "@/components/ui/esim-item";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
-import { esimDisplayName, esimDocToDisplayItem, planForOrder, remainingData } from "@/features/esim/esim-display";
+import type { PurchasedPlan } from "@/features/esim/hooks/use-buy-again";
+import {
+  esimDisplayName, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData,
+} from "@/features/esim/esim-display";
 import { colorForStatus, isTopupOrder, isUserActionableManualReview, labelForStatus } from "../order-status";
 import { createStyles } from "../orders-styles";
 import { CopyRow, type EnrichedOrder } from "./purchase-details-sheet";
@@ -30,7 +33,11 @@ export const OrderCard = ({
   isExpanded,
   onToggle,
   onShowDetails,
+  onBuyAgain,
+  isBuyAgainLoading,
 }: {
+  onBuyAgain: (plan: PurchasedPlan | undefined) => void;
+  isBuyAgainLoading: boolean;
   order: EnrichedOrder;
   onInstall?: (lpa: string) => void;
   isExpanded: boolean;
@@ -100,6 +107,11 @@ export const OrderCard = ({
 
   // An order under review can still have delivered its plan, which the user must be able to install.
   const showInstall = canInstall && showEsimState;
+
+  // A failed order has no plan of its own on the eSIM, so it falls back to the eSIM's newest.
+  const boughtPlan = plan ?? order.esim?.planHistory.at(-1);
+  const showBuyAgain =
+    !flagged && !!boughtPlan && !!order.esim && !!remaining && hasNothingLeft(order.esim, remaining);
 
   // Display card: built from the linked ESimDocument when available, otherwise from what
   // the app knows of the ordered plan.
@@ -203,6 +215,21 @@ export const OrderCard = ({
               >
                 <Ionicons name="download-outline" size={15} color="white" />
                 <Text style={styles.installBtnText}>Install eSIM</Text>
+              </TouchableOpacity>
+            ) : showBuyAgain ? (
+              <TouchableOpacity
+                onPress={() => onBuyAgain(boughtPlan)}
+                disabled={isBuyAgainLoading}
+                style={[styles.actionBtn, { backgroundColor: colors.primary }]}
+                accessibilityRole="button"
+                accessibilityState={{ busy: isBuyAgainLoading }}
+              >
+                {isBuyAgainLoading ? (
+                  <ActivityIndicator size={15} color="white" />
+                ) : (
+                  <Ionicons name="cart-outline" size={15} color="white" />
+                )}
+                <Text style={styles.installBtnText}>Buy again</Text>
               </TouchableOpacity>
             ) : !flagged && esimWalletId ? (
               <TouchableOpacity

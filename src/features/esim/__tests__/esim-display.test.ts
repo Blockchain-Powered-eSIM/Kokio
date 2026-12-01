@@ -1,6 +1,8 @@
 import type { ESimDocument, ESimUsage, PlanHistoryEntry } from '@/lib/api/bff/esim';
 import type { CataloguePlan } from '@/lib/api/bff/catalogue';
-import { displayItemForPlanId, esimDocToDisplayItem, planForOrder, remainingData } from '../esim-display';
+import {
+  displayItemForPlanId, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData,
+} from '../esim-display';
 
 type Status = PlanHistoryEntry['bundleStatus'];
 
@@ -53,6 +55,28 @@ describe('remainingData for one plan', () => {
     const doc = makeEsim('FINISHED', 'ACTIVE');
     expect(textFor(doc, { remaining: 1 }, 'order-0')).toBe('Data exhausted');
     expect(textFor(doc, { remaining: 1 }, 'order-1')).toBe('1.00 GB');
+  });
+});
+
+describe('hasNothingLeft', () => {
+  type Activation = ESimDocument['activationStatus'];
+  it.each<[string, Activation, Status[], Partial<ESimUsage> | undefined, boolean]>([
+    ['data is left', 'INSTALLED', ['ACTIVE'], { remaining: 1 }, false],
+    ['the plan is unlimited', 'INSTALLED', ['ACTIVE'], { isUnlimited: true }, false],
+    ['data is used up', 'INSTALLED', ['FINISHED'], {}, true],
+    ['a queued top-up is left', 'INSTALLED', ['FINISHED', 'QUEUED'], {}, false],
+    ['usage is not known', 'INSTALLED', ['ACTIVE'], undefined, false],
+    ['the eSIM is deactivated', 'DEACTIVATED', ['ACTIVE'], undefined, true],
+    ['the eSIM is unavailable', 'UNAVAILABLE', ['ACTIVE'], undefined, true],
+  ])('when %s', (_case, activationStatus, statuses, usage, expected) => {
+    const doc = { ...makeEsim(...statuses), activationStatus };
+    expect(hasNothingLeft(doc, remainingData(doc, state(usage)))).toBe(expected);
+  });
+
+  it('waits while usage is loading', () => {
+    const doc = { ...makeEsim('ACTIVE'), activationStatus: 'INSTALLED' as const };
+    const loading = remainingData(doc, { usage: undefined, isLoading: true, isError: false });
+    expect(hasNothingLeft(doc, loading)).toBe(false);
   });
 });
 
