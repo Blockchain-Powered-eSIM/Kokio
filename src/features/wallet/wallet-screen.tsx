@@ -384,7 +384,7 @@ const WalletPage = () => {
             {contacts.slice(0, 3).map((person) => (
               <Pressable
                 key={person.id}
-                onPress={() => router.push({ pathname: '/(tabs)/(wallet)/(contacts)/contact-details', params: { id: person.id, alias: person.alias, avatarColorKey: person.avatarColorKey, transactions: JSON.stringify(person.transactions ?? []), walletAddress: person.walletAddress } })}
+                onPress={() => router.push({ pathname: '/(tabs)/(wallet)/(contacts)/contact-details', params: { id: person.id, alias: person.alias, avatarColorKey: person.avatarColorKey, walletAddress: person.walletAddress } })}
                 className='items-center justify-between mx-5'
               >
                 <View className='flex-col items-center'>

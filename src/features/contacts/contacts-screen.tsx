@@ -25,7 +25,7 @@ const ContactsScreen = () => {
                 {/* other contacts  */}
                 {contacts.length > 0 &&
                 _.map(contacts, (contact, index) => (
-                    <Pressable onPress={()=> router.push({pathname:'/(tabs)/(wallet)/(contacts)/contact-details',params:{id:contact.id,alias:contact.alias,avatarColorKey:contact.avatarColorKey,transactions:contact?.transactions,walletAddress:contact.walletAddress}})} key={index} className=' items-center justify-between  mx-5 '>
+                    <Pressable onPress={()=> router.push({pathname:'/(tabs)/(wallet)/(contacts)/contact-details',params:{id:contact.id,alias:contact.alias,avatarColorKey:contact.avatarColorKey,walletAddress:contact.walletAddress}})} key={index} className=' items-center justify-between  mx-5 '>
                         <View className='flex-col items-center'>
                             <ContactAvatar seed={contact.id} colorKey={contact.avatarColorKey} alias={contact.alias} size={53} />
                             <View className='flex-col items-start mt-3 '>
