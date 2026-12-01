@@ -19,17 +19,10 @@ import { esimDisplayName, planForOrder } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
 import { colorForStatus, isTopupOrder, labelForStatus, labelForPricing } from "../order-status";
 import { formatCents } from "@/lib/format";
-import type { ESimDocument, PlanHistoryEntry } from "@/lib/api/bff/esim";
-import type { OrderListItem } from "@/lib/api/bff/order";
-import type { Esim } from "@/components/ui/esim-item";
+import type { PlanHistoryEntry } from "@/lib/api/bff/esim";
 import { CopyRow, InfoRow, LinkRow, TitleRow } from "@/components/ui/detail-rows";
 import { logger } from "@/lib/logger";
-
-export type EnrichedOrder = OrderListItem & {
-  esim?: ESimDocument;
-  /** Plan details for an order without an eSIM, when the app knows them. */
-  orderedPlan?: Esim;
-};
+import type { EnrichedOrder } from "../enriched-order";
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({

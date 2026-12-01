@@ -17,7 +17,7 @@ import {
 } from "@/features/esim/esim-display";
 import { colorForStatus, isTopupOrder, isUserActionableManualReview, labelForStatus } from "../order-status";
 import { createStyles } from "../orders-styles";
-import type { EnrichedOrder } from "./purchase-details-sheet";
+import type { EnrichedOrder } from "../enriched-order";
 
 type ActivationStatus = ESimDocument["activationStatus"];
 
