@@ -13,7 +13,8 @@ import type { CreateOrderRequest, CreateOrderResponse, OrderStatusResponse, Poll
 import { formatBffError } from "@/lib/api/bff/client";
 import { resolveBffErrorMessage } from "@/lib/api/bff/errors";
 import {
-  CREDIT_BALANCE_KEY, DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY, ESIM_COMPATIBILITY_KEY, PENDING_ORDERS_KEY,
+  CREDIT_BALANCE_KEY, DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY, ESIM_COMPATIBILITY_KEY, ESIM_USAGE_ALL_KEY,
+  ESIM_USAGE_KEY, PENDING_ORDERS_KEY,
 } from "@/lib/query-keys";
 import { removePendingOrder } from "@/features/orders/hooks/use-pending-orders";
 import { RADIO_KEYS } from "@/lib/constants/app";
@@ -122,6 +123,8 @@ export function useCheckoutSubmit({
       queryClient.invalidateQueries({ queryKey: [DEVICE_ORDERS_KEY] });
       queryClient.invalidateQueries({ queryKey: [CREDIT_BALANCE_KEY] });
       queryClient.invalidateQueries({ queryKey: [ESIM_COMPATIBILITY_KEY] });
+      queryClient.invalidateQueries({ queryKey: [ESIM_USAGE_KEY] });
+      queryClient.invalidateQueries({ queryKey: [ESIM_USAGE_ALL_KEY] });
       setOrderResponse(order);
       // Reads the ref (set synchronously at the start of the checkout that
       // produced this order), not component state - state may have already
