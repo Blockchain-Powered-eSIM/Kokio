@@ -11,7 +11,6 @@ import type { Palette } from "@/theme/colors";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
 import { getRouteNameFromSegments, getIsTabBarVisible } from "@/lib/navigation";
 import { TabBarIcon } from "@/components/navigation/tab-bar-icon";
-import { TopHeader } from "@/components/header";
 import { HeaderBackControl } from "@/components/navigation/stack-header";
 
 const createStyles = (colors: Palette) => StyleSheet.create({
@@ -107,15 +106,6 @@ export default function TabLayout() {
               style={styles.tabBarIcon}
             />
           ),
-        }}
-      />
-      <Tabs.Screen
-        name={ROUTE_NAMES.PHONE}
-        options={{
-          href: null, // Hide from tab bar — moved into Settings as disabled "Contact"
-          title: "Contacts",
-          headerShown: true,
-          header: () => <TopHeader title="Contacts" style={{ justifyContent: "center" }} />,
         }}
       />
       <Tabs.Screen
