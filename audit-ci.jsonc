@@ -4,8 +4,10 @@
   "high": true,
   "critical": true,
   "allowlist": [
-    // deepmerge, transitive dependency of jest (dev only)
+    // glob, transitive dependency of jest and babel-plugin-module-resolver (dev only)
     "GHSA-3g3m-2fjr-6pw4",
+    // glob, transitive dependency of jest (dev only), fixed only in a major version jest does not support yet
+    "GHSA-qxr8-q827-836c",
     // minimatch, transitive dependency of eslint and typescript-eslint (dev only)
     "GHSA-g3hv-75wg-m249"
   ]
