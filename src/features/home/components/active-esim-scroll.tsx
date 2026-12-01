@@ -15,7 +15,7 @@ import ESIMItem from "@/components/ui/esim-item";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import type { ESimDocument, ESimUsage } from "@/lib/api/bff/esim";
 import { esimDocToDisplayItem, remainingData } from "@/features/esim/esim-display";
-import { openInstallation } from "@/features/esim/esim-install";
+import { appleInstallUrl, buildLpa, openInstallation } from "@/features/esim/esim-install";
 import { logger } from "@/lib/logger";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -32,15 +32,6 @@ const SPACING      = 8;
 
 function purchasedAtMs(doc: ESimDocument): number {
   return doc.createdAt ? new Date(doc.createdAt).getTime() : 0;
-}
-
-// LPA string: prefer the smdpAddress+matchingId pair from the live eSIM doc
-// (authoritative); fall back to the qrcode stored on installationDetails.
-function buildLpa(doc: ESimDocument): string | null {
-  if (doc.smdpAddress && doc.matchingId) {
-    return `LPA:1$${doc.smdpAddress}$${doc.matchingId}`;
-  }
-  return doc.installationDetails?.qrcode ?? null;
 }
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
@@ -179,9 +170,8 @@ const HomeEsimCard = ({
 
   const handleQuickInstall = async () => {
     if (!lpa) return;
-    const appleUrl = `https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=${lpa}`;
     try {
-      await Linking.openURL(appleUrl);
+      await Linking.openURL(appleInstallUrl(lpa));
     } catch (err) {
       logger.error("ESIM_QUICK_INSTALL_FAILED", { err });
     }

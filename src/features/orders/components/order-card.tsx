@@ -11,6 +11,7 @@ import ESIMItem from "@/components/ui/esim-item";
 import type { Esim } from "@/components/ui/esim-item";
 import { CopyRow } from "@/components/ui/detail-rows";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
+import { buildLpa } from "@/features/esim/esim-install";
 import type { PurchasedPlan } from "@/features/esim/hooks/use-buy-again";
 import {
   esimDisplayName, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData,
@@ -96,12 +97,7 @@ export const OrderCard = ({
           : colors.destructive;
   const usageFillPct = usageRatio == null ? 0 : Math.min(100, usageRatio * 100);
 
-  // LPA string: prefer the smdpAddress+matchingId pair from the live eSIM doc
-  // (authoritative); fall back to the qrcode stored on installationDetails.
-  const lpa =
-    order.esim?.smdpAddress && order.esim?.matchingId
-      ? `LPA:1$${order.esim.smdpAddress}$${order.esim.matchingId}`
-      : order.esim?.installationDetails?.qrcode ?? null;
+  const lpa = order.esim ? buildLpa(order.esim) : null;
 
   // Based on status, not usage: the vendor can report usage for an eSIM that is not installed yet.
   const canInstall = !!lpa && order.esim?.activationStatus === "RELEASED";
