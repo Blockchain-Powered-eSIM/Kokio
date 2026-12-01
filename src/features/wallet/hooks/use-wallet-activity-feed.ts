@@ -1,4 +1,5 @@
 import { useCallback, useMemo } from 'react';
+import { useKokio } from '@/hooks/use-kokio';
 import { useWalletActivity } from './use-wallet-activity';
 import { useAccountActivity } from './use-account-activity';
 import {
@@ -30,6 +31,8 @@ export interface UseWalletActivityFeedResult {
 export function useWalletActivityFeed(
   contacts: { alias: string; walletAddress: string }[],
 ): UseWalletActivityFeedResult {
+  const { kokio } = useKokio();
+  const walletAddress = kokio.deviceWalletAddress;
   const local  = useWalletActivity();
   const remote = useAccountActivity();
 
@@ -37,10 +40,10 @@ export function useWalletActivityFeed(
     const remoteTxHashes = new Set(remote.entries.map((e) => e.txHash));
     const localItems = local.entries
       .filter((e) => e.type !== 'SENT' || !e.txHash || !remoteTxHashes.has(e.txHash))
-      .map(walletActivityEntryToDisplayItem);
+      .map((e) => walletActivityEntryToDisplayItem(e, walletAddress));
     const items = [...localItems, ...remote.entries.map(activityEntryToDisplayItem)].sort((a, b) => b.time - a.time);
     return withContactNames(items, contacts);
-  }, [local.entries, remote.entries, contacts]);
+  }, [local.entries, remote.entries, contacts, walletAddress]);
 
   const refetchLocal = local.refetch;
   const refetchRemote = remote.refetch;

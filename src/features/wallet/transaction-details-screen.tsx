@@ -2,17 +2,16 @@ import React, { Children, Fragment, useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import * as WebBrowser from "expo-web-browser";
 
 import type { Palette } from "@/theme/colors";
 import { ContactAvatar } from "@/features/contacts/components/contact-avatar";
 import { CopyRow } from "@/components/ui/detail-rows";
 import { PillButton } from "@/components/ui/pill-button";
-import { getExplorerTxBase } from "./explorer-links";
+import { shortenAddress } from "./address";
+import { openAddressInExplorer, openTxInExplorer } from "./explorer-links";
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
-import { logger } from "@/lib/logger";
 
 interface TransactionParams {
   id?: string;
@@ -211,14 +210,14 @@ const TransactionDetails = () => {
   const status = tx.status?.toLowerCase();
   const isRealTxHash = !!tx.id && TX_HASH_PATTERN.test(tx.id);
 
-  const handleOpenExplorer = async () => {
-    if (!isRealTxHash) return;
-    try {
-      await WebBrowser.openBrowserAsync(`${getExplorerTxBase()}/${tx.id}`);
-    } catch (error) {
-      logger.error('BROWSER_OPEN_FAILED', { error });
-    }
-  };
+  // The wallet being created has no amount or transaction of its own, so its address stands in for both.
+  const isSetup = tx.type === "setup";
+  const txHash = isRealTxHash ? tx.id : undefined;
+  const openExplorer = txHash
+    ? () => openTxInExplorer(txHash)
+    : isSetup && tx.walletId
+      ? () => openAddressInExplorer(tx.walletId!)
+      : undefined;
 
   const pill =
     status === "completed"
@@ -247,6 +246,9 @@ const TransactionDetails = () => {
             {tx.amount}
           </Text>
         ) : null}
+        {isSetup && tx.walletId ? (
+          <Text style={[styles.heroLabel, { color: colors.text }]}>{shortenAddress(tx.walletId)}</Text>
+        ) : null}
         {tx.ethAmount ? <Text style={[styles.heroSub, !isDark && { color: colors.text }]}>{tx.ethAmount}</Text> : null}
         {directionLabel ? <Text style={[styles.heroLabel, !isDark && { color: colors.text }]}>{directionLabel}</Text> : null}
         {tx.status ? (
@@ -260,11 +262,11 @@ const TransactionDetails = () => {
         {tx.walletId ? <CopyRow label={addressLabel} value={tx.walletId} /> : null}
         {tx.dateTime ? <InfoRow label="Date and Time" value={tx.dateTime} /> : null}
         {tx.status ? <InfoRow label="Status" value={tx.status} /> : null}
-        {tx.id ? <CopyRow label="Transaction ID" value={tx.id} /> : null}
+        {txHash ? <CopyRow label="Transaction ID" value={txHash} /> : null}
       </Section>
 
-      {isRealTxHash ? (
-        <PillButton variant="outline" onPress={handleOpenExplorer}>
+      {openExplorer ? (
+        <PillButton variant="outline" onPress={openExplorer}>
           View on block explorer
         </PillButton>
       ) : null}

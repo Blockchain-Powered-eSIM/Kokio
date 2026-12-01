@@ -58,13 +58,13 @@ export const TransactionRow = ({
           <ThemedText variant="xl" numberOfLines={1} ellipsizeMode={item.name ? 'tail' : 'middle'} style={{ color }}>
             {item.name ?? shortenAddress(item.walletId)}
           </ThemedText>
-          <ThemedText variant="sm" numberOfLines={1} style={{ color: item.type === 'received' ? detailColor : sentColor }}>
+          <ThemedText variant="sm" numberOfLines={1} style={{ color: item.type === 'received' || item.type === 'setup' ? detailColor : sentColor }}>
             {item.statusLabel}
           </ThemedText>
         </View>
       </View>
       <View style={styles.amount}>
-        <ThemedText variant="xl" numberOfLines={1} style={{ color }}>{item.amount}</ThemedText>
+        <ThemedText variant="xl" numberOfLines={1} style={{ color }}>{item.amount || '—'}</ThemedText>
         <ThemedText variant="sm" style={{ color: detailColor }}>{item.status}</ThemedText>
       </View>
     </>

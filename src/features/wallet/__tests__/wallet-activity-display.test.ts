@@ -40,8 +40,20 @@ describe('display items', () => {
 
   it('reads a received transfer', () => {
     expect(activityEntryToDisplayItem(received)).toMatchObject({
-      type: 'received', amount: '1.50 USDC', walletId: BOB.toLowerCase(), time: Date.parse('2026-12-01T10:00:00Z'),
+      type: 'received', amount: '1.50 USDC', walletId: '0xaBCdEf0000000000000000000000000000000001', time: Date.parse('2026-12-01T10:00:00Z'),
     });
+  });
+});
+
+describe('the wallet being created', () => {
+  const created = walletActivityEntryToDisplayItem({ id: 'w', type: 'WALLET_DEPLOYED', timestamp: 1 }, BOB.toLowerCase());
+
+  it('carries the wallet address instead of an amount', () => {
+    expect(created).toMatchObject({ type: 'setup', amount: '', walletId: expect.stringMatching(/^0x/i) });
+  });
+
+  it('keeps its own name when that address is also a saved contact', () => {
+    expect(withContactNames([created], [{ alias: 'Me', walletAddress: BOB }])[0].name).toBe('Wallet created');
   });
 });
 

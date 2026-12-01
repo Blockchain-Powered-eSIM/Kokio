@@ -3,7 +3,7 @@ import { formatUnits } from 'viem';
 import type { WalletActivityEntry } from './wallet-activity';
 import type { ActivityEntry } from '@/lib/api/bff/account';
 import { truncateDecimals } from './hooks/use-wallet-tokens';
-import { shortenAddress } from './address';
+import { checksumAddress, shortenAddress } from './address';
 import { DEV_DEVICE_WALLET_PAYMENT_ASSETS, DEVICE_WALLET_PAYMENT_ASSETS } from '@/lib/constants/app';
 
 const STABLECOIN_SYMBOLS: ReadonlySet<string> = new Set([
@@ -50,7 +50,11 @@ export function formatDateTime(timestamp: number): string {
   });
 }
 
-export function walletActivityEntryToDisplayItem(entry: WalletActivityEntry): WalletActivityDisplayItem {
+/** `walletAddress` is the user's own wallet, shown for the event that created it. */
+export function walletActivityEntryToDisplayItem(
+  entry: WalletActivityEntry,
+  walletAddress?: string,
+): WalletActivityDisplayItem {
   if (entry.type === 'SENT') {
     return {
       id: entry.txHash ?? entry.id,
@@ -64,16 +68,17 @@ export function walletActivityEntryToDisplayItem(entry: WalletActivityEntry): Wa
       icon: require('@/assets/images/wallet/sendImg.png'),
       dateTime: formatDateTime(entry.timestamp),
       time: entry.timestamp,
-      walletId: entry.counterparty,
+      walletId: entry.counterparty && checksumAddress(entry.counterparty),
     };
   }
 
   return {
     id: entry.id,
     name: 'Wallet created',
-    type: RECEIVED_TYPE,
+    type: 'setup',
     statusLabel: 'Setup',
-    amount: '—',
+    amount: '',
+    walletId: walletAddress ? checksumAddress(walletAddress) : undefined,
     status: 'completed',
     icon: require('@/assets/images/wallet/wallet.png'),
     dateTime: formatDateTime(entry.timestamp),
@@ -94,7 +99,8 @@ export function withContactNames(
 ): WalletActivityDisplayItem[] {
   const names = new Map(contacts.map((c) => [c.walletAddress.trim().toLowerCase(), c.alias]));
   return items.map((item) => {
-    const name = item.walletId ? names.get(item.walletId.toLowerCase()) : undefined;
+    const isTransfer = item.type === 'sent' || item.type === RECEIVED_TYPE;
+    const name = isTransfer && item.walletId ? names.get(item.walletId.toLowerCase()) : undefined;
     return name ? { ...item, name } : item;
   });
 }
@@ -130,11 +136,12 @@ export function activityEntryToDisplayItem(entry: ActivityEntry): WalletActivity
       icon: require('@/assets/images/wallet/incomplete.png'),
       dateTime,
       time,
-      walletId: entry.eSIMWallet ?? undefined,
+      walletId: entry.eSIMWallet ? checksumAddress(entry.eSIMWallet) : undefined,
     };
   }
 
   const received = entry.direction === 'IN';
+  const counterparty = received ? entry.from : entry.to;
   return {
     id: entry.txHash,
     type: received ? RECEIVED_TYPE : 'sent',
@@ -144,6 +151,6 @@ export function activityEntryToDisplayItem(entry: ActivityEntry): WalletActivity
     icon: received ? require('@/assets/images/wallet/recieveImg.png') : require('@/assets/images/wallet/sendImg.png'),
     dateTime,
     time,
-    walletId: (received ? entry.from : entry.to) ?? undefined,
+    walletId: counterparty ? checksumAddress(counterparty) : undefined,
   };
 }
