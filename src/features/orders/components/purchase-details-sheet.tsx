@@ -2,7 +2,6 @@ import React, { Children, Fragment } from "react";
 import {
   Linking,
   Modal,
-  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -14,7 +13,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Palette } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
-import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useTheme } from "@/providers/theme-context";
 import { esimDisplayName, planForOrder } from "@/features/esim/esim-display";
@@ -24,6 +22,7 @@ import { formatCents } from "@/lib/format";
 import type { ESimDocument, PlanHistoryEntry } from "@/lib/api/bff/esim";
 import type { OrderListItem } from "@/lib/api/bff/order";
 import type { Esim } from "@/components/ui/esim-item";
+import { CopyRow, InfoRow, LinkRow, TitleRow } from "@/components/ui/detail-rows";
 import { logger } from "@/lib/logger";
 
 export type EnrichedOrder = OrderListItem & {
@@ -31,8 +30,6 @@ export type EnrichedOrder = OrderListItem & {
   /** Plan details for an order without an eSIM, when the app knows them. */
   orderedPlan?: Esim;
 };
-
-const MONO = Platform.OS === "ios" ? "Menlo" : "monospace";
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
@@ -111,57 +108,6 @@ const createStyles = (colors: Palette) =>
       backgroundColor: colors.muted,
       marginHorizontal: 16,
     },
-    row: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingHorizontal: 16,
-      paddingVertical: 14,
-      gap: 12,
-    },
-    rowLabel: {
-      fontSize: 14,
-      color: colors.inactive,
-    },
-    rowValue: {
-      flexShrink: 1,
-      fontSize: 14,
-      fontWeight: "500",
-      color: colors.text,
-      textAlign: "right",
-    },
-    copyBody: {
-      flex: 1,
-    },
-    copyLabel: {
-      fontSize: 12,
-      color: colors.inactive,
-      marginBottom: 4,
-    },
-    copyValue: {
-      fontSize: 13,
-      lineHeight: 19,
-      paddingTop: 2,
-      color: colors.text,
-      fontFamily: MONO,
-    },
-    inlineRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-      paddingVertical: 8,
-    },
-    inlineValue: {
-      fontSize: 13,
-      lineHeight: 19,
-      paddingTop: 2,
-      color: colors.text,
-    },
-    historyMeta: {
-      fontSize: 12,
-      color: colors.inactive,
-      marginTop: 2,
-    },
   });
 
 function openUrl(url: string) {
@@ -190,93 +136,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
   );
 };
 
-const InfoRow = ({
-  label,
-  value,
-  valueColor,
-}: {
-  label: string;
-  value: string;
-  valueColor?: string;
-}) => {
-  const styles = useThemedStyles(createStyles);
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={[styles.rowValue, valueColor ? { color: valueColor } : null]}>{value}</Text>
-    </View>
-  );
-};
-
-export const LinkRow = ({ label, onPress }: { label: string; onPress: () => void }) => {
-  const styles = useThemedStyles(createStyles);
-  const colors = useColors();
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      style={styles.row}
-      accessibilityRole="link"
-      accessibilityLabel={`Open ${label.toLowerCase()}`}
-    >
-      <Text style={styles.rowLabel}>{label}</Text>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-        <Text style={[styles.rowValue, { color: colors.link }]}>View</Text>
-        <Ionicons name="chevron-forward" size={16} color={colors.link} />
-      </View>
-    </TouchableOpacity>
-  );
-};
-
-export const CopyRow = ({
-  label,
-  value,
-  displayValue,
-  valueColor,
-  variant = "card",
-}: {
-  label: string;
-  value: string;
-  // Shown in place of `value`; `value` is still what gets copied.
-  displayValue?: string;
-  valueColor?: string;
-  // "inline" sits directly on a surface without the card's row padding.
-  variant?: "card" | "inline";
-}) => {
-  const styles = useThemedStyles(createStyles);
-  const colors = useColors();
-  const { copied, copy } = useCopyFeedback();
-  const inline = variant === "inline";
-  return (
-    <TouchableOpacity
-      onPress={() => copy(value)}
-      style={inline ? styles.inlineRow : styles.row}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={`Copy ${label}`}
-    >
-      <View style={styles.copyBody}>
-        <Text style={styles.copyLabel}>{label}</Text>
-        <Text
-          style={[
-            inline ? styles.inlineValue : styles.copyValue,
-            valueColor ? { color: valueColor } : null,
-          ]}
-          numberOfLines={2}
-        >
-          {displayValue ?? value}
-        </Text>
-      </View>
-      <Ionicons
-        name={copied ? "checkmark-circle" : "copy-outline"}
-        size={18}
-        color={copied ? colors.success : colors.mutedForeground}
-      />
-    </TouchableOpacity>
-  );
-};
-
 const PlanRow = ({ entry }: { entry: PlanHistoryEntry }) => {
-  const styles = useThemedStyles(createStyles);
   const dataText = entry.isUnlimited ? "Unlimited" : entry.data ? `${entry.data} GB` : null;
   const purchased = new Date(entry.purchaseDate).toLocaleDateString(undefined, {
     day: "numeric",
@@ -287,16 +147,7 @@ const PlanRow = ({ entry }: { entry: PlanHistoryEntry }) => {
     .filter(Boolean)
     .join(" · ");
 
-  return (
-    <View style={styles.row}>
-      <View style={styles.copyBody}>
-        <Text style={[styles.rowValue, { textAlign: "left" }]} numberOfLines={1}>
-          {entry.serviceRegionName ?? entry.planId}
-        </Text>
-        <Text style={styles.historyMeta}>{meta}</Text>
-      </View>
-    </View>
-  );
+  return <TitleRow title={entry.serviceRegionName ?? entry.planId} meta={meta} />;
 };
 
 interface PurchaseDetailsSheetProps {

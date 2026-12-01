@@ -9,6 +9,7 @@ import { useEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import type { ESimDocument } from "@/lib/api/bff/esim";
 import ESIMItem from "@/components/ui/esim-item";
 import type { Esim } from "@/components/ui/esim-item";
+import { CopyRow } from "@/components/ui/detail-rows";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import type { PurchasedPlan } from "@/features/esim/hooks/use-buy-again";
 import {
@@ -16,7 +17,7 @@ import {
 } from "@/features/esim/esim-display";
 import { colorForStatus, isTopupOrder, isUserActionableManualReview, labelForStatus } from "../order-status";
 import { createStyles } from "../orders-styles";
-import { CopyRow, type EnrichedOrder } from "./purchase-details-sheet";
+import type { EnrichedOrder } from "./purchase-details-sheet";
 
 type ActivationStatus = ESimDocument["activationStatus"];
 
