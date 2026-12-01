@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { HeaderBackButton } from "expo-router/react-navigation";
 import type { NativeStackNavigationOptions } from "expo-router/native-stack";
-import type { ColorValue } from "react-native";
+import { Pressable, type ColorValue } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { useThemeColor } from "@/hooks/use-theme-color";
 
@@ -22,6 +23,30 @@ export function HeaderBackControl({ onPress, tintColor }: HeaderBackControlProps
       onPress={onPress ?? (() => router.back())}
       accessibilityLabel="Go back"
     />
+  );
+}
+
+interface HeaderIconButtonProps {
+  icon: keyof typeof Ionicons.glyphMap;
+  onPress: () => void;
+  accessibilityLabel: string;
+  disabled?: boolean;
+}
+
+// Square, so the glass that iOS puts around header items comes out round.
+export function HeaderIconButton({ icon, onPress, accessibilityLabel, disabled }: HeaderIconButtonProps) {
+  const headerText = useThemeColor({}, "headerText");
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      hitSlop={4}
+      style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+    >
+      <Ionicons name={icon} size={26} color={headerText} />
+    </Pressable>
   );
 }
 
