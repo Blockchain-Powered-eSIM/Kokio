@@ -53,7 +53,7 @@ export const OrderCard = ({
   const router = useRouter();
 
   // Golden yellow is unreadable on the yellow card of dark mode.
-  const reviewColor = isDark ? colors.primary : colors.goldenYellow;
+  const reviewColor = isDark ? colors.cardForeground : colors.goldenYellow;
 
   const isInstalled = order.esim?.activationStatus === "INSTALLED";
   const esimWalletId = order.esim?.esimId ?? null;
