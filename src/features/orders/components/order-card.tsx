@@ -110,7 +110,7 @@ export const OrderCard = ({
       {order.orderStatus ? (
         <OrderBadge label={labelForStatus(order.orderStatus)} color={colorForStatus(order.orderStatus)} />
       ) : null}
-      {isTopupOrder(order) ? <OrderBadge label="Top-up" color={colors.info} /> : null}
+      {isTopupOrder(order) ? <OrderBadge label="Top-up" color={colors.topup} /> : null}
       {flagged ? <OrderBadge label="Under Review" color={reviewColor} /> : null}
     </>
   );

@@ -100,6 +100,7 @@ export const DARK_TOKENS = {
   ctaBackground: "#FFAF01",         // dark: goldenYellow/shopCta (deliberately muted yellow, distinct from brighter #FFD60A)
   ctaForeground: "#000000",         // dark: black text/icon, matching checkout's pay button (payButton bg + cardForeground text)
   walletAccent: "#FFCC00",          // dark: yellow accent for wallet icons/borders (matches highlight)
+  topup: "#003A8C",                 // dark: dark blue, readable on the yellow card
 };
 
 export const LIGHT_TOKENS = {
@@ -127,7 +128,8 @@ export const LIGHT_TOKENS = {
   contentBackground: "#FFFFFF",
   itemBackground: "#FFFFFF",
   sheetBackground: "rgba(255, 255, 255, 0.95)",
-  ctaBackground: Colors.light.primary,   // light: solid-CTA buttons stay on-brand teal
+  topup: EXTRA_TOKENS.info,
+  ctaBackground: Colors.light.primary,  // light: solid-CTA buttons stay on-brand teal
   ctaForeground: Colors.light.primaryForeground,
   walletAccent: Colors.light.primary,    // light: same teal used elsewhere (no yellow in light theme)
 };

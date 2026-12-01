@@ -39,7 +39,7 @@ export const PendingOrderCard = ({
       badges={
         <>
           <OrderBadge label="Processing" color={colors.warning} />
-          {record.isTopup ? <OrderBadge label="Top-up" color={colors.info} /> : null}
+          {record.isTopup ? <OrderBadge label="Top-up" color={colors.topup} /> : null}
         </>
       }
       paidWithWallet={record.paymentMethod === "DEVICE_WALLET"}
