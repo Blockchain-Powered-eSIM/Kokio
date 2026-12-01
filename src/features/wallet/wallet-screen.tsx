@@ -18,7 +18,7 @@ import { useKokio } from '@/hooks/use-kokio';
 import { useEsims } from '@/features/esim/hooks/use-esims';
 import { parsedAmount, sortTokensByBalance, useWalletTokens } from './hooks/use-wallet-tokens';
 import { useCustomTokens } from './hooks/use-custom-tokens';
-import { useContacts } from '@/features/contacts/hooks/use-contacts';
+import { sortContactsByRecentUse, useContacts } from '@/features/contacts/hooks/use-contacts';
 import { useWalletActivityFeed } from './hooks/use-wallet-activity-feed';
 import { esimDisplayName, esimDocToDisplayItem } from '@/features/esim/esim-display';
 import type { ESimDocument } from '@/lib/api/bff/esim';
@@ -372,7 +372,7 @@ const WalletPage = () => {
         </ThemedView>
         </Pressable>
         <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 mx-2 mb-5 py-3 rounded-3xl mt-5 '>
-          <Pressable onPress={()=>router.push({pathname:'/(tabs)/(wallet)/(contacts)',params:{contacts:JSON.stringify(contacts)}})}>
+          <Pressable onPress={()=>router.push('/(tabs)/(wallet)/(contacts)')}>
             <View className='flex-row justify-between'>
               <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' ml-6'>Contacts</ThemedText>
               {contacts.length > 0 &&
@@ -391,7 +391,7 @@ const WalletPage = () => {
                 </View>
               </View>
             </Pressable>
-            {contacts.slice(0, 3).map((person) => (
+            {sortContactsByRecentUse(contacts, walletActivityEntries).slice(0, 3).map((person) => (
               <Pressable
                 key={person.id}
                 onPress={() => router.push({ pathname: '/(tabs)/(wallet)/(contacts)/contact-details', params: { id: person.id, alias: person.alias, avatarColorKey: person.avatarColorKey, walletAddress: person.walletAddress } })}

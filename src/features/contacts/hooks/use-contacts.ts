@@ -5,7 +5,8 @@ import { logger } from "@/lib/logger";
 import { MAX_CONTACT_NAME_LENGTH } from "@/lib/constants/wallet";
 import { CONTACT_IDS_KEY, contactKey } from "@/lib/storage/keys";
 import { checksumAddress } from "@/features/wallet/address";
-import type { ContactTransaction } from "../contact-history";
+import type { WalletActivityDisplayItem } from "@/features/wallet/wallet-activity-display";
+import { mergeContactHistory, type ContactTransaction } from "../contact-history";
 
 export interface Contact {
   id: string;
@@ -46,6 +47,22 @@ export function findContactConflict(
   return null;
 }
 
+/** Alphabetical by name, ignoring case and accents. */
+export function sortContactsByName(contacts: Contact[]): Contact[] {
+  return [...contacts].sort((a, b) => a.alias.localeCompare(b.alias, undefined, { sensitivity: 'base' }));
+}
+
+/** The contacts last sent to or received from first, then the rest by when they were added. */
+export function sortContactsByRecentUse(contacts: Contact[], activity: WalletActivityDisplayItem[]): Contact[] {
+  const lastUsed = (contact: Contact) =>
+    mergeContactHistory(activity, contact.transactions ?? [], contact)[0]?.time ?? 0;
+  const added = (contact: Contact) => (contact.createdAt ? new Date(contact.createdAt).getTime() : 0);
+  return contacts
+    .map((contact) => ({ contact, used: lastUsed(contact), added: added(contact) }))
+    .sort((a, b) => b.used - a.used || b.added - a.added)
+    .map(({ contact }) => contact);
+}
+
 /**
  * Contacts are AsyncStorage-backed (no real backend) — a `contactIds` index
  * array plus one `contact_${id}` blob per contact. Refetches on every screen
@@ -67,10 +84,12 @@ export function useContacts() {
       );
 
       setContacts(
-        contactsArray
-          .filter((c): c is Contact => c !== null)
-          // Contacts saved by older versions may not be checksummed.
-          .map((c) => ({ ...c, walletAddress: checksumAddress(c.walletAddress.trim()) })),
+        sortContactsByName(
+          contactsArray
+            .filter((c): c is Contact => c !== null)
+            // Contacts saved by older versions may not be checksummed.
+            .map((c) => ({ ...c, walletAddress: checksumAddress(c.walletAddress.trim()) })),
+        ),
       );
     } catch (error) {
       logger.error('CONTACTS_FETCH_FAILED', { error });
