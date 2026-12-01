@@ -12,7 +12,7 @@ import { useContacts, findContactConflict } from './hooks/use-contacts';
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
-import { normalizeAddressInput } from '@/features/wallet/address';
+import { normalizeAddressInput, parseAddressInput } from '@/features/wallet/address';
 import { logger } from '@/lib/logger';
 import { contactKey } from '@/lib/storage/keys';
 
@@ -62,7 +62,13 @@ const EditContact = () => {
           return;
         }
 
-        const conflict = findContactConflict(contacts, { alias, walletAddress, excludeId: params.id as string });
+        const parsed = parseAddressInput(walletAddress);
+        if ('error' in parsed) {
+          showMessage(parsed.error, "error");
+          return;
+        }
+
+        const conflict = findContactConflict(contacts, { alias, walletAddress: parsed.address, excludeId: params.id as string });
         if (conflict === 'alias') {
           showMessage("You already have a contact with this alias", "error");
           return;
@@ -86,7 +92,7 @@ const EditContact = () => {
           const editedContactObj = {
             id: contactId,
             alias: alias,
-            walletAddress: walletAddress,
+            walletAddress: parsed.address,
             // Preserve the color a contact was originally assigned - only
             // assign a fresh one if this contact predates avatar colors.
             avatarColorKey: existingContactRecord.avatarColorKey ?? pickUniqueAvatarColorKey(contacts),
@@ -109,7 +115,7 @@ const EditContact = () => {
             params: {
               alias: editedContactObj.alias,
               avatarColorKey: editedContactObj.avatarColorKey,
-              walletAddress:walletAddress,
+              walletAddress: editedContactObj.walletAddress,
               id:params.id
             },
           });

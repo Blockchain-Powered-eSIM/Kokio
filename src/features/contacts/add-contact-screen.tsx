@@ -14,7 +14,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
 import { pasteAddressFromClipboard } from './clipboard-address';
-import { normalizeAddressInput } from '@/features/wallet/address';
+import { normalizeAddressInput, parseAddressInput } from '@/features/wallet/address';
 import { logger } from '@/lib/logger';
 import { CONTACT_IDS_KEY, contactKey } from '@/lib/storage/keys';
 
@@ -78,7 +78,13 @@ const AddContactScreen = () => {
             return;
         }
 
-        const conflict = findContactConflict(contacts, { alias, walletAddress });
+        const parsed = parseAddressInput(walletAddress);
+        if ('error' in parsed) {
+            showMessage(parsed.error, "error");
+            return;
+        }
+
+        const conflict = findContactConflict(contacts, { alias, walletAddress: parsed.address });
         if (conflict === 'alias') {
             showMessage("You already have a contact with this alias", "error");
             return;
@@ -96,7 +102,7 @@ const AddContactScreen = () => {
             const contactObj = {
                 id: contactId,
                 alias: alias,
-                walletAddress: walletAddress,
+                walletAddress: parsed.address,
                 avatarColorKey: newContactColorKey,
                 createdAt: new Date(),
                 updatedAt: new Date(),
@@ -114,7 +120,7 @@ const AddContactScreen = () => {
 
             // Optional: Show success message
             showMessage("Contact added successfully", "info");
-            router.replace({pathname:'/(tabs)/(wallet)/(contacts)/contact-details', params:{id:contactObj.id,alias:contactObj.alias,avatarColorKey:contactObj.avatarColorKey,transactions:contactObj.transactions,walletAddress:walletAddress}})
+            router.replace({pathname:'/(tabs)/(wallet)/(contacts)/contact-details', params:{id:contactObj.id,alias:contactObj.alias,avatarColorKey:contactObj.avatarColorKey,walletAddress:contactObj.walletAddress}})
             logger.debug('CONTACT_SAVE_OBJECT', { contactObj });
 
 

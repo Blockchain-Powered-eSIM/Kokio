@@ -3,6 +3,7 @@ import { useFocusEffect } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { logger } from "@/lib/logger";
 import { CONTACT_IDS_KEY, contactKey } from "@/lib/storage/keys";
+import { checksumAddress } from "@/features/wallet/address";
 import type { ContactTransaction } from "../contact-history";
 
 export interface Contact {
@@ -56,7 +57,12 @@ export function useContacts() {
         })
       );
 
-      setContacts(contactsArray.filter((c): c is Contact => c !== null));
+      setContacts(
+        contactsArray
+          .filter((c): c is Contact => c !== null)
+          // Contacts saved by older versions may not be checksummed.
+          .map((c) => ({ ...c, walletAddress: checksumAddress(c.walletAddress.trim()) })),
+      );
     } catch (error) {
       logger.error('CONTACTS_FETCH_FAILED', { error });
       setContacts([]);
