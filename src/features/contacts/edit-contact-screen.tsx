@@ -8,7 +8,8 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router , useNavigation, useLocalSearchParams } from 'expo-router';
 import { ContactAvatar, pickUniqueAvatarColorKey } from './components/contact-avatar';
-import { useContacts, contactNameError, findContactConflict } from './hooks/use-contacts';
+import { useContacts, contactNameError, deleteContactsText, findContactConflict } from './hooks/use-contacts';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from '@/providers/theme-context';
@@ -28,7 +29,10 @@ const EditContact = () => {
     const [isLoading, setIsLoading] = useState(false);
     const navigation = useNavigation();
     const params = useLocalSearchParams();
-    const { contacts } = useContacts();
+    const { contacts, deleteContacts } = useContacts();
+    const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const deleteText = deleteContactsText(1);
     const existingContact = contacts.find((c) => c.id === params.id);
 
     useEffect(() => {
@@ -57,6 +61,15 @@ const EditContact = () => {
         router.push({ pathname: "/(tabs)/(wallet)/(contacts)/qr-code", params: { isEdit:"true",id:params.id } });
     };
     
+    const handleDelete = async () => {
+        setIsDeleting(true);
+        const deleted = await deleteContacts([String(params.id)]);
+        setIsDeleting(false);
+        setIsConfirmingDelete(false);
+        showMessage(deleted ? deleteText.done : deleteText.failed, deleted ? 'info' : 'error');
+        if (deleted) router.dismissTo('/(tabs)/(wallet)/(contacts)');
+    };
+
     const handleSave = async () => {
         const nameError = contactNameError(alias);
         if (nameError) {
@@ -178,10 +191,28 @@ const EditContact = () => {
 
                             </Pressable>
                         </ThemedView>
-                        <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2 flex-row  py-5 rounded-3xl '>
-                            <Image source={require('@/assets/images/wallet/trashIcon.png')} className='h-[24] w-[24] ml-6'/>
-                            <ThemedText lightColor="#000000" className='ml-4'  darkColor={colors.pink}>Delete Contact</ThemedText>
-                        </ThemedView>
+                        <Pressable
+                            onPress={() => setIsConfirmingDelete(true)}
+                            disabled={isLoading}
+                            accessibilityRole="button"
+                            accessibilityLabel="Delete contact"
+                        >
+                            <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2 flex-row  py-5 rounded-3xl '>
+                                <Image source={require('@/assets/images/wallet/trashIcon.png')} className='h-[24] w-[24] ml-6'/>
+                                <ThemedText lightColor="#000000" className='ml-4'  darkColor={colors.pink}>Delete Contact</ThemedText>
+                            </ThemedView>
+                        </Pressable>
+                        <ConfirmModal
+                            visible={isConfirmingDelete}
+                            title={deleteText.title}
+                            body={deleteText.body}
+                            primaryLabel="Delete"
+                            secondaryLabel="Cancel"
+                            primaryColor={colors.destructive}
+                            loading={isDeleting}
+                            onPrimary={handleDelete}
+                            onSecondary={() => setIsConfirmingDelete(false)}
+                        />
 
                         <View style={{ flexDirection: "row", gap: 12, marginTop: 30, marginBottom: 20 }}>
                             <Pressable
