@@ -105,6 +105,12 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     alignItems: "flex-end",
     backgroundColor: "transparent",
   },
+  currencyRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginLeft: 4,
+  },
   addressRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -212,25 +218,22 @@ export function WalletHeroCard({
                     {balance === undefined ? "—" : `$${balance}`}
                   </ThemedText>
                 )}
-                <ThemedText
-                  lightColor={LIGHT_TOKENS.text}
-                  darkColor={DARK_TOKENS.text}
-                  style={{ marginBottom: compact ? 6 : 8, marginLeft: 4 }}
-                >
-                  USD
-                </ThemedText>
-                {onRefreshBalance && (
-                  <TouchableOpacity
-                    onPress={onRefreshBalance}
-                    disabled={isBalanceLoading}
-                    hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                    style={{ marginBottom: compact ? 6 : 8, marginLeft: 10 }}
-                    accessibilityRole="button"
-                    accessibilityLabel="Refresh wallet balance"
-                  >
-                    <Ionicons name="refresh-outline" size={16} color={colors.text} />
-                  </TouchableOpacity>
-                )}
+                <View style={[styles.currencyRow, { marginBottom: compact ? 6 : 8 }]}>
+                  <ThemedText lightColor={LIGHT_TOKENS.text} darkColor={DARK_TOKENS.text}>
+                    USD
+                  </ThemedText>
+                  {onRefreshBalance && (
+                    <TouchableOpacity
+                      onPress={onRefreshBalance}
+                      disabled={isBalanceLoading}
+                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                      accessibilityRole="button"
+                      accessibilityLabel="Refresh wallet balance"
+                    >
+                      <Ionicons name="refresh-outline" size={16} color={colors.text} />
+                    </TouchableOpacity>
+                  )}
+                </View>
               </View>
             </ThemedView>
           )}
