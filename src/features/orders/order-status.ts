@@ -1,4 +1,4 @@
-import type { OrderPricing } from '@/lib/api/bff/order';
+import type { OrderListItem, OrderPricing } from '@/lib/api/bff/order';
 
 const STATUS_LABELS: Record<string, string> = {
   // Order lifecycle
@@ -106,6 +106,11 @@ export function isUserActionableManualReview(
 ): boolean {
   if (reason === PROMOTION_CAPTURE_FAILED) return false;
   return !!flagged;
+}
+
+/** Whether the order adds a plan to an eSIM the user already has. */
+export function isTopupOrder(order: Pick<OrderListItem, 'isNewESim'>): boolean {
+  return order.isNewESim === false;
 }
 
 /** Inline polling message shown in checkout loading overlay. */

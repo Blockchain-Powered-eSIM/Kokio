@@ -10,7 +10,7 @@ import ESIMItem from "@/components/ui/esim-item";
 import type { Esim } from "@/components/ui/esim-item";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import { esimDisplayName, esimDocToDisplayItem, planForOrder, remainingData } from "@/features/esim/esim-display";
-import { colorForStatus, isUserActionableManualReview, labelForStatus } from "../order-status";
+import { colorForStatus, isTopupOrder, isUserActionableManualReview, labelForStatus } from "../order-status";
 import { createStyles } from "../orders-styles";
 import { CopyRow, type EnrichedOrder } from "./purchase-details-sheet";
 
@@ -109,6 +109,11 @@ export const OrderCard = ({
             <Text style={[styles.orderStatusText, { color: statusColor }]}>
               {labelForStatus(order.orderStatus)}
             </Text>
+          </View>
+        ) : null}
+        {isTopupOrder(order) ? (
+          <View style={[styles.orderStatusBadge, { backgroundColor: colors.info + "22" }]}>
+            <Text style={[styles.orderStatusText, { color: colors.info }]}>Top-up</Text>
           </View>
         ) : null}
         {flagged ? (

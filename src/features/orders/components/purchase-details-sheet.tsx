@@ -17,9 +17,9 @@ import { useColors } from "@/hooks/use-colors";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useTheme } from "@/providers/theme-context";
-import { esimDisplayName } from "@/features/esim/esim-display";
+import { esimDisplayName, planForOrder } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
-import { colorForStatus, labelForStatus, labelForPricing } from "../order-status";
+import { colorForStatus, isTopupOrder, labelForStatus, labelForPricing } from "../order-status";
 import { formatCents } from "@/lib/format";
 import type { ESimDocument, PlanHistoryEntry } from "@/lib/api/bff/esim";
 import type { OrderListItem } from "@/lib/api/bff/order";
@@ -270,7 +270,7 @@ export const CopyRow = ({
   );
 };
 
-const HistoryRow = ({ entry }: { entry: PlanHistoryEntry }) => {
+const PlanRow = ({ entry }: { entry: PlanHistoryEntry }) => {
   const styles = useThemedStyles(createStyles);
   const dataText = entry.isUnlimited ? "Unlimited" : entry.data ? `${entry.data} GB` : null;
   const purchased = new Date(entry.purchaseDate).toLocaleDateString(undefined, {
@@ -316,7 +316,7 @@ export default function PurchaseDetailsSheet({
   // idempotencyKey is the correlation id equivalent on OrderListItem.
   const supportRef = order.idempotencyKey ?? order.orderId ?? null;
   const subtitle = order.esim ? esimDisplayName(order.esim) : (order.planId ?? null);
-  const history = order.esim?.planHistory ?? [];
+  const plan = order.esim ? planForOrder(order.esim, order.orderId) : undefined;
   const pricing = order.pricing ?? null;
 
   return (
@@ -390,10 +390,11 @@ export default function PurchaseDetailsSheet({
               {invoiceUrl ? <LinkRow label="Invoice" onPress={() => openUrl(invoiceUrl)} /> : null}
             </Section>
 
-            <Section title="Plan history">
-              {history.map((entry, index) => (
-                <HistoryRow key={`${entry.planId}-${index}`} entry={entry} />
-              ))}
+            <Section title="Plan">
+              {order.isNewESim != null ? (
+                <InfoRow label="Type" value={isTopupOrder(order) ? "Top-up" : "New eSIM"} />
+              ) : null}
+              {plan ? <PlanRow entry={plan} /> : null}
             </Section>
           </ScrollView>
         </View>
