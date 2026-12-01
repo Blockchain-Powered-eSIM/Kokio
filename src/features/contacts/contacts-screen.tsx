@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { FlatList } from 'react-native';
 import { router, Stack } from 'expo-router';
-import { HeaderIconButton } from '@/components/navigation/stack-header';
+import { HeaderBackControl, HeaderIconButton } from '@/components/navigation/stack-header';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { useColors } from '@/hooks/use-colors';
+import { useToast } from '@/providers/toast-context';
 import { ContactRow } from './components/contact-row';
-import { useContacts, type Contact } from './hooks/use-contacts';
+import { useContactSelection } from './hooks/use-contact-selection';
+import { deleteContactsText, useContacts, type Contact } from './hooks/use-contacts';
 
 function openContact({ id, alias, avatarColorKey, walletAddress }: Contact) {
   router.push({
@@ -21,23 +24,50 @@ function openHistory({ id }: Contact) {
 
 const ContactsScreen = () => {
   const colors = useColors();
-  const { contacts } = useContacts();
+  const { contacts, deleteContacts } = useContacts();
+  const { selectedIds, isSelecting, toggle, clear } = useContactSelection();
+  const { showMessage } = useToast();
+  const [isConfirming, setIsConfirming] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const text = deleteContactsText(selectedIds.length);
+
+  const handleDelete = async () => {
+    setIsDeleting(true);
+    const deleted = await deleteContacts(selectedIds);
+    setIsDeleting(false);
+    setIsConfirming(false);
+    clear();
+    showMessage(deleted ? text.done : text.failed, deleted ? 'info' : 'error');
+  };
 
   return (
     <ThemedView className='flex-1'>
       <Stack.Screen
         options={{
-          headerRight: () => (
-            <HeaderIconButton
-              icon="add"
-              accessibilityLabel="Add contact"
-              onPress={() => router.push('/(tabs)/(wallet)/(contacts)/add-contact')}
-            />
-          ),
+          title: isSelecting ? `${selectedIds.length} selected` : 'Contacts',
+          gestureEnabled: !isSelecting,
+          headerLeft: () => isSelecting
+            ? <HeaderIconButton icon="close" accessibilityLabel="Stop selecting" onPress={clear} />
+            : <HeaderBackControl />,
+          headerRight: () => isSelecting
+            ? (
+              <HeaderIconButton
+                icon="trash-outline"
+                accessibilityLabel="Delete selected contacts"
+                onPress={() => setIsConfirming(true)}
+              />
+            ) : (
+              <HeaderIconButton
+                icon="add"
+                accessibilityLabel="Add contact"
+                onPress={() => router.push('/(tabs)/(wallet)/(contacts)/add-contact')}
+              />
+            ),
         }}
       />
       <FlatList
         data={contacts}
+        extraData={selectedIds}
         keyExtractor={(contact) => contact.id}
         contentContainerStyle={{ padding: 8, paddingBottom: 100 }}
         renderItem={({ item, index }) => (
@@ -53,7 +83,10 @@ const ContactsScreen = () => {
           >
             <ContactRow
               contact={item}
-              onPress={() => openContact(item)}
+              isSelecting={isSelecting}
+              isSelected={selectedIds.includes(item.id)}
+              onPress={() => (isSelecting ? toggle(item.id) : openContact(item))}
+              onLongPress={() => toggle(item.id)}
               onOpenHistory={() => openHistory(item)}
             />
           </ThemedView>
@@ -63,6 +96,17 @@ const ContactsScreen = () => {
             No contacts yet
           </ThemedText>
         }
+      />
+      <ConfirmModal
+        visible={isConfirming}
+        title={text.title}
+        body={text.body}
+        primaryLabel="Delete"
+        secondaryLabel="Cancel"
+        primaryColor={colors.destructive}
+        loading={isDeleting}
+        onPrimary={handleDelete}
+        onSecondary={() => setIsConfirming(false)}
       />
     </ThemedView>
   );

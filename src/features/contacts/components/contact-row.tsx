@@ -12,22 +12,36 @@ const AVATAR_SIZE = 46;
 
 interface ContactRowProps {
   contact: Contact;
+  isSelecting: boolean;
+  isSelected: boolean;
   onPress: () => void;
+  onLongPress: () => void;
   onOpenHistory: () => void;
 }
 
-export function ContactRow({ contact, onPress, onOpenHistory }: ContactRowProps) {
+export function ContactRow({
+  contact, isSelecting, isSelected, onPress, onLongPress, onOpenHistory,
+}: ContactRowProps) {
   const colors = useColors();
 
   return (
     <View style={styles.row}>
       <Pressable
         onPress={onPress}
+        onLongPress={onLongPress}
         style={styles.details}
-        accessibilityRole="button"
+        accessibilityRole={isSelecting ? 'checkbox' : 'button'}
+        accessibilityState={isSelecting ? { checked: isSelected } : undefined}
         accessibilityLabel={contact.alias}
+        accessibilityHint={isSelecting ? undefined : 'Long press to select'}
       >
-        <ContactAvatar seed={contact.id} colorKey={contact.avatarColorKey} alias={contact.alias} size={AVATAR_SIZE} />
+        {isSelected ? (
+          <View style={[styles.check, { backgroundColor: colors.ctaBackground }]}>
+            <Ionicons name="checkmark" size={26} color={colors.ctaForeground} />
+          </View>
+        ) : (
+          <ContactAvatar seed={contact.id} colorKey={contact.avatarColorKey} alias={contact.alias} size={AVATAR_SIZE} />
+        )}
         <View style={styles.text}>
           <ThemedText lightColor="#000000" bold numberOfLines={1}>{contact.alias}</ThemedText>
           <ThemedText lightColor="#000000" darkColor={colors.foreground} style={styles.address} numberOfLines={1}>
@@ -37,7 +51,8 @@ export function ContactRow({ contact, onPress, onOpenHistory }: ContactRowProps)
       </Pressable>
       <Pressable
         onPress={() => openAddressInExplorer(contact.walletAddress)}
-        style={styles.action}
+        disabled={isSelecting}
+        style={[styles.action, isSelecting && styles.hidden]}
         accessibilityRole="link"
         accessibilityLabel={`View ${contact.alias}'s address in the block explorer`}
       >
@@ -45,7 +60,8 @@ export function ContactRow({ contact, onPress, onOpenHistory }: ContactRowProps)
       </Pressable>
       <Pressable
         onPress={onOpenHistory}
-        style={styles.action}
+        disabled={isSelecting}
+        style={[styles.action, isSelecting && styles.hidden]}
         accessibilityRole="button"
         accessibilityLabel={`Transactions with ${contact.alias}`}
       >
@@ -61,4 +77,10 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   address: { fontSize: 12.5, marginTop: 2 },
   action: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // Keeps its space so the row does not shift when selecting starts.
+  hidden: { opacity: 0 },
+  check: {
+    width: AVATAR_SIZE, height: AVATAR_SIZE, borderRadius: AVATAR_SIZE / 2,
+    alignItems: 'center', justifyContent: 'center',
+  },
 });

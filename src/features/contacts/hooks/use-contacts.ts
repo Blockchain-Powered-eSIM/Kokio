@@ -63,6 +63,31 @@ export function sortContactsByRecentUse(contacts: Contact[], activity: WalletAct
     .map(({ contact }) => contact);
 }
 
+/** The wording of the question asked before deleting, and of the messages after. */
+export function deleteContactsText(count: number) {
+  const contacts = count === 1 ? "contact" : `${count} contacts`;
+  return {
+    title: `Delete ${contacts}?`,
+    body: `This removes the saved ${count === 1 ? "name and address" : "names and addresses"} from this phone. Your transactions stay.`,
+    done: count === 1 ? "Contact deleted" : `${count} contacts deleted`,
+    failed: `Couldn't delete the ${count === 1 ? "contact" : "contacts"}`,
+  };
+}
+
+async function removeStoredContacts(ids: string[]): Promise<boolean> {
+  try {
+    const saved = await AsyncStorage.getItem(CONTACT_IDS_KEY);
+    const remaining = (saved ? (JSON.parse(saved) as string[]) : []).filter((id) => !ids.includes(id));
+    // The index goes first: if removing a record fails, the contact is still gone from the list.
+    await AsyncStorage.setItem(CONTACT_IDS_KEY, JSON.stringify(remaining));
+    await Promise.all(ids.map((id) => AsyncStorage.removeItem(contactKey(id))));
+    return true;
+  } catch (error) {
+    logger.error('CONTACTS_DELETE_FAILED', { error });
+    return false;
+  }
+}
+
 /**
  * Contacts are AsyncStorage-backed (no real backend) — a `contactIds` index
  * array plus one `contact_${id}` blob per contact. Refetches on every screen
@@ -103,5 +128,12 @@ export function useContacts() {
     }, [refetch])
   );
 
-  return { contacts, refetch };
+  /** Deletes contacts for good. False when it failed, with the list reloaded to show what is left. */
+  const deleteContacts = async (ids: string[]): Promise<boolean> => {
+    const deleted = await removeStoredContacts(ids);
+    await refetch();
+    return deleted;
+  };
+
+  return { contacts, refetch, deleteContacts };
 }
