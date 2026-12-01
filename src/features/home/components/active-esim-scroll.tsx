@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, FlatList, StyleSheet, Dimensions, Platform, TouchableOpacity, Linking } from "react-native";
+import { ActivityIndicator, View, Text, FlatList, StyleSheet, Dimensions, Platform, TouchableOpacity, Linking } from "react-native";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import _isEmpty from "lodash/isEmpty";
@@ -16,6 +16,7 @@ import type { ESimDocument, ESimUsage } from "@/lib/api/bff/esim";
 import { esimDocToDisplayItem, remainingData } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
 import { logger } from "@/lib/logger";
+import { useBuyAgain } from "../hooks/use-buy-again";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -145,9 +146,13 @@ const HomeEsimCard = ({
   usage,
   usageLoading,
   usageIsError,
+  onBuyAgain,
+  isBuyAgainLoading,
 }: {
   doc: ESimDocument;
   onPress: () => void;
+  onBuyAgain: () => void;
+  isBuyAgainLoading: boolean;
   usage: ESimUsage | undefined;
   usageLoading: boolean;
   usageIsError: boolean;
@@ -197,6 +202,25 @@ const HomeEsimCard = ({
           <Text style={[styles.remainingValue, { color: colors.cardForeground }]}>
             {remaining.text}
           </Text>
+        ) : remaining.hasEnded ? (
+          <TouchableOpacity
+            style={[
+              styles.quickInstallBtn,
+              { backgroundColor: isDark && Platform.OS === "android" ? colors.shopCta : colors.primary },
+            ]}
+            onPress={onBuyAgain}
+            disabled={isBuyAgainLoading}
+            accessibilityRole="button"
+            accessibilityLabel="Buy this plan again"
+            accessibilityState={{ busy: isBuyAgainLoading }}
+          >
+            {isBuyAgainLoading ? (
+              <ActivityIndicator size={15} color={colors.primaryForeground} />
+            ) : (
+              <Ionicons name="cart-outline" size={15} color={colors.primaryForeground} />
+            )}
+            <Text style={[styles.quickInstallText, { color: colors.primaryForeground }]}>Buy again</Text>
+          </TouchableOpacity>
         ) : null}
       </View>
       {remaining.isLive && !usage?.isUnlimited && usage?.remaining != null && usage?.total != null ? (
@@ -255,6 +279,7 @@ const ActiveESIMsScroll = () => {
   const colors = useColors();
 
   const { esims, isLoading } = useEsims();
+  const { buyAgain, loadingEsimRef } = useBuyAgain();
 
   const activeEsims = esims
     .filter((e) => ACTIVE_STATUSES.has(e.activationStatus))
@@ -304,6 +329,8 @@ const ActiveESIMsScroll = () => {
           <HomeEsimCard
             doc={doc}
             onPress={handleESIMPress(doc)}
+            onBuyAgain={() => buyAgain(doc)}
+            isBuyAgainLoading={loadingEsimRef === doc.eSimRef}
             usage={usageByEsimRef[doc.eSimRef]}
             usageLoading={usageLoading}
             usageIsError={usageIsError}
@@ -323,6 +350,8 @@ const ActiveESIMsScroll = () => {
             <HomeEsimCard
               doc={item}
               onPress={handleESIMPress(item)}
+              onBuyAgain={() => buyAgain(item)}
+              isBuyAgainLoading={loadingEsimRef === item.eSimRef}
               usage={usageByEsimRef[item.eSimRef]}
               usageLoading={usageLoading}
               usageIsError={usageIsError}
