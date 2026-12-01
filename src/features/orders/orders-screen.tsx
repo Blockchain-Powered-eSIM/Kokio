@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, FlatList, LayoutAnimation, RefreshControl, ScrollView, Text, View } from "react-native";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -13,7 +13,8 @@ import type { ESimDocument } from "@/lib/api/bff/esim";
 import type { CatalogueResponse } from "@/lib/api/bff/catalogue";
 import { CATALOGUE_KEY, ESIM_USAGE_ALL_KEY, ESIM_USAGE_KEY } from "@/lib/query-keys";
 import { useCooldownRefresh } from "@/hooks/use-cooldown-refresh";
-import { displayItemForPlanId } from "@/features/esim/esim-display";
+import { getServiceRegionsSnapshot } from "@/lib/bootstrap/app-bootstrap";
+import { displayItemForLabel, displayItemForPlanId } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
 import { useBuyAgain } from "@/features/esim/hooks/use-buy-again";
 import { useEsims } from "@/features/esim/hooks/use-esims";
@@ -37,6 +38,12 @@ const SCROLL_RETRY_MS = 100;
 // Key used for FlatList and expand/collapse tracking.
 const getOrderKey = (item: EnrichedOrder): string =>
   item.idempotencyKey ?? item.orderId ?? "";
+
+// Every plan the shop has loaded so far.
+const loadedPlans = (queryClient: QueryClient) =>
+  queryClient
+    .getQueriesData<CatalogueResponse>({ queryKey: [CATALOGUE_KEY] })
+    .flatMap(([, data]) => data?.plans ?? []);
 
 export default function OrdersScreen() {
   const styles = useThemedStyles(createStyles);
@@ -89,9 +96,7 @@ export default function OrdersScreen() {
   // Join orders with their matching ESimDocument by eSimRef.
   const enrichedOrders = useMemo<EnrichedOrder[]>(() => {
     const esimMap = new Map<string, ESimDocument>(esims.map((e) => [e.eSimRef, e]));
-    const catalogue = queryClient
-      .getQueriesData<CatalogueResponse>({ queryKey: [CATALOGUE_KEY] })
-      .flatMap(([, data]) => data?.plans ?? []);
+    const catalogue = loadedPlans(queryClient);
     return orders.map((order) => {
       const esim = order.eSimRef ? esimMap.get(order.eSimRef) : undefined;
       return { ...order, esim, orderedPlan: esim ? undefined : displayItemForPlanId(order.planId, esims, catalogue) };
@@ -99,6 +104,11 @@ export default function OrdersScreen() {
   }, [orders, esims, queryClient]);
 
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const toggleExpanded = (key: string) => {
+    // Animates the opening card growing and the previous one shrinking.
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setExpandedId((prev) => (prev === key ? null : key));
+  };
 
   // One sheet for the whole list. The last order is kept after closing so the slide-out animation still has content.
   const [details, setDetails] = useState<{ order: EnrichedOrder; lpa: string | null } | null>(null);
@@ -237,13 +247,7 @@ export default function OrdersScreen() {
                 onBuyAgain={(plan) => buyAgain(plan, getOrderKey(item))}
                 isBuyAgainLoading={loadingKey === getOrderKey(item)}
                 isExpanded={expandedId === getOrderKey(item)}
-                onToggle={() => {
-                  // Animates the opening card growing and the previous one shrinking.
-                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                  setExpandedId((prev) =>
-                    prev === getOrderKey(item) ? null : getOrderKey(item),
-                  );
-                }}
+                onToggle={() => toggleExpanded(getOrderKey(item))}
                 onShowDetails={(lpa) => {
                   setDetails({ order: item, lpa });
                   setDetailsVisible(true);
@@ -262,6 +266,13 @@ export default function OrdersScreen() {
                     <PendingOrderCard
                       key={record.correlationId}
                       record={record}
+                      plan={
+                        record.plan ??
+                        loadedPlans(queryClient).find((plan) => plan.catalogueId === record.catalogueId) ??
+                        displayItemForLabel(record.planLabel, getServiceRegionsSnapshot()?.countries ?? [])
+                      }
+                      isExpanded={expandedId === record.correlationId}
+                      onToggle={() => toggleExpanded(record.correlationId)}
                       onDismiss={() => openCancelModal(record)}
                     />
                   ))}

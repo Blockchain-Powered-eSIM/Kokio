@@ -148,6 +148,9 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
           orderId: data.orderId,
           catalogueId: request.catalogueId,
           planLabel: formatPlanLabel(eSimItem),
+          // The network list is long and the order card does not show it.
+          plan: { ...eSimItem, countryWiseNetworkCoverages: undefined },
+          isTopup: !request.isNewESim,
           paymentMethod: request.paymentMethod,
           createdAt: new Date().toISOString(),
         });

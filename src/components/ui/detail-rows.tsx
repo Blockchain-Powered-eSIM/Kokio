@@ -38,6 +38,11 @@ const createStyles = (colors: Palette) =>
       color: colors.inactive,
       marginBottom: 4,
     },
+    copyValueRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+    },
     copyValue: {
       fontSize: 13,
       lineHeight: 19,
@@ -145,21 +150,24 @@ export const CopyRow = ({
     >
       <View style={styles.body}>
         <Text style={styles.copyLabel}>{label}</Text>
-        <Text
-          style={[
-            inline ? styles.inlineValue : styles.copyValue,
-            valueColor ? { color: valueColor } : null,
-          ]}
-          numberOfLines={2}
-        >
-          {displayValue ?? value}
-        </Text>
+        <View style={styles.copyValueRow}>
+          <Text
+            style={[
+              inline ? styles.inlineValue : styles.copyValue,
+              styles.body,
+              valueColor ? { color: valueColor } : null,
+            ]}
+            numberOfLines={2}
+          >
+            {displayValue ?? value}
+          </Text>
+          <Ionicons
+            name={copied ? "checkmark-circle" : "copy-outline"}
+            size={18}
+            color={copied ? colors.success : colors.mutedForeground}
+          />
+        </View>
       </View>
-      <Ionicons
-        name={copied ? "checkmark-circle" : "copy-outline"}
-        size={18}
-        color={copied ? colors.success : colors.mutedForeground}
-      />
     </TouchableOpacity>
   );
 };

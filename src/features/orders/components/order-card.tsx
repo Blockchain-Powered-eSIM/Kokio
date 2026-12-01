@@ -1,13 +1,11 @@
 import React from "react";
 import { useRouter } from "expo-router";
-import { ActivityIndicator, Platform, Pressable, Text, TouchableOpacity, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Platform } from "react-native";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { openContactSupport } from "@/lib/navigation";
 import { useEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import type { ESimDocument } from "@/lib/api/bff/esim";
-import ESIMItem from "@/components/ui/esim-item";
 import type { Esim } from "@/components/ui/esim-item";
 import { CopyRow } from "@/components/ui/detail-rows";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
@@ -20,6 +18,7 @@ import {
 import { colorForStatus, isTopupOrder, isUserActionableManualReview, labelForStatus } from "../order-status";
 import { createStyles } from "../orders-styles";
 import type { EnrichedOrder } from "../enriched-order";
+import { OrderAction, OrderBadge, OrderCardShell, OrderSummaryRow } from "./order-card-parts";
 
 type ActivationStatus = ESimDocument["activationStatus"];
 
@@ -39,19 +38,17 @@ export const OrderCard = ({
   onBuyAgain,
   isBuyAgainLoading,
 }: {
-  onBuyAgain: (plan: PurchasedPlan | undefined) => void;
-  isBuyAgainLoading: boolean;
   order: EnrichedOrder;
   onInstall?: (lpa: string) => void;
   isExpanded: boolean;
   onToggle: () => void;
   onShowDetails: (lpa: string | null) => void;
+  onBuyAgain: (plan: PurchasedPlan | undefined) => void;
+  isBuyAgainLoading: boolean;
 }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const router = useRouter();
-
-  const statusColor = colorForStatus(order.orderStatus);
 
   const isInstalled = order.esim?.activationStatus === "INSTALLED";
   const esimWalletId = order.esim?.esimId ?? null;
@@ -99,182 +96,94 @@ export const OrderCard = ({
   const showBuyAgain =
     !flagged && !!boughtPlan && !!order.esim && !!remaining && hasNothingLeft(order.esim, remaining);
 
-  // Display card: built from the linked ESimDocument when available, otherwise from what
-  // the app knows of the ordered plan.
+  // Built from the linked ESimDocument when available, otherwise from what the app knows
+  // of the ordered plan.
   const displayItem: Esim | undefined = order.esim ? esimDocToDisplayItem(order.esim, plan) : order.orderedPlan;
 
-  // Same text colour as the rest of the card, so the expanded part reads the same.
-  const labelColor = colors.cardForeground;
-
-  const footer = (
-    <View>
-      <View style={styles.orderMeta}>
-        {order.orderStatus ? (
-          <View style={[styles.orderStatusBadge, { backgroundColor: statusColor + "22" }]}>
-            <Text style={[styles.orderStatusText, { color: statusColor }]}>
-              {labelForStatus(order.orderStatus)}
-            </Text>
-          </View>
-        ) : null}
-        {isTopupOrder(order) ? (
-          <View style={[styles.orderStatusBadge, { backgroundColor: colors.info + "22" }]}>
-            <Text style={[styles.orderStatusText, { color: colors.info }]}>Top-up</Text>
-          </View>
-        ) : null}
-        {flagged ? (
-          <View style={[styles.orderStatusBadge, { backgroundColor: colors.goldenYellow + "22" }]}>
-            <Text style={[styles.orderStatusText, { color: colors.goldenYellow }]}>
-              Under Review
-            </Text>
-          </View>
-        ) : null}
-        {order.paymentMethod === "DEVICE_WALLET" ? (
-          <Ionicons
-            name="wallet-outline"
-            size={14}
-            color={colors.cardForeground}
-            accessibilityLabel="Paid with Kokio wallet"
-          />
-        ) : null}
-        <Ionicons
-          name={isExpanded ? "chevron-up" : "chevron-down"}
-          size={18}
-          color={colors.cardForeground}
-          style={{ marginLeft: "auto" }}
-        />
-      </View>
-
-      {isExpanded && (
-        <View style={[styles.detailSection, { borderTopColor: colors.muted }]}>
-          {order.esim && showEsimState ? (
-            <>
-              <View style={styles.summaryRow}>
-                <Text style={[styles.summaryLabel, { color: labelColor }]}>
-                  Data Remaining
-                </Text>
-                <Text style={[styles.summaryValue, { color: colors.cardForeground }]}>
-                  {remaining?.text}
-                </Text>
-              </View>
-              {remaining?.isLive ? <UsageBar usage={usage} style={styles.usageBar} /> : null}
-              <View style={styles.summaryRow}>
-                <Text style={[styles.summaryLabel, { color: labelColor }]}>
-                  Status
-                </Text>
-                <Text
-                  style={[
-                    styles.summaryValue,
-                    { color: flagged ? colors.goldenYellow : ESIM_STATUS_COLOR[order.esim.activationStatus] },
-                  ]}
-                >
-                  {flagged ? "Under Review" : ESIM_STATUS_LABEL[order.esim.activationStatus]}
-                </Text>
-              </View>
-            </>
-          ) : null}
-          {lpa && showInstall && Platform.OS === "android" ? (
-            <CopyRow
-              label="LPA String"
-              value={lpa}
-              displayValue="Install using this Code in SIM settings"
-              valueColor={colors.cardForeground}
-              variant="inline"
-            />
-          ) : null}
-
-          {/* Two buttons on every card: the main action filled on the left, Purchase Details outlined on
-              the right. Contact Support is the main action when there is no other. */}
-          <View style={styles.actionRow}>
-            {lpa && onInstall && showInstall ? (
-              <TouchableOpacity
-                onPress={() => onInstall(lpa)}
-                style={[styles.actionBtn, { backgroundColor: colors.primary }]}
-              >
-                <Ionicons name="download-outline" size={15} color="white" />
-                <Text style={styles.installBtnText}>Install eSIM</Text>
-              </TouchableOpacity>
-            ) : showBuyAgain ? (
-              <TouchableOpacity
-                onPress={() => onBuyAgain(boughtPlan)}
-                disabled={isBuyAgainLoading}
-                style={[styles.actionBtn, { backgroundColor: colors.primary }]}
-                accessibilityRole="button"
-                accessibilityState={{ busy: isBuyAgainLoading }}
-              >
-                {isBuyAgainLoading ? (
-                  <ActivityIndicator size={15} color="white" />
-                ) : (
-                  <Ionicons name="cart-outline" size={15} color="white" />
-                )}
-                <Text style={styles.installBtnText}>Buy again</Text>
-              </TouchableOpacity>
-            ) : !flagged && esimWalletId ? (
-              <TouchableOpacity
-                onPress={openEsimWallet}
-                style={[styles.actionBtn, { backgroundColor: colors.primary }]}
-                accessibilityRole="button"
-              >
-                <Ionicons name="wallet-outline" size={15} color="white" />
-                <Text style={styles.installBtnText}>eSIM Wallet</Text>
-              </TouchableOpacity>
-            ) : !flagged && isInstalled ? (
-              // esim.esimId (the onchain wallet address) is filled in only once the device
-              // wallet is deployed, so it can stay null for a while after install.
-              <View
-                style={[styles.actionBtn, { backgroundColor: colors.primary, opacity: 0.6 }]}
-                accessibilityLabel="eSIM wallet is being set up"
-              >
-                <ActivityIndicator size="small" color="white" />
-                <Text style={styles.installBtnText}>eSIM Wallet</Text>
-              </View>
-            ) : (
-              <TouchableOpacity
-                onPress={openContactSupport}
-                style={[styles.actionBtn, { backgroundColor: colors.primary }]}
-                accessibilityRole="button"
-              >
-                <Ionicons name="headset-outline" size={15} color="white" />
-                <Text style={styles.installBtnText}>Contact Support</Text>
-              </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              onPress={() => onShowDetails(lpa)}
-              style={[styles.actionBtn, styles.secondaryBtn, { borderColor: colors.cardForeground }]}
-            >
-              <Ionicons name="receipt-outline" size={15} color={colors.cardForeground} />
-              <Text style={[styles.detailsBtnText, { color: colors.cardForeground }]}>
-                Purchase Details
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      )}
-    </View>
+  const badges = (
+    <>
+      {order.orderStatus ? (
+        <OrderBadge label={labelForStatus(order.orderStatus)} color={colorForStatus(order.orderStatus)} />
+      ) : null}
+      {isTopupOrder(order) ? <OrderBadge label="Top-up" color={colors.info} /> : null}
+      {flagged ? <OrderBadge label="Under Review" color={colors.goldenYellow} /> : null}
+    </>
   );
 
-  // Pressable, not TouchableOpacity: the expand animation runs on release and on iOS
-  // it can stop TouchableOpacity's fade back, leaving the card dimmed.
-  return (
-    <Pressable
-      onPress={onToggle}
-      accessibilityRole="button"
-      accessibilityState={{ expanded: isExpanded }}
-      style={styles.orderCardWrapper}
-    >
-      {displayItem ? (
-        <ESIMItem
-          item={displayItem}
-          showBuyButton={false}
-          footer={footer}
-          title={order.esim ? <EsimLabelEditor doc={order.esim} color={colors.cardForeground} /> : undefined}
+  const details = (
+    <>
+      {order.esim && remaining && showEsimState ? (
+        <>
+          <OrderSummaryRow label="Data Remaining" value={remaining.text} />
+          {remaining.isLive ? <UsageBar usage={usage} style={styles.usageBar} /> : null}
+          <OrderSummaryRow
+            label="Status"
+            value={flagged ? "Under Review" : ESIM_STATUS_LABEL[order.esim.activationStatus]}
+            valueColor={flagged ? colors.goldenYellow : ESIM_STATUS_COLOR[order.esim.activationStatus]}
+          />
+        </>
+      ) : null}
+      {lpa && showInstall && Platform.OS === "android" ? (
+        <CopyRow
+          label="LPA String"
+          value={lpa}
+          displayValue="Install using this Code in SIM settings"
+          valueColor={colors.cardForeground}
+          variant="inline"
         />
-      ) : (
-        // Nothing is known about the plan, so a plain card with the same footer.
-        <View style={[styles.fallbackCard, { backgroundColor: colors.card }]}>
-          <Text style={styles.fallbackTitle}>eSIM order</Text>
-          {footer}
-        </View>
-      )}
-    </Pressable>
+      ) : null}
+    </>
+  );
+
+  // Two buttons on every card: the main action on the left, Purchase Details on the right.
+  // Contact Support is the main action when there is no other.
+  const mainAction =
+    lpa && onInstall && showInstall ? (
+      <OrderAction label="Install eSIM" icon="download-outline" onPress={() => onInstall(lpa)} />
+    ) : showBuyAgain ? (
+      <OrderAction
+        label="Buy again"
+        icon="cart-outline"
+        onPress={() => onBuyAgain(boughtPlan)}
+        busy={isBuyAgainLoading}
+      />
+    ) : !flagged && esimWalletId ? (
+      <OrderAction label="eSIM Wallet" icon="wallet-outline" onPress={openEsimWallet} />
+    ) : !flagged && isInstalled ? (
+      // esim.esimId (the onchain wallet address) is filled in only once the device
+      // wallet is deployed, so it can stay null for a while after install.
+      <OrderAction
+        label="eSIM Wallet"
+        icon="wallet-outline"
+        busy
+        dimmed
+        accessibilityLabel="eSIM wallet is being set up"
+      />
+    ) : (
+      <OrderAction label="Contact Support" icon="headset-outline" onPress={openContactSupport} />
+    );
+
+  return (
+    <OrderCardShell
+      item={displayItem}
+      title={order.esim ? <EsimLabelEditor doc={order.esim} color={colors.cardForeground} /> : undefined}
+      fallbackTitle="eSIM order"
+      badges={badges}
+      paidWithWallet={order.paymentMethod === "DEVICE_WALLET"}
+      isExpanded={isExpanded}
+      onToggle={onToggle}
+      details={details}
+      actions={
+        <>
+          {mainAction}
+          <OrderAction
+            label="Purchase Details"
+            icon="receipt-outline"
+            variant="secondary"
+            onPress={() => onShowDetails(lpa)}
+          />
+        </>
+      }
+    />
   );
 };

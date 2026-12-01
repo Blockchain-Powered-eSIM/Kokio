@@ -86,7 +86,7 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       gap: 8,
       marginTop: 4,
     },
-    // Both buttons share the row equally; a lone Purchase Details button fills it.
+    // Both buttons share the row equally.
     actionBtn: {
       flex: 1,
       flexDirection: "row",
@@ -99,12 +99,7 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
     secondaryBtn: {
       borderWidth: 1,
     },
-    installBtnText: {
-      color: "white",
-      fontSize: 14,
-      fontWeight: "600",
-    },
-    detailsBtnText: {
+    actionText: {
       fontSize: 14,
       fontWeight: "600",
     },
@@ -116,61 +111,5 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       marginHorizontal: 4,
       marginTop: 4,
       marginBottom: 8,
-    },
-    pendingCard: {
-      borderRadius: 12,
-      marginHorizontal: 4,
-      marginBottom: 10,
-      padding: 14,
-    },
-    pendingHeaderRow: {
-      flexDirection: "row",
-      alignItems: "flex-start",
-      justifyContent: "space-between",
-    },
-    pendingLabel: {
-      fontSize: 15,
-      fontWeight: "600",
-      marginBottom: 2,
-    },
-    pendingMeta: {
-      fontSize: 12,
-    },
-    pendingBadge: {
-      borderRadius: 8,
-      paddingVertical: 3,
-      paddingHorizontal: 8,
-    },
-    pendingBadgeText: {
-      fontSize: 11,
-      fontWeight: "600",
-      textTransform: "uppercase",
-    },
-    pendingHint: {
-      marginTop: 10,
-      gap: 2,
-    },
-    pendingHintText: {
-      fontSize: 12,
-      lineHeight: 17,
-    },
-    pendingActionsRow: {
-      flexDirection: "row",
-      gap: 8,
-      marginTop: 10,
-    },
-    pendingActionBtn: {
-      flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      paddingVertical: 8,
-      borderRadius: 10,
-      borderWidth: 1,
-    },
-    pendingActionText: {
-      fontSize: 13,
-      fontWeight: "500",
     },
   });

@@ -52,6 +52,33 @@ export function displayItemForPlanId(
   return bought ? planToDisplayItem(bought) : catalogue.find((plan) => plan.planId === planId);
 }
 
+/**
+ * Plan details read back from a label like "Oman · 7 Days · 1GB", which is all that processing orders
+ * saved by older versions of the app have. Only countries are looked up, so other labels give nothing.
+ */
+export function displayItemForLabel(
+  label: string | undefined,
+  countries: { name: string; flag?: string }[],
+): Esim | undefined {
+  const [name, ...details] = label?.split(' · ') ?? [];
+  const country = countries.find((c) => c.name === name);
+  if (!country) return undefined;
+  const numberBefore = (unit: string) => {
+    const text = details.find((part) => part.endsWith(unit));
+    return text ? parseFloat(text) : null;
+  };
+  return {
+    catalogueId:        '',
+    actualSellingPrice: 0,
+    isUnlimited:        details.includes('Unlimited'),
+    serviceRegionFlag:  country.flag ?? null,
+    serviceRegionName:  country.name,
+    coverageType:       'LOCAL',
+    data:               numberBefore('GB'),
+    validity:           numberBefore(' Days'),
+  };
+}
+
 export type UsageState = { usage: ESimUsage | undefined; isLoading: boolean; isError: boolean };
 
 type RemainingData = {

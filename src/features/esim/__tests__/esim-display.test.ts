@@ -1,7 +1,7 @@
 import type { ESimDocument, ESimUsage, PlanHistoryEntry } from '@/lib/api/bff/esim';
 import type { CataloguePlan } from '@/lib/api/bff/catalogue';
 import {
-  displayItemForPlanId, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData, selectHomeEsims,
+  displayItemForLabel, displayItemForPlanId, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData, selectHomeEsims,
 } from '../esim-display';
 
 type Status = PlanHistoryEntry['bundleStatus'];
@@ -111,6 +111,24 @@ describe('selectHomeEsims', () => {
 
   it('keeps an installed eSIM whose usage is not known', () => {
     expect(shown([esim(1, 'INSTALLED', 'ACTIVE')])).toEqual(['1']);
+  });
+});
+
+describe('displayItemForLabel', () => {
+  const countries = [{ name: 'Oman', flag: 'https://flag/om.png' }];
+
+  it('reads the labels checkout saves', () => {
+    expect(displayItemForLabel('Oman · 7 Days · 0.5GB', countries)).toMatchObject({
+      serviceRegionName: 'Oman', serviceRegionFlag: 'https://flag/om.png', validity: 7, data: 0.5, isUnlimited: false,
+    });
+    expect(displayItemForLabel('Oman · 30 Days · Unlimited', countries)).toMatchObject({
+      validity: 30, data: null, isUnlimited: true,
+    });
+    expect(displayItemForLabel('Oman', countries)).toMatchObject({ validity: null, data: null });
+  });
+
+  it.each([undefined, '', 'Europe · 7 Days · 1GB'])('gives nothing for %p', (label) => {
+    expect(displayItemForLabel(label, countries)).toBeUndefined();
   });
 });
 

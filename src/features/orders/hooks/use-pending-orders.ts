@@ -15,6 +15,7 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Esim } from '@/components/ui/esim-item';
 import { logger } from '@/lib/logger';
 import { PENDING_ORDERS_KEY } from '@/lib/query-keys';
 import { PENDING_ORDERS_STORAGE_KEY } from '@/lib/storage/keys';
@@ -24,6 +25,9 @@ export interface PendingOrderRecord {
   orderId?: string;
   catalogueId: string;
   planLabel?: string;
+  // Absent on records saved by older versions of the app.
+  plan?: Esim;
+  isTopup?: boolean;
   paymentMethod: 'FIAT' | 'CRYPTO' | 'DEVICE_WALLET';
   createdAt: string;
 }
