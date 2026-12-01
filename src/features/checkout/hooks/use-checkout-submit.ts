@@ -385,8 +385,12 @@ export function useCheckoutSubmit({
   const handleGoToOrders = useCallback(() => {
     setShowSuccessModal(false);
     router.dismissAll();
-    router.navigate("/(tabs)/orders");
-  }, []);
+    router.navigate({
+      pathname: "/(tabs)/orders",
+      // Empty when there is no finished order, which also clears an earlier target.
+      params: { expandOrderId: orderResponse?.orderId ?? "" },
+    });
+  }, [orderResponse]);
 
   return {
     handleCheckout,

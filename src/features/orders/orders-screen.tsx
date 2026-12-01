@@ -14,6 +14,7 @@ import { useEsims } from "@/features/esim/hooks/use-esims";
 import { cancelOrder } from "@/lib/api/bff/order";
 import { BffError, formatBffError, resolveBffErrorMessage } from "@/lib/api/bff/errors";
 import { logger } from "@/lib/logger";
+import { isTopupOrder } from "./order-status";
 import { createStyles } from "./orders-styles";
 import { useOrders } from "./hooks/use-orders";
 import { usePendingOrders } from "./hooks/use-pending-orders";
@@ -97,8 +98,8 @@ export default function OrdersScreen() {
             (o) =>
               o.idempotencyKey === expandOrderId ||
               o.orderId        === expandOrderId ||
-              o.eSimRef        === expandOrderId,
-          )
+              (o.eSimRef === expandOrderId && !isTopupOrder(o)),
+          ) ?? (hasMore ? undefined : enrichedOrders.find((o) => o.eSimRef === expandOrderId))
         : undefined;
       // The target may be an older order that is not loaded yet.
       if (expandOrderId && !matched && hasMore) {
