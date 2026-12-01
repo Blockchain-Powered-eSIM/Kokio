@@ -3,10 +3,9 @@
  *
  * The hook itself is a thin react-query wrapper with no test-hook harness
  * (e.g. @testing-library/react-hooks) set up in this repo, so coverage here
- * targets partitionCompatibilityResults — the exported pure function that
- * does the actual compatibleEsims/vendorMismatches/checkErrors filtering the
- * hook returns. Per the CompatibilityResult spec, compatible/vendorMismatch/
- * checkError are mutually exclusive per-result flags.
+ * targets partitionCompatibilityResults, the exported pure function that
+ * does the compatibleEsims/checkErrors filtering. Per the CompatibilityResult
+ * spec, compatible/vendorMismatch/checkError are mutually exclusive per-result flags.
  */
 
 import { partitionCompatibilityResults } from '../hooks/use-esim-compatibility';
@@ -25,45 +24,25 @@ function result(overrides: Partial<CompatibilityResult> = {}): CompatibilityResu
   };
 }
 
+const EMPTY = { compatibleEsims: [], checkErrors: [] };
+
 describe('partitionCompatibilityResults', () => {
   it('returns empty slices when called with no results', () => {
-    expect(partitionCompatibilityResults()).toEqual({
-      compatibleEsims: [],
-      vendorMismatches: [],
-      checkErrors: [],
-    });
+    expect(partitionCompatibilityResults()).toEqual(EMPTY);
   });
 
   it('returns empty slices for an empty results array', () => {
-    expect(partitionCompatibilityResults([])).toEqual({
-      compatibleEsims: [],
-      vendorMismatches: [],
-      checkErrors: [],
-    });
+    expect(partitionCompatibilityResults([])).toEqual(EMPTY);
   });
 
   it('puts a compatible result into compatibleEsims only', () => {
     const compatible = result({ esimId: 'esim-1', compatible: true });
-    const { compatibleEsims, vendorMismatches, checkErrors } = partitionCompatibilityResults([compatible]);
-    expect(compatibleEsims).toEqual([compatible]);
-    expect(vendorMismatches).toEqual([]);
-    expect(checkErrors).toEqual([]);
-  });
-
-  it('puts a vendor-mismatched result into vendorMismatches only', () => {
-    const mismatched = result({ esimId: 'esim-2', vendorMismatch: true });
-    const { compatibleEsims, vendorMismatches, checkErrors } = partitionCompatibilityResults([mismatched]);
-    expect(compatibleEsims).toEqual([]);
-    expect(vendorMismatches).toEqual([mismatched]);
-    expect(checkErrors).toEqual([]);
+    expect(partitionCompatibilityResults([compatible])).toEqual({ ...EMPTY, compatibleEsims: [compatible] });
   });
 
   it('puts a failed-check result into checkErrors only', () => {
     const errored = result({ esimId: 'esim-3', checkError: true });
-    const { compatibleEsims, vendorMismatches, checkErrors } = partitionCompatibilityResults([errored]);
-    expect(compatibleEsims).toEqual([]);
-    expect(vendorMismatches).toEqual([]);
-    expect(checkErrors).toEqual([errored]);
+    expect(partitionCompatibilityResults([errored])).toEqual({ ...EMPTY, checkErrors: [errored] });
   });
 
   it('correctly partitions a mixed batch of results', () => {
@@ -72,23 +51,16 @@ describe('partitionCompatibilityResults', () => {
     const errored = result({ esimId: 'esim-3', checkError: true });
     const incompatible = result({ esimId: 'esim-4' });
 
-    const { compatibleEsims, vendorMismatches, checkErrors } = partitionCompatibilityResults([
-      compatible,
-      mismatched,
-      errored,
-      incompatible,
-    ]);
-
-    expect(compatibleEsims).toEqual([compatible]);
-    expect(vendorMismatches).toEqual([mismatched]);
-    expect(checkErrors).toEqual([errored]);
+    expect(partitionCompatibilityResults([compatible, mismatched, errored, incompatible])).toEqual({
+      compatibleEsims: [compatible],
+      checkErrors: [errored],
+    });
   });
 
-  it('a plain incompatible result (all flags false) lands in none of the slices', () => {
-    const incompatible = result({ esimId: 'esim-4' });
-    const { compatibleEsims, vendorMismatches, checkErrors } = partitionCompatibilityResults([incompatible]);
-    expect(compatibleEsims).toEqual([]);
-    expect(vendorMismatches).toEqual([]);
-    expect(checkErrors).toEqual([]);
+  it.each([
+    ['vendor-mismatched', result({ vendorMismatch: true })],
+    ['plain incompatible', result()],
+  ])('puts a %s result in neither slice', (_kind, item) => {
+    expect(partitionCompatibilityResults([item])).toEqual(EMPTY);
   });
 });

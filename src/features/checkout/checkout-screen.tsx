@@ -72,7 +72,7 @@ const Checkout = () => {
   const { deviceWalletTokenSheetRef, ...payment } = usePaymentMethod();
   const { topupPickerSheetRef, ...topup } = useTopupSelection(eSimItem?.catalogueId, orderCompleted);
   const { selectedPaymentMethod, deviceWalletAsset } = payment;
-  const { applyAsTopup, compatibleTopUpEsimRef } = topup;
+  const { applyAsTopup, compatibleTopUpEsimRef, buildTopupEsimLabel } = topup;
 
   const radioButtons: RadioButtonProps[] = createRadioButtons(
     selectedPaymentMethod,
@@ -137,7 +137,7 @@ const Checkout = () => {
     applyAsTopup,
     compatibleTopUpEsimRef,
     buildOrderRequest,
-    buildTopupEsimLabel: topup.buildTopupEsimLabel,
+    buildTopupEsimLabel,
     onOrderCompleted: markOrderCompleted,
     onCodeRejected: promo.rejectCode,
     refetchCredit,
@@ -297,14 +297,8 @@ const Checkout = () => {
 
         <TopupSection
           isChecking={topup.isCheckingTopup}
-          isError={topup.isTopupCheckError}
-          error={topup.topupCheckError}
-          onRetry={() => topup.refetchTopupCompatibility()}
           isCompatible={topup.isTopupCompatible}
-          hasCheckErrors={topup.checkErrors.length > 0}
-          vendorMismatches={topup.vendorMismatches}
-          esims={topup.esims}
-          buildTopupEsimLabel={topup.buildTopupEsimLabel}
+          buildTopupEsimLabel={buildTopupEsimLabel}
           applyAsTopup={applyAsTopup}
           compatibleTopUpEsimRef={compatibleTopUpEsimRef}
           selectedTopupDoc={topup.selectedTopupDoc}
@@ -409,7 +403,7 @@ const Checkout = () => {
 
       <ApplyTopupConfirmModal
         visible={topup.showTopupConfirm}
-        esimLabel={compatibleTopUpEsimRef ? topup.buildTopupEsimLabel(compatibleTopUpEsimRef) : "your eSIM"}
+        esimLabel={compatibleTopUpEsimRef ? buildTopupEsimLabel(compatibleTopUpEsimRef) : "your eSIM"}
         onConfirm={confirmTopupAndCheckout}
         onBuyNew={buyNewInsteadOfTopup}
       />

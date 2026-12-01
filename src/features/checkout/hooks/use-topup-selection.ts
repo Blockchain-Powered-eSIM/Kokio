@@ -14,13 +14,8 @@ export function useTopupSelection(planId: string | undefined, orderCompleted: bo
   const hasPriorEsim = esims.length > 0;
   const {
     isLoading: isCheckingTopup,
-    isError: isTopupCheckError,
-    error: topupCheckError,
-    refetch: refetchTopupCompatibility,
     compatibleEsims,
-    vendorMismatches,
-    checkErrors,
-  } = useEsimCompatibility(
+  } =useEsimCompatibility(
     { planId },
     { enabled: hasPriorEsim && !orderCompleted },
   );
@@ -101,13 +96,7 @@ export function useTopupSelection(planId: string | undefined, orderCompleted: bo
   };
 
   return {
-    esims,
     isCheckingTopup,
-    isTopupCheckError,
-    topupCheckError,
-    refetchTopupCompatibility,
-    vendorMismatches,
-    checkErrors,
     isTopupCompatible,
     applyAsTopup,
     compatibleTopUpEsimRef,
