@@ -315,7 +315,8 @@ const SendToContact = () => {
         );
       }
 
-      router.push({
+      // Replaced, not pushed, so swiping or Android back cannot return to the finished send.
+      router.replace({
         pathname: "/(tabs)/(wallet)/transaction-details",
         params: {
           transaction: JSON.stringify(walletActivityEntryToDisplayItem({ ...entry, id: txHash })),
