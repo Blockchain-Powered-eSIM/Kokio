@@ -10,8 +10,8 @@
  *
  * There is no ETH price source in the app (no on-chain oracle, no third-party feed
  * wired up), so ETH is shown by amount only - `usd` is always undefined for it and it
- * is left out of `totalUsd`, which sums the stablecoins only. A token that fails to
- * resolve or read shows no amount and is left out of the total rather than shown as zero.
+ * is left out of `totalUsd`, which sums the stablecoins only. A token the registry
+ * doesn't allow shows zero. One that fails to read shows no amount and is left out of the total.
  *
  * Not persisted: balances are on-chain state and must never be restored from disk.
  */
@@ -164,7 +164,9 @@ export function useWalletTokens(address?: string, customTokens: CustomToken[] = 
             return { raw, decimals: asset.decimals, address: asset.token };
           } catch (error) {
             if (error instanceof Error && error.message.includes('AssetNotAllowed')) {
+              // Not set up on this network, so there is no contract to read and nothing to spend.
               logger.debug('WALLET_TOKEN_NOT_ALLOWED', { symbol });
+              return { raw: 0n, decimals: 6 };
             } else {
               logger.error('WALLET_TOKEN_READ_FAILED', { symbol, error });
             }
@@ -195,7 +197,8 @@ export function useWalletTokens(address?: string, customTokens: CustomToken[] = 
         address: definition.address,
       };
     }
-    const decimalPlaces = definition.isStablecoin ? 2 : 6;
+    // An empty balance reads 0.00 whatever the token.
+    const decimalPlaces = definition.isStablecoin || balance.raw === 0n ? 2 : 6;
     const amount = truncateDecimals(formatUnits(balance.raw, balance.decimals), decimalPlaces);
     return {
       symbol: definition.symbol,
