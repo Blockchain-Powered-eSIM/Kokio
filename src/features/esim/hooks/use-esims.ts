@@ -38,20 +38,13 @@ import { useIsAppActive } from '@/hooks/use-is-app-active';
 import { useAuthRelay } from '@/hooks/use-auth-relayer';
 import { useKokio } from '@/hooks/use-kokio';
 import { DEVICE_ESIMS_KEY } from '@/lib/query-keys';
+import { isEsimWalletPending } from '../esim-display';
 
 // ─── Shared cache settings ────────────────────────────────────────────────────
 
 const STALE_TIME = 60_000;          // 1 minute
 const GC_TIME    = 5 * 60_000;     // 5 minutes
 const PENDING_ESIM_WALLET_POLL_MS = 15_000;
-
-// An eSIM whose wallet deployment (server-side, during order fulfilment) is
-// still in flight: not yet terminal, but no on-chain address yet.
-function hasPendingEsimWallet(esims: ESimDocument[] | undefined): boolean {
-  return !!esims?.some(
-    (e) => !e.esimId && (e.activationStatus === 'RELEASED' || e.activationStatus === 'INSTALLED'),
-  );
-}
 
 // ─── useEsims ─────────────────────────────────────────────────────────────────
 
@@ -82,7 +75,7 @@ export function useEsims({ pollWalletSetup = false }: { pollWalletSetup?: boolea
     enabled:           isActive && authState.authenticated,
     refetchOnMount:    true,
     refetchInterval:   (query) =>
-      pollWalletSetup && hasDeviceWallet && hasPendingEsimWallet(query.state.data)
+      pollWalletSetup && hasDeviceWallet && query.state.data?.some(isEsimWalletPending)
         ? PENDING_ESIM_WALLET_POLL_MS
         : false,
     // On a network failure serve whatever is in cache.

@@ -23,6 +23,7 @@ export const ROUTE_NAMES = {
   CONTACT_TRANSACTIONS:   "contact-transactions",
   CREATE_WALLET:          "create-wallet",
   ESIM_WALLET:            "esim-wallet",
+  ESIM_WALLETS:           "esim-wallets",
   TRANSACTIONS:           "transactions",
   TRANSACTION_DETAILS:    "transaction-details",
   WELCOME_BACK:           "welcome-back",

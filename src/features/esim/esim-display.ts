@@ -108,6 +108,20 @@ export function hasNothingLeft(doc: ESimDocument, remaining: RemainingData): boo
   return doc.activationStatus === 'UNAVAILABLE' || doc.activationStatus === 'DEACTIVATED' || !!remaining.hasEnded;
 }
 
+function sortNewestFirst(esims: ESimDocument[]): ESimDocument[] {
+  return [...esims].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+}
+
+/** Whether the server is still setting up the eSIM's wallet: it has no address yet and can still get one. */
+export function isEsimWalletPending(doc: ESimDocument): boolean {
+  return !doc.esimId && (doc.activationStatus === 'RELEASED' || doc.activationStatus === 'INSTALLED');
+}
+
+/** The eSIMs with a wallet, or one being set up, newest first. */
+export function selectEsimWallets(esims: ESimDocument[]): ESimDocument[] {
+  return sortNewestFirst(esims).filter((doc) => !!doc.esimId || isEsimWalletPending(doc));
+}
+
 const MAX_ENDED_ON_HOME = 2;
 
 /**
@@ -118,7 +132,7 @@ export function selectHomeEsims(
   esims: ESimDocument[],
   remainingFor: (doc: ESimDocument) => RemainingData,
 ): ESimDocument[] {
-  const newestFirst = [...esims].sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? ''));
+  const newestFirst = sortNewestFirst(esims);
   const ended = newestFirst.filter((doc) => remainingFor(doc).hasEnded);
   const usable = newestFirst.filter(
     (doc) => (doc.activationStatus === 'RELEASED' || doc.activationStatus === 'INSTALLED') && !ended.includes(doc),

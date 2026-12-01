@@ -1,7 +1,8 @@
 import type { ESimDocument, ESimUsage, PlanHistoryEntry } from '@/lib/api/bff/esim';
 import type { CataloguePlan } from '@/lib/api/bff/catalogue';
 import {
-  displayItemForLabel, displayItemForPlanId, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData, selectHomeEsims,
+  displayItemForLabel, displayItemForPlanId, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData,
+  selectEsimWallets, selectHomeEsims,
 } from '../esim-display';
 
 type Status = PlanHistoryEntry['bundleStatus'];
@@ -111,6 +112,19 @@ describe('selectHomeEsims', () => {
 
   it('keeps an installed eSIM whose usage is not known', () => {
     expect(shown([esim(1, 'INSTALLED', 'ACTIVE')])).toEqual(['1']);
+  });
+});
+
+describe('selectEsimWallets', () => {
+  const esim = (day: number, activationStatus: ESimDocument['activationStatus'], esimId?: string) => ({
+    ...makeEsim('ACTIVE'), eSimRef: `${day}`, activationStatus, esimId, createdAt: `2026-11-0${day}T00:00:00Z`,
+  }) as ESimDocument;
+
+  it('lists wallets and those being set up together, newest first', () => {
+    const esims = [
+      esim(1, 'INSTALLED', '0x1'), esim(4, 'DEACTIVATED', '0x4'), esim(3, 'RELEASED'), esim(2, 'DEACTIVATED'),
+    ];
+    expect(selectEsimWallets(esims).map((doc) => doc.eSimRef)).toEqual(['4', '3', '1']);
   });
 });
 

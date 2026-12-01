@@ -20,9 +20,8 @@ import { parsedAmount, sortTokensByBalance, useWalletTokens } from './hooks/use-
 import { useCustomTokens } from './hooks/use-custom-tokens';
 import { sortContactsByRecentUse, useContacts } from '@/features/contacts/hooks/use-contacts';
 import { useWalletActivityFeed } from './hooks/use-wallet-activity-feed';
-import { esimDisplayName, esimDocToDisplayItem } from '@/features/esim/esim-display';
-import type { ESimDocument } from '@/lib/api/bff/esim';
-import CountryFlag, { type CoverageType } from '@/components/ui/country-flag';
+import { isEsimWalletPending, selectEsimWallets } from '@/features/esim/esim-display';
+import { EsimWalletRow } from './components/esim-wallet-row';
 import { TransactionRow } from './components/transaction-row';
 import { useCooldownRefresh } from '@/hooks/use-cooldown-refresh';
 import { logger } from '@/lib/logger';
@@ -36,6 +35,7 @@ const BUILT_IN_GRID_SYMBOLS = new Set(['USDC', 'USDT', 'DAI', 'ETH']);
 
 // Count of most recent wallet-activity entries the compact preview card shows before "See all" is needed
 const TRANSACTIONS_PREVIEW_COUNT = 3;
+const ESIM_WALLETS_PREVIEW_COUNT = 5;
 
 const WALLET_BENEFITS: { icon: keyof typeof Ionicons.glyphMap; title: string; description: string }[] = [
   { icon: 'wallet-outline', title: 'Pay in stablecoins (USDC and more)', description: 'No card fees, no foriegn markup, no surprise declines' },
@@ -43,66 +43,6 @@ const WALLET_BENEFITS: { icon: keyof typeof Ionicons.glyphMap; title: string; de
   { icon: 'shield-checkmark-outline', title: 'Own it', description: 'Funds stay on this phone' },
   { icon: 'arrow-up-circle-outline', title: 'Move leftover balance', description: 'Send unused balance to anyone' },
 ];
-
-interface EsimWalletRowProps {
-  doc: ESimDocument & { esimId: string };
-  onPress: () => void;
-}
-
-function EsimWalletRow({ doc, onPress }: EsimWalletRowProps) {
-  const colors = useColors();
-  const display = esimDocToDisplayItem(doc);
-
-  return (
-    <Pressable
-      onPress={onPress}
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        padding: 12,
-        borderRadius: 14,
-        backgroundColor: colors.card,
-        borderWidth: 1, borderColor: colors.mutedForeground,
-      }}
-    >
-      <CountryFlag size={28} flagUrl={display.serviceRegionFlag ?? ''} coverageType={display.coverageType as CoverageType} serviceRegionName={display.serviceRegionName} />
-      <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold numberOfLines={1} style={{ flex: 1 }}>
-        {esimDisplayName(doc)}
-      </ThemedText>
-      <Ionicons name='chevron-forward' size={19} color={colors.cardForeground} />
-    </Pressable>
-  );
-}
-
-function PendingEsimWalletRow({ doc }: { doc: ESimDocument }) {
-  const colors = useColors();
-  const display = esimDocToDisplayItem(doc);
-
-  return (
-    <View
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 12,
-        padding: 12,
-        borderRadius: 14,
-        backgroundColor: colors.card,
-        borderWidth: 1, borderColor: colors.mutedForeground,
-        opacity: 0.7,
-      }}
-    >
-      <CountryFlag size={28} flagUrl={display.serviceRegionFlag ?? ''} coverageType={display.coverageType as CoverageType} serviceRegionName={display.serviceRegionName} />
-      <View style={{ flex: 1 }}>
-        <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold numberOfLines={1}>
-          {esimDisplayName(doc)}
-        </ThemedText>
-        <ThemedText style={{ color: colors.cardForeground, fontSize: 12.5 }}>Setting up wallet…</ThemedText>
-      </View>
-      <ActivityIndicator size="small" color={colors.cardForeground} />
-    </View>
-  );
-}
 
 const WalletPage = () => {
   const colors = useColors();
@@ -162,16 +102,8 @@ const WalletPage = () => {
 
   const acct: 'fiat' | 'device' | 'esim' = !kokio.userWallet ? 'fiat' : esims.length > 0 ? 'esim' : 'device';
 
-  // Only eSIMs that already have a deployed on-chain wallet get a full row in
-  // the "eSIM wallets" list below — a lazy eSIM (server still deploying its
-  // wallet during order fulfilment) gets a "setting up" row instead, see
-  // pendingEsims.
-  const deployedEsims = esims.filter(
-    (doc): doc is ESimDocument & { esimId: string } => !!doc.esimId,
-  );
-  const pendingEsims = esims.filter(
-    (doc) => !doc.esimId && (doc.activationStatus === 'RELEASED' || doc.activationStatus === 'INSTALLED'),
-  );
+  const esimWallets = selectEsimWallets(esims);
+  const settingUpCount = esimWallets.filter(isEsimWalletPending).length;
 
   if (acct === 'fiat') {
     return (
@@ -412,28 +344,18 @@ const WalletPage = () => {
             <ThemedView lightColor={colors.card} darkColor={colors.card} className='py-3 px-4 rounded-3xl'>
               <View className='flex-row justify-between items-center'>
                 <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold>eSIM wallets</ThemedText>
-                <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} style={{ fontSize: 12, color: colors.cardForeground }}>
-                  {deployedEsims.length} active{pendingEsims.length > 0 ? ` · ${pendingEsims.length} setting up` : ''}
-                </ThemedText>
+                {esimWallets.length > ESIM_WALLETS_PREVIEW_COUNT && (
+                  <Pressable onPress={() => router.push('/(tabs)/(wallet)/esim-wallets')} hitSlop={10} accessibilityRole="button">
+                    <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground}>See all</ThemedText>
+                  </Pressable>
+                )}
               </View>
               <ThemedText style={{ color: colors.cardForeground, fontSize: 12.5, marginTop: 4, marginBottom: 12 }}>
-                Each eSIM has its own wallet, owned by this Kokio wallet.
+                {esimWallets.length - settingUpCount} active{settingUpCount > 0 ? ` · ${settingUpCount} setting up` : ''}. Each eSIM has its own wallet, owned by this Kokio wallet.
               </ThemedText>
               <View style={{ gap: 10 }}>
-                {deployedEsims.map((doc) => {
-                  return (
-                    <EsimWalletRow
-                      key={doc.eSimRef}
-                      doc={doc}
-                      onPress={() => router.push({
-                        pathname: '/(tabs)/(wallet)/esim-wallet',
-                        params: { esimId: doc.esimId, name: esimDisplayName(doc) },
-                      })}
-                    />
-                  );
-                })}
-                {pendingEsims.map((doc) => (
-                  <PendingEsimWalletRow key={doc.eSimRef} doc={doc} />
+                {esimWallets.slice(0, ESIM_WALLETS_PREVIEW_COUNT).map((doc) => (
+                  <EsimWalletRow key={doc.eSimRef} doc={doc} />
                 ))}
               </View>
             </ThemedView>
