@@ -126,6 +126,11 @@ const Checkout = () => {
     });
   }, [previewRequest, refetchCredit, refreshPreview]);
 
+  const quoteInPlay = isPreviewInPlay ? quote : undefined;
+  const shownPriceCents = isPreviewInPlay
+    ? quoteInPlay?.railAmountCents
+    : Math.round(eSimItem.actualSellingPrice * 100);
+
   const submit = useCheckoutSubmit({
     eSimItem,
     selectedPaymentMethod,
@@ -137,11 +142,12 @@ const Checkout = () => {
     onCodeRejected: promo.rejectCode,
     refetchCredit,
     refreshPreview,
+    shownPriceCents,
   });
   const { handleCheckout, isCheckoutLoading } = submit;
 
-  const quoteInPlay = isPreviewInPlay ? quote : undefined;
-  const payableUsd = quoteInPlay ? quoteInPlay.railAmountCents / 100 : eSimItem.actualSellingPrice;
+  // Falls back to the list price only while the preview loads; the Pay label shows "..." then.
+  const payableUsd = shownPriceCents !== undefined ? shownPriceCents / 100 : eSimItem.actualSellingPrice;
   const payLabel: string | number = quoteInPlay
     ? payableUsd.toFixed(2)
     : isPreviewInPlay

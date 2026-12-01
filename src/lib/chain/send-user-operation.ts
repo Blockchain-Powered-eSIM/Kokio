@@ -1,19 +1,25 @@
 import type { Hex } from "viem";
 import type { Kokio } from "kokio-sdk";
-
-type DeviceWallet = NonNullable<Kokio["deviceWallet"]>;
-type SmartAccountClient = NonNullable<Kokio["smartAccountClient"]>;
-type Call = Parameters<DeviceWallet["sendUserOperation"]>[0][number];
+import { WALLET_NOT_READY_MESSAGE } from "@/lib/constants/wallet";
+import { assertCallsAllowed, type Call, type SigningIntent } from "./allowed-calls";
 
 /**
  * Sends the calls from the device wallet as one user operation, in order, and waits until it is mined.
- * Fires the passkey prompt. Throws if the calls reverted, so callers never report a failed transfer as sent.
+ * Refuses calls that do not match `intent` before the passkey prompt appears. Throws if the calls
+ * reverted, so callers never report a failed transfer as sent.
  */
 export async function sendAndConfirmUserOperation(
-  deviceWallet: DeviceWallet,
-  smartAccountClient: SmartAccountClient,
+  sdk: Kokio,
   calls: Call[],
+  intent: SigningIntent,
 ): Promise<{ userOpHash: Hex; transactionHash: Hex }> {
+  const { deviceWallet, smartAccountClient } = sdk;
+  if (!deviceWallet || !smartAccountClient) {
+    throw new Error(WALLET_NOT_READY_MESSAGE);
+  }
+
+  await assertCallsAllowed(sdk, calls, intent);
+
   const userOpHash = await deviceWallet.sendUserOperation(calls);
   const receipt = await smartAccountClient.waitForUserOperationReceipt({ hash: userOpHash });
 

@@ -24,6 +24,7 @@ import { sendAndConfirmUserOperation } from '@/lib/chain/send-user-operation';
 import { appendWalletActivityEntry } from '@/features/wallet/wallet-activity';
 import { WALLET_ACTIVITY_KEY } from '@/lib/query-keys';
 import { contactKey } from '@/lib/storage/keys';
+import { WALLET_NOT_READY_MESSAGE } from '@/lib/constants/wallet';
 import { SendRecipientSection } from './components/send-recipient-section';
 import { SendAmountSection } from './components/send-amount-section';
 import { SendReview } from './components/send-review';
@@ -233,10 +234,9 @@ const SendToContact = () => {
       return;
     }
 
-    const deviceWallet = kokio.sdk?.deviceWallet;
-    const smartAccountClient = kokio.sdk?.smartAccountClient;
-    if (!deviceWallet || !smartAccountClient) {
-      showMessage("Wallet isn't ready yet - try again in a moment", "error");
+    const sdk = kokio.sdk;
+    if (!sdk?.deviceWallet || !sdk.smartAccountClient) {
+      showMessage(WALLET_NOT_READY_MESSAGE, "error");
       return;
     }
 
@@ -246,7 +246,12 @@ const SendToContact = () => {
       const call = buildTransferCall(selectedToken, recipient, amountInSmallestUnit);
 
       // Throws if the transfer reverted, so everything below only runs for a confirmed send.
-      const { transactionHash: txHash } = await sendAndConfirmUserOperation(deviceWallet, smartAccountClient, [call]);
+      const { transactionHash: txHash } = await sendAndConfirmUserOperation(sdk, [call], {
+        kind: 'send',
+        token: selectedToken.address,
+        recipient,
+        amount: amountInSmallestUnit,
+      });
       const displayAmount = `${trimmedAmount} ${selectedToken.symbol}`;
 
       if (kokio.deviceUID) {

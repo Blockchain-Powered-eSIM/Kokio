@@ -3,6 +3,7 @@ import { OrderPollTimeoutError, pollOrderStatus, submitPaymentHash } from "@/lib
 import type { OrderStatusResponse, PollUpdate } from "@/lib/api/bff/order";
 import { logger } from "@/lib/logger";
 import { sendAndConfirmUserOperation } from "@/lib/chain/send-user-operation";
+import type { CheckoutIntent } from "@/lib/chain/allowed-calls";
 
 // How long to wait for the chain webhook to confirm a device-wallet payment
 // before submitting the signed hash ourselves as a recovery fallback.
@@ -23,18 +24,19 @@ const DEVICE_WALLET_PAYMENT_POLL_MAX_DURATION_MS = 120000;
 const DEVICE_WALLET_PAYMENT_POLL_INTERVAL_MS = 8000;
 
 /**
- * Sends the order's payment calls (e.g. an approval, then the payment) from the device wallet and
- * waits until they are mined. Returns the user operation hash; throws if the calls reverted.
+ * Sends the order's payment calls (a token transfer when the eSIM wallet is short, then the
+ * purchase) from the device wallet and waits until they are mined. Refuses calls that do not
+ * match `intent`. Returns the user operation hash; throws if the calls reverted.
  */
 export async function sendDeviceWalletPayment(
-  deviceWallet: NonNullable<Kokio["deviceWallet"]>,
-  smartAccountClient: NonNullable<Kokio["smartAccountClient"]>,
+  sdk: Kokio,
   userOperations: { to: string; data: string }[],
+  intent: CheckoutIntent,
 ): Promise<`0x${string}`> {
   const { userOpHash } = await sendAndConfirmUserOperation(
-    deviceWallet,
-    smartAccountClient,
+    sdk,
     userOperations.map((op) => ({ to: op.to as `0x${string}`, data: op.data as `0x${string}` })),
+    intent,
   );
   return userOpHash;
 }

@@ -22,6 +22,8 @@ import { useAuthStore } from "@/lib/auth/auth-store";
 import { pollingLabel, isUserActionableManualReview } from "@/features/orders/order-status";
 import { formatOnChainError, isUserCancelledPasskeyError } from "@/lib/chain/format-on-chain-error";
 import { CODE_ERROR_CODES, MAPPED_ORDER_ERROR_CODES } from "../checkout-errors";
+import { DisallowedCallError, type CheckoutIntent } from "@/lib/chain/allowed-calls";
+import { WALLET_NOT_READY_MESSAGE } from "@/lib/constants/wallet";
 import { sendDeviceWalletPayment, waitForDeviceWalletOrder } from "../device-wallet-payment";
 import { clearSavedOrder, setSavedOrderPaymentStarted } from "../saved-order";
 import { formatPlanLabel } from "../esim-order";
@@ -48,6 +50,8 @@ type CheckoutSubmitOptions = {
   onCodeRejected: (message: string) => void;
   refetchCredit: () => void;
   refreshPreview: () => void;
+  // The amount on the Pay button in USD cents, or undefined while it is still loading.
+  shownPriceCents: number | undefined;
 };
 
 /** Places the order, runs the chosen payment flow, and tracks the result shown to the user. */
@@ -62,6 +66,7 @@ export function useCheckoutSubmit({
   onCodeRejected,
   refetchCredit,
   refreshPreview,
+  shownPriceCents,
 }: CheckoutSubmitOptions) {
   const { kokio }     = useKokio();
   const { showMessage } = useToast();
@@ -209,17 +214,19 @@ export function useCheckoutSubmit({
   const handleDeviceWalletPayment = useCallback(async (
     userOperations: { to: string; data: string }[],
     correlationId: string,
+    intent: CheckoutIntent,
   ) => {
-    const deviceWallet = kokio.sdk?.deviceWallet;
-    const smartAccountClient = kokio.sdk?.smartAccountClient;
+    const sdk = kokio.sdk;
+    const deviceWallet = sdk?.deviceWallet;
+    const smartAccountClient = sdk?.smartAccountClient;
     // Nothing was sent, so the next Pay tap may cancel this order and start a fresh one.
     const untrack = async () => {
       await setSavedOrderPaymentStarted(correlationId, false);
       await removePendingOrder(correlationId);
       queryClient.invalidateQueries({ queryKey: [PENDING_ORDERS_KEY] });
     };
-    if (!deviceWallet || !smartAccountClient) {
-      showMessage("Wallet isn't ready yet - try again in a moment", 'info');
+    if (!sdk || !deviceWallet || !smartAccountClient) {
+      showMessage(WALLET_NOT_READY_MESSAGE, 'info');
       await untrack();
       return;
     }
@@ -230,7 +237,7 @@ export function useCheckoutSubmit({
 
       // Marked before the passkey prompt because signing and sending happen in one SDK call.
       await setSavedOrderPaymentStarted(correlationId, true);
-      const hash = await sendDeviceWalletPayment(deviceWallet, smartAccountClient, userOperations);
+      const hash = await sendDeviceWalletPayment(sdk, userOperations, intent);
 
       setLoadingMessage('Checking payment status...');
 
@@ -244,6 +251,12 @@ export function useCheckoutSubmit({
       if (isUserCancelledPasskeyError(err)) {
         logger.debug('DEVICE_WALLET_PAYMENT_CANCELLED_BY_USER');
         await untrack();
+        return;
+      }
+      // Refused before signing, so nothing was sent.
+      if (err instanceof DisallowedCallError) {
+        await untrack();
+        showMessage(err.message, 'error');
         return;
       }
       if (showStillProcessing(err)) return;
@@ -275,7 +288,12 @@ export function useCheckoutSubmit({
       setLoadingMessage('');
 
       if (result.kind === 'awaiting_device_wallet_payment') {
-        await handleDeviceWalletPayment(result.userOperations, result.correlationId);
+        await handleDeviceWalletPayment(result.userOperations, result.correlationId, {
+          kind: 'checkout',
+          orderId: result.orderId,
+          asset: request.asset,
+          priceUSDCents: shownPriceCents,
+        });
         return;
       }
 
@@ -344,6 +362,7 @@ export function useCheckoutSubmit({
     selectedPaymentMethod, eSimItem, applyAsTopup, compatibleTopUpEsimRef, buildOrderRequest,
     createOrderMutation, handleOrderResult, handleBrowserPay, showMessage,
     handleDeviceWalletPayment, refetchCredit, refreshPreview, onCodeRejected, showStillProcessing,
+    shownPriceCents,
   ]);
 
   const handleInstallESIM = useCallback(() => {
