@@ -4,6 +4,7 @@ import { ActivityIndicator, Platform, Pressable, Text, TouchableOpacity, View } 
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { openContactSupport } from "@/lib/navigation";
 import { useEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import type { ESimDocument } from "@/lib/api/bff/esim";
 import ESIMItem from "@/components/ui/esim-item";
@@ -94,6 +95,9 @@ export const OrderCard = ({
 
   const flagged = isUserActionableManualReview(order.flaggedForManualReview, order.manualReviewReason);
 
+  // An order under review can still have delivered its plan, which the user must be able to install.
+  const showInstall = canInstall && (!flagged || !!plan);
+
   // Display card: built from the linked ESimDocument when available.
   // Falls back to a minimal placeholder when the eSIM doc hasn't been provisioned yet
   const displayItem: Esim | null = order.esim ? esimDocToDisplayItem(order.esim, plan) : null;
@@ -168,15 +172,16 @@ export const OrderCard = ({
                 <Text
                   style={[
                     styles.summaryValue,
-                    { color: ESIM_STATUS_COLOR[order.esim.activationStatus] },
+                    { color: flagged ? colors.goldenYellow : ESIM_STATUS_COLOR[order.esim.activationStatus] },
                   ]}
                 >
-                  {ESIM_STATUS_LABEL[order.esim.activationStatus]}
+                  {/* A failed top-up still links to the eSIM, whose own status is not this order's. */}
+                  {flagged ? "Under Review" : ESIM_STATUS_LABEL[order.esim.activationStatus]}
                 </Text>
               </View>
             </>
           ) : null}
-          {lpa && canInstall && Platform.OS === "android" ? (
+          {lpa && showInstall && Platform.OS === "android" ? (
             <CopyRow
               label="LPA String"
               value={lpa}
@@ -188,13 +193,22 @@ export const OrderCard = ({
 
           {/* Same layout on every card: the main action filled on the left, Purchase Details outlined on the right. */}
           <View style={styles.actionRow}>
-            {lpa && onInstall && canInstall ? (
+            {lpa && onInstall && showInstall ? (
               <TouchableOpacity
                 onPress={() => onInstall(lpa)}
                 style={[styles.actionBtn, { backgroundColor: colors.primary }]}
               >
                 <Ionicons name="download-outline" size={15} color="white" />
                 <Text style={styles.installBtnText}>Install eSIM</Text>
+              </TouchableOpacity>
+            ) : flagged ? (
+              <TouchableOpacity
+                onPress={openContactSupport}
+                style={[styles.actionBtn, { backgroundColor: colors.primary }]}
+                accessibilityRole="button"
+              >
+                <Ionicons name="headset-outline" size={15} color="white" />
+                <Text style={styles.installBtnText}>Contact Support</Text>
               </TouchableOpacity>
             ) : isInstalled && esimWalletId ? (
               <TouchableOpacity
