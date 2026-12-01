@@ -4,6 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
+import { SUPPORT_EMAIL } from "@/lib/constants/app";
 import { labelForPaymentMethod } from "../order-status";
 import { createStyles } from "../orders-styles";
 import type { PendingOrderRecord } from "../hooks/use-pending-orders";
@@ -34,7 +35,7 @@ export const PendingOrderCard = ({
     const body = encodeURIComponent(
       `My order has been processing for a while.\n\nReference: ${record.correlationId}`,
     );
-    Linking.openURL(`mailto:contact@kokio.app?subject=${subject}&body=${body}`);
+    Linking.openURL(`mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${body}`);
   };
 
   return (

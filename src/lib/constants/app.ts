@@ -38,6 +38,8 @@ export const PASSKEY_LABEL = Platform.OS === "ios" ? "Face ID" : "Fingerprint";
 // cutover is ever needed after this one.
 export const MAINNET_CUTOVER_ENABLED = true;
 
+export const SUPPORT_EMAIL = "contact@kokio.app";
+
 // Store listings shared in referral invites.
 export const OFFICIAL_URLS = {
   IOS: "https://apps.apple.com/app/kokio/id6799362847",
