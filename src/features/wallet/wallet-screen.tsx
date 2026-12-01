@@ -1,5 +1,5 @@
 import React, { useRef, useCallback } from 'react';
-import { View, ScrollView, Image, Pressable, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
+import { View, ScrollView, RefreshControl, Image, Pressable, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useRouter } from 'expo-router';
@@ -24,6 +24,7 @@ import { esimDisplayName, esimDocToDisplayItem } from '@/features/esim/esim-disp
 import type { ESimDocument } from '@/lib/api/bff/esim';
 import CountryFlag, { type CoverageType } from '@/components/ui/country-flag';
 import { TransactionRow } from './components/transaction-row';
+import { useCooldownRefresh } from '@/hooks/use-cooldown-refresh';
 import { logger } from '@/lib/logger';
 import { setPreferredCheckoutPaymentMethod } from '@/features/checkout/checkout-intent';
 import { RADIO_KEYS } from '@/lib/constants/app';
@@ -115,10 +116,15 @@ const WalletPage = () => {
   const { kokio } = useKokio();
   const { esims } = useEsims();
   const { contacts } = useContacts();
-  const { entries: walletActivityEntries } = useWalletActivityFeed(contacts);
+  const { entries: walletActivityEntries, refetch: refetchActivity } = useWalletActivityFeed(contacts);
   const transactions = walletActivityEntries.slice(0, TRANSACTIONS_PREVIEW_COUNT);
   const { tokens: customTokens, addToken } = useCustomTokens();
   const { tokens, totalUsd: deviceBalance, isLoading: isDeviceBalanceLoading, refetch: refetchDeviceBalance } = useWalletTokens(kokio.deviceWalletAddress, customTokens);
+  const refreshWallet = useCallback(
+    () => Promise.all([refetchDeviceBalance(), refetchActivity()]),
+    [refetchDeviceBalance, refetchActivity],
+  );
+  const { refreshing, onRefresh } = useCooldownRefresh(refreshWallet);
   const customTokenAddresses = new Set(customTokens.map((t) => t.address.toLowerCase()));
   // The grid always shows all four built-ins, zero balance or not. A custom
   // token only earns a spot by bumping out whichever built-in currently has
@@ -272,7 +278,11 @@ const WalletPage = () => {
 
   return (
     <ThemedView className='flex-1 h-full w-full bg-black'>
-      <ScrollView className='flex-1' contentContainerStyle={{ paddingBottom: 100 }}>
+      <ScrollView
+        className='flex-1'
+        contentContainerStyle={{ paddingBottom: 100 }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} />}
+      >
         <View className='flex-1  mb-2'>
           <WalletHeroCard
             address={kokio.deviceWalletAddress}
