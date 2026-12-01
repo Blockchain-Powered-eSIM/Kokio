@@ -1,5 +1,5 @@
 import React from "react";
-import { TouchableOpacity, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTheme, type ThemeMode } from "@/providers/theme-context";
 import { ThemedText } from "@/components/themed-text";
@@ -25,7 +25,9 @@ export const ThemeModePicker = () => {
         {THEME_MODE_OPTIONS.map((option) => {
           const selected = themeMode === option.value;
           return (
-            <TouchableOpacity
+            // Pressable, not TouchableOpacity: changing the theme redraws the screen while the tap is
+            // still fading back, which can leave the option dimmed.
+            <Pressable
               key={option.value}
               style={[
                 styles.themeModeOption,
@@ -49,7 +51,7 @@ export const ThemeModePicker = () => {
               >
                 {option.label}
               </ThemedText>
-            </TouchableOpacity>
+            </Pressable>
           );
         })}
       </View>
