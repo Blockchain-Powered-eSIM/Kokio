@@ -56,7 +56,9 @@ export default function WalletStack() {
         })}
       />
 
-      <Stack.Screen name={ROUTE_NAMES.TRANSACTIONS} options={{ title: "Transactions" }} />
+      <Stack.Screen name={ROUTE_NAMES.TOKENS} options={{ title: "Tokens" }} />
+
+      <Stack.Screen name={ROUTE_NAMES.TRANSACTIONS}options={{ title: "Transactions" }} />
 
       <Stack.Screen name={ROUTE_NAMES.ESIM_WALLETS} options={{ title: "eSIM wallets" }} />
 

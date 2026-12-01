@@ -1,6 +1,8 @@
 import { View, ScrollView } from 'react-native'
 import React, { useRef } from 'react'
+import { Stack } from 'expo-router';
 import BottomSheet from '@gorhom/bottom-sheet';
+import { HeaderIconButton } from '@/components/navigation/stack-header';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { useColors } from "@/hooks/use-colors";
@@ -8,7 +10,6 @@ import { sortTokensByBalance, useWalletTokens } from './hooks/use-wallet-tokens'
 import { useCustomTokens } from './hooks/use-custom-tokens';
 import { useKokio } from '@/hooks/use-kokio';
 import { AddTokenSheet } from './components/add-token-sheet';
-import { AddTokenButton } from './components/token-grid';
 import { TokenIcon } from './components/token-icon';
 
 const Tokens = () => {
@@ -19,7 +20,18 @@ const Tokens = () => {
   const addTokenSheetRef = useRef<BottomSheet>(null);
   return (
     <ThemedView lightColor={colors.background} darkColor="#000000" className='flex-1'>
-      <ScrollView className='flex-1' contentContainerStyle={{ paddingBottom: 140 }}>
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <HeaderIconButton
+              icon="add"
+              accessibilityLabel="Add token"
+              onPress={() => addTokenSheetRef.current?.snapToIndex(0)}
+            />
+          ),
+        }}
+      />
+      <ScrollView className='flex-1' contentContainerStyle={{ paddingBottom: 100 }}>
         <ThemedView lightColor={colors.itemBackground} darkColor={colors.itemBackground} className='mx-2 py-3 rounded-3xl mt-5 w-auto'>
           <View className="px-4">
             <View className='flex-row justify-between'>
@@ -44,9 +56,6 @@ const Tokens = () => {
           </View>
         </ThemedView>
       </ScrollView>
-      <View pointerEvents='box-none' className='absolute inset-x-0 bottom-0 items-center pb-6'>
-        <AddTokenButton color={colors.text} onPress={() => addTokenSheetRef.current?.snapToIndex(0)} />
-      </View>
       <AddTokenSheet ref={addTokenSheetRef} onAdd={addToken} onAdded={() => addTokenSheetRef.current?.close()} />
     </ThemedView>
   )

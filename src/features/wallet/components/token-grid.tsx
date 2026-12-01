@@ -27,9 +27,9 @@ function TokenCell({ token }: { token: WalletToken }) {
   );
 }
 
-export function AddTokenButton({ onPress, color }: { onPress: () => void; color?: string }) {
+function AddTokenButton({ onPress }: { onPress: () => void }) {
   const colors = useColors();
-  const tint = color ?? colors.cardForeground;
+  const tint = colors.cardForeground;
   return (
     <Pressable
       onPress={onPress}
