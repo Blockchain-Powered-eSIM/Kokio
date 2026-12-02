@@ -2,6 +2,7 @@ import { forwardRef, useCallback, useImperativeHandle, useState } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
+import { Button, ButtonRow } from "@/components/ui/button";
 import { Theme } from "@/theme/colors";
 import type { Palette } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
@@ -85,30 +86,7 @@ const createStyles = (colors: Palette) =>
       fontWeight: "600",
     },
     footerRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
       marginTop: 28,
-    },
-    clearButton: {
-      paddingVertical: 12,
-      paddingHorizontal: 8,
-    },
-    clearLabel: {
-      color: colors.link,
-    },
-    applyButton: {
-      flex: 1,
-      marginLeft: 16,
-      height: 48,
-      borderRadius: 14,
-      alignItems: "center",
-      justifyContent: "center",
-      backgroundColor: colors.highlight,
-    },
-    applyLabel: {
-      color: SELECTED_LABEL_COLOR,
-      fontWeight: "600",
     },
   });
 
@@ -226,24 +204,12 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
                 styles={styles}
               />
 
-              <View style={styles.footerRow}>
-                <Pressable
-                  onPress={handleClearAll}
-                  style={styles.clearButton}
-                  accessibilityRole="button"
-                  accessibilityLabel="Clear all filters"
-                >
-                  <ThemedText style={styles.clearLabel}>Clear all</ThemedText>
-                </Pressable>
-                <Pressable
-                  onPress={handleApply}
-                  style={styles.applyButton}
-                  accessibilityRole="button"
-                  accessibilityLabel="Apply filters"
-                >
-                  <ThemedText style={styles.applyLabel}>Apply</ThemedText>
-                </Pressable>
-              </View>
+              <ButtonRow style={styles.footerRow}>
+                <Button variant="outlined" onPress={handleClearAll} accessibilityLabel="Clear all filters">
+                  Clear all
+                </Button>
+                <Button onPress={handleApply} accessibilityLabel="Apply filters">Apply</Button>
+              </ButtonRow>
             </View>
           </View>
         </Pressable>

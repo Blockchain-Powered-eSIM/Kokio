@@ -2,6 +2,7 @@ import React, { useRef, useCallback } from 'react';
 import { View, ScrollView, RefreshControl, Image, Pressable, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+import { Button } from '@/components/ui/button';
 import { useRouter } from 'expo-router';
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from '@/providers/theme-context';
@@ -179,28 +180,15 @@ const WalletPage = () => {
             {kokio.isWalletDeploying ? (
               <ActivityIndicator color={accentOnCardColor} style={{ marginTop: 4 }} />
             ) : (
-              <TouchableOpacity
-                style={{
-                  width: '100%',
-                  minHeight: 50,
-                  borderRadius: 999,
-                  paddingHorizontal: 20,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  marginTop: 16,
-                  backgroundColor: colors.ctaBackground,
-                }}
+              <Button
+                size="medium"
+                onCard
                 onPress={() => router.push('/(tabs)/(wallet)/create-wallet')}
-                accessibilityRole="button"
                 accessibilityLabel={kokio.walletDeploymentError ? "Try creating wallet again" : "Create wallet"}
+                style={{ marginTop: 16 }}
               >
-                <ThemedText
-                  style={{ fontSize: 18, fontWeight: '700', color: colors.ctaForeground }}
-                >
-                  {kokio.walletDeploymentError ? 'Try again' : 'Create wallet'}
-                </ThemedText>
-              </TouchableOpacity>
+                {kokio.walletDeploymentError ? 'Try again' : 'Create wallet'}
+              </Button>
             )}
           </ThemedView>
         </ScrollView>

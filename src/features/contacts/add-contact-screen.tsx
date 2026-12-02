@@ -1,9 +1,10 @@
 import 'react-native-get-random-values';
-import { View, TextInput, ActivityIndicator , Pressable, Keyboard } from 'react-native'
+import { View, TextInput, Keyboard } from 'react-native'
 import React, { useState, useEffect, useMemo } from 'react'
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { KeyboardScreen, useKeyboardVisible } from '@/components/keyboard-screen';
+import { Button, ButtonRow } from '@/components/ui/button';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { v4 as uuidv4 } from 'uuid';
 import { router , useNavigation, useLocalSearchParams } from 'expo-router';
@@ -143,48 +144,10 @@ const AddContactScreen = () => {
                         </ThemedView>
                         <ContactAddressField value={walletAddress} onChange={setWalletAddress} onScan={handleScan} />
 
-                        <View style={{ flexDirection: "row", gap: 12, marginTop: isKeyboardVisible ? 16 : 60, marginBottom: 20 }}>
-                            <Pressable
-                                onPress={() => router.back()}
-                                style={{
-                                    flex: 1,
-                                    minHeight: 50,
-                                    borderRadius: 999,
-                                    borderWidth: 1.5,
-                                    borderColor: colors.ctaBackground,
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                }}
-                                accessibilityRole="button"
-                                accessibilityLabel="Cancel"
-                            >
-                                <ThemedText lightColor="#000000" style={{ fontSize: 16, fontWeight: "700" }}>Cancel</ThemedText>
-                            </Pressable>
-                            <Pressable
-                                onPress={handleAdd}
-                                disabled={isLoading}
-                                style={{
-                                    flex: 1,
-                                    minHeight: 50,
-                                    borderRadius: 999,
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    justifyContent: "center",
-                                    backgroundColor: colors.ctaBackground,
-                                    opacity: isLoading ? 0.5 : 1,
-                                }}
-                                accessibilityRole="button"
-                                accessibilityLabel="Add contact"
-                            >
-                                {isLoading ? (
-                                    <ActivityIndicator color={colors.ctaForeground} />
-                                ) : (
-                                    <ThemedText style={{ fontSize: 16, fontWeight: "700", color: colors.ctaForeground }}>
-                                        Add
-                                    </ThemedText>
-                                )}
-                            </Pressable>
-                        </View>
+                        <ButtonRow style={{ marginTop: isKeyboardVisible ? 16 : 60, marginBottom: 20 }}>
+                            <Button variant="outlined" onPress={() => router.back()}>Cancel</Button>
+                            <Button onPress={handleAdd} loading={isLoading} accessibilityLabel="Add contact">Add</Button>
+                        </ButtonRow>
                     </View>
 
                 </ThemedView>

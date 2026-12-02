@@ -19,6 +19,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import _get from "lodash/get";
 import _split from "lodash/split";
 import { ThemedText } from "@/components/themed-text";
+import { Button } from "@/components/ui/button";
 import { Theme } from "@/theme/colors";
 import { useTheme } from "@/providers/theme-context";
 import { useColors } from "@/hooks/use-colors";
@@ -129,20 +130,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 20,
   },
-  shareButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "transparent",
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
+  actionButton: {
     marginVertical: 24,
-  },
-  shareButtonText: {
-    fontSize: 16,
-    marginRight: 8,
   },
   instructionsContainer: {
     gap: 12,
@@ -253,14 +242,9 @@ const EsimInstallation = () => {
         <Text style={[styles.sectionDescription, { color: isDark ? colors.inactive : colors.text, textAlign: "center", marginBottom: 0 }]}>
           We couldn&apos;t find the installation QR code for this eSIM. Please go back and try again from Orders.
         </Text>
-        <TouchableOpacity
-          style={[styles.shareButton, { borderColor: colors.muted }]}
-          onPress={() => router.back()}
-          accessibilityRole="button"
-          accessibilityLabel="Go back"
-        >
-          <Text style={[styles.shareButtonText, { color: colors.text }]}>Go Back</Text>
-        </TouchableOpacity>
+        <Button size="medium" variant="outlined" onPress={() => router.back()} style={styles.actionButton}>
+          Go Back
+        </Button>
       </View>
     );
   }
@@ -326,10 +310,9 @@ const EsimInstallation = () => {
 
           {/* Share Button */}
           {isUnlocked ? (
-            <TouchableOpacity style={[styles.shareButton, { borderColor: colors.muted }]} onPress={handleShareQR}>
-              <Text style={[styles.shareButtonText, { color: colors.text }]}>Share QR code</Text>
-              <Ionicons name="share-outline" size={20} color={colors.text} />
-            </TouchableOpacity>
+            <Button size="medium" variant="outlined" icon="share-outline" onPress={handleShareQR} style={styles.actionButton}>
+              Share QR code
+            </Button>
           ) : null}
 
           {/* Instructions */}
@@ -466,29 +449,16 @@ const EsimInstallation = () => {
               : "Select Install eSIM and wait, do not close the app, installation may take a few minutes. Select Allow/OK, when prompted."}
           </Text>
   
-          <TouchableOpacity
-            style={[
-              styles.shareButton,
-              {
-                borderColor: isEnabled ? colors.primary : colors.muted,
-                opacity:     isEnabled ? 1 : 0.5,
-              },
-            ]}
+          <Button
+            size="medium"
+            icon={isEnabled ? "download-outline" : undefined}
             disabled={!isEnabled}
-            onPress={isEnabled ? handleDirectInstall : undefined}
-            accessibilityRole="button"
+            onPress={handleDirectInstall}
             accessibilityLabel={isEnabled ? "Install eSIM on this iPhone" : "Direct installation (coming soon)"}
-            accessibilityState={{ disabled: !isEnabled }}
+            style={styles.actionButton}
           >
-            <Text
-              style={[
-                styles.shareButtonText,
-                { color: isEnabled ? colors.text : colors.inactive },
-              ]}
-            >
-              {isEnabled ? "Install eSIM" : "Coming soon"}
-            </Text>
-          </TouchableOpacity>
+            {isEnabled ? "Install eSIM" : "Coming soon"}
+          </Button>
         </View>
       </ScrollView>
     );

@@ -1,11 +1,12 @@
 import React, { useState, useCallback } from "react";
-import { View, StyleSheet, ScrollView, TouchableOpacity, ActivityIndicator } from "react-native";
+import { View, StyleSheet, ScrollView, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Updates from "expo-updates";
 
 import { ThemedText } from "@/components/themed-text";
 import { BottomActionBar } from "@/components/ui/bottom-action-bar";
+import { Button } from "@/components/ui/button";
 import SignupRequiredModal from "@/components/ui/signup-required-modal";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
@@ -138,35 +139,9 @@ export default function CreateWalletScreen() {
       </ScrollView>
 
       <BottomActionBar>
-        <TouchableOpacity
-          style={{
-            width: "100%",
-            minHeight: 50,
-            borderRadius: 999,
-            paddingHorizontal: 20,
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 8,
-            opacity: isLoading ? 0.5 : 1,
-            backgroundColor: colors.ctaBackground,
-          }}
-          disabled={isLoading}
-          onPress={handleCreate}
-          accessibilityRole="button"
-          accessibilityLabel={errorMessage === "retry" ? "Retry" : `Create with ${PASSKEY_LABEL}`}
-        >
-          {isLoading ? (
-            <ActivityIndicator color={colors.ctaForeground} />
-          ) : (
-            <>
-              <Ionicons name="finger-print-outline" size={20} color={colors.ctaForeground} />
-              <ThemedText style={{ fontSize: 18, fontWeight: "700", color: colors.ctaForeground }}>
-                {errorMessage === "retry" ? "Retry" : `Create with ${PASSKEY_LABEL}`}
-              </ThemedText>
-            </>
-          )}
-        </TouchableOpacity>
+        <Button icon="finger-print-outline" onPress={handleCreate} loading={isLoading}>
+          {errorMessage === "retry" ? "Retry" : `Create with ${PASSKEY_LABEL}`}
+        </Button>
         <TouchableOpacity
           onPress={() => router.back()}
           style={{ minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 4 }}

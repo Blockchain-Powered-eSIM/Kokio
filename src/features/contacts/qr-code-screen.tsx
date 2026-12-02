@@ -1,8 +1,9 @@
 import { ThemedText } from '@/components/themed-text';
+import { Button } from '@/components/ui/button';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View, Linking, Pressable, Modal, StatusBar } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, Linking, Modal, StatusBar } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useThemedStyles } from "@/hooks/use-themed-styles";
@@ -132,13 +133,9 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   permissionButton: {
     marginTop: 22,
-    width: '100%',
-    minHeight: 50,
-    borderRadius: 999,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
+  },
+  notNowButton: {
+    marginTop: 12,
   },
 });
 
@@ -203,18 +200,14 @@ function CameraPermissionPopup({
               ? 'Camera access was turned off for Kokio. Enable it in Settings to scan a QR code.'
               : 'To scan a QR, we need your permission to show the camera, WE PREFER you select "Only This Time" for one-time access.'}
           </ThemedText>
-          <Pressable
+          <Button
+            icon={permanentlyDenied ? 'settings-outline' : 'camera-outline'}
             onPress={permanentlyDenied ? onOpenSettings : onRequest}
-            style={[styles.permissionButton, { backgroundColor: colors.primary }]}
+            style={styles.permissionButton}
           >
-            <Ionicons name={permanentlyDenied ? 'settings-outline' : 'camera-outline'} size={18} color={colors.primaryForeground} />
-            <ThemedText bold style={{ color: colors.primaryForeground }}>
-              {permanentlyDenied ? 'Open Settings' : 'Allow Camera Access'}
-            </ThemedText>
-          </Pressable>
-          <Pressable onPress={onCancel} style={{ marginTop: 12, minHeight: 36, alignItems: 'center', justifyContent: 'center' }}>
-            <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ fontWeight: '600' }}>Not now</ThemedText>
-          </Pressable>
+            {permanentlyDenied ? 'Open Settings' : 'Allow Camera Access'}
+          </Button>
+          <Button variant="outlined" onPress={onCancel} style={styles.notNowButton}>Not now</Button>
         </View>
       </View>
     </Modal>

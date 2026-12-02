@@ -14,6 +14,7 @@ import { useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { ThemedText } from "@/components/themed-text";
+import { Button } from "@/components/ui/button";
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
@@ -63,13 +64,6 @@ const createStyles = (colors: Palette) =>
       fontFamily: "monospace", marginTop: 4, paddingTop: 4,
     },
     heroActionsRow: { flexDirection: "row", gap: 10, marginTop: 6 },
-    heroAction: {
-      flexDirection: "row", alignItems: "center", gap: 6,
-      paddingHorizontal: 18, paddingVertical: 10, borderRadius: 999,
-    },
-    heroActionFilled: { backgroundColor: colors.primary },
-    heroActionOutline: { borderWidth: 1, borderColor: colors.primary },
-    heroActionText: { fontSize: 14, fontWeight: "700" },
     statsRow: { flexDirection: "row", gap: 12 },
     statCard: {
       flex: 1, borderRadius: 16, padding: 14, gap: 6,
@@ -99,11 +93,7 @@ const createStyles = (colors: Palette) =>
       backgroundColor: colors.inputBackground,
     },
     infoText: { flex: 1, fontSize: 13, lineHeight: 19, color: colors.mutedForeground },
-    retryButton: {
-      marginTop: 4, borderRadius: 999, paddingHorizontal: 24, paddingVertical: 10,
-      backgroundColor: colors.primary,
-    },
-    retryButtonText: { fontSize: 14, fontWeight: "700", color: colors.primaryForeground },
+    retryButton: { marginTop: 4 },
   });
 
 export default function ReferAndEarnModal() {
@@ -173,14 +163,7 @@ export default function ReferAndEarnModal() {
         <View style={styles.centerFill}>
           <Ionicons name="alert-circle-outline" size={32} color={colors.destructive} />
           <ThemedText style={[styles.creditSubtitle, !isDark && { color: colors.text }]}>Could not load your referral details.</ThemedText>
-          <TouchableOpacity
-            style={styles.retryButton}
-            onPress={() => referral.refetch()}
-            accessibilityRole="button"
-            accessibilityLabel="Retry"
-          >
-            <ThemedText style={styles.retryButtonText}>Retry</ThemedText>
-          </TouchableOpacity>
+          <Button size="medium" onPress={() => referral.refetch()} style={styles.retryButton}>Retry</Button>
         </View>
       ) : (
         <ScrollView
@@ -200,30 +183,23 @@ export default function ReferAndEarnModal() {
               <ThemedText style={styles.heroLabel}>Your referral code</ThemedText>
               <ThemedText selectable style={styles.code}>{referral.data.referralCode}</ThemedText>
               <View style={styles.heroActionsRow}>
-                <TouchableOpacity
-                  style={[styles.heroAction, styles.heroActionFilled]}
+                <Button
+                  size="medium"
+                  icon={copied ? "checkmark" : "copy-outline"}
                   onPress={onCopy}
-                  accessibilityRole="button"
                   accessibilityLabel="Copy referral code"
                 >
-                  <Ionicons
-                    name={copied ? "checkmark" : "copy-outline"}
-                    size={16}
-                    color={colors.primaryForeground}
-                  />
-                  <ThemedText style={[styles.heroActionText, { color: colors.primaryForeground }]}>
-                    {copied ? "Copied" : "Copy"}
-                  </ThemedText>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.heroAction, styles.heroActionOutline]}
+                  {copied ? "Copied" : "Copy"}
+                </Button>
+                <Button
+                  size="medium"
+                  variant="outlined"
+                  icon="share-outline"
                   onPress={onShare}
-                  accessibilityRole="button"
                   accessibilityLabel="Share referral code"
                 >
-                  <Ionicons name="share-outline" size={16} color={colors.primary} />
-                  <ThemedText style={[styles.heroActionText, { color: colors.primary }]}>Share</ThemedText>
-                </TouchableOpacity>
+                  Share
+                </Button>
               </View>
             </LinearGradient>
           </View>

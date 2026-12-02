@@ -8,6 +8,7 @@ import _sortBy from "lodash/sortBy";
 
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
+import { Button } from "@/components/ui/button";
 import { Theme } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
@@ -28,7 +29,6 @@ const EmptyListComponent = ({
   filtersActive: boolean;
   onClearFilters?: () => void;
 }) => {
-  const colors = useColors();
 
   if (!filtersActive) {
     return <ThemedText style={styles.emptyText}>No Plans found</ThemedText>;
@@ -38,14 +38,9 @@ const EmptyListComponent = ({
     <ThemedView style={styles.emptyFilteredContainer}>
       <ThemedText style={styles.emptyText}>No plans match your filters</ThemedText>
       {!!onClearFilters && (
-        <Pressable
-          onPress={onClearFilters}
-          style={styles.clearFiltersButton}
-          accessibilityRole="button"
-          accessibilityLabel="Clear filters"
-        >
-          <ThemedText style={{ color: colors.link }}>Clear filters</ThemedText>
-        </Pressable>
+        <Button size="medium" variant="outlined" onPress={onClearFilters} style={styles.clearFiltersButton}>
+          Clear filters
+        </Button>
       )}
     </ThemedView>
   );
@@ -224,8 +219,6 @@ const styles = StyleSheet.create({
   },
   clearFiltersButton: {
     marginTop: 12,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
   },
 });
 
