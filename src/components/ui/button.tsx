@@ -63,7 +63,7 @@ interface ButtonProps {
   children: string;
   onPress?: () => void;
   /**
-   * Large fills the width: for buttons side by side or stacked, and for Pay. Medium fits its label
+   * Large fills the width: for buttons side by side or stacked, and for Pay and Log In. Medium fits its label
    * and is centred: for a lone action in a popup or sheet, and actions on cards. Defaults to large.
    */
   size?: ButtonSize;

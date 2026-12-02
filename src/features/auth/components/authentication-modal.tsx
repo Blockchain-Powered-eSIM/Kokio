@@ -263,7 +263,7 @@ export function AuthenticationModal() {
               loadingContent
             ) : isReturningUser ? (
               <View style={styles.loginButtonRow}>
-                <Button size="medium" onPress={handleExistingUser}>Log In</Button>
+                <Button onPress={handleExistingUser}>Log In</Button>
               </View>
             ) : (
               <ButtonRow style={styles.buttonRow}>
