@@ -9,6 +9,8 @@
     // glob, transitive dependency of jest (dev only), fixed only in a major version jest does not support yet
     "GHSA-qxr8-q827-836c",
     // minimatch, transitive dependency of eslint and typescript-eslint (dev only)
-    "GHSA-g3hv-75wg-m249"
+    "GHSA-g3hv-75wg-m249",
+    // minimatch escape(), in jest, eslint, babel-plugin-module-resolver and @expo/fingerprint (dev and build only), fixed only in 11.x
+    "GHSA-c859-jr93-m5j4"
   ]
 }
