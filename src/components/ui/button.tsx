@@ -1,6 +1,7 @@
 import React from "react";
 import {
   ActivityIndicator,
+  Keyboard,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -78,9 +79,15 @@ export function Button({
   const tone = variantColors(variant, colors);
   const isInactive = disabled || loading;
 
+  // A press means the typing is done, so the keyboard gets out of the way of what happens next.
+  const handlePress = () => {
+    Keyboard.dismiss();
+    onPress?.();
+  };
+
   return (
     <TouchableOpacity
-      onPress={onPress}
+      onPress={handlePress}
       disabled={isInactive}
       activeOpacity={0.8}
       accessibilityRole="button"

@@ -1,5 +1,5 @@
 import 'react-native-get-random-values';
-import { View, Image, TextInput, ActivityIndicator , Pressable } from 'react-native'
+import { View, Image, TextInput, ActivityIndicator , Pressable, Keyboard } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
@@ -60,7 +60,9 @@ const EditContact = () => {
         setWalletAddress(address);
     };
 
+    // Every action on this screen closes the keyboard first, so nothing it shows, such as an error, is hidden behind it.
     const handleScan = async () => {
+        Keyboard.dismiss();
         router.push({ pathname: "/(tabs)/(wallet)/(contacts)/qr-code", params: { isEdit:"true",id:params.id } });
     };
     
@@ -74,6 +76,7 @@ const EditContact = () => {
     };
 
     const handleSave = async () => {
+        Keyboard.dismiss();
         const nameError = contactNameError(alias);
         if (nameError) {
           showMessage(nameError, "error");
@@ -191,7 +194,7 @@ const EditContact = () => {
                             </Pressable>
                         </ThemedView>
                         <Pressable
-                            onPress={() => setIsConfirmingDelete(true)}
+                            onPress={() => { Keyboard.dismiss(); setIsConfirmingDelete(true); }}
                             disabled={isLoading}
                             accessibilityRole="button"
                             accessibilityLabel="Delete contact"

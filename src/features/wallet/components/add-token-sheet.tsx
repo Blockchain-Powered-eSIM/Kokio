@@ -1,5 +1,5 @@
 import React, { forwardRef, useState } from "react";
-import { Keyboard, View } from "react-native";
+import { Keyboard, Pressable, View } from "react-native";
 import BottomSheet, { BottomSheetView, BottomSheetBackdrop, BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { isAddress } from "viem";
@@ -54,13 +54,18 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
-      onClose={Keyboard.dismiss}
+      // When closing starts, not when it ends, so the keyboard leaves with the sheet rather than after it.
+      onAnimate={(_from, to) => {
+        if (to === -1) Keyboard.dismiss();
+      }}
       backgroundStyle={{ backgroundColor: colors.sheetBackground }}
       backdropComponent={(props) => (
         <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.5} />
       )}
     >
-      <BottomSheetView style={{ padding: 20 }}>
+      <BottomSheetView>
+        {/* A tap anywhere in the sheet, outside the address box, closes the keyboard. */}
+        <Pressable onPress={Keyboard.dismiss} accessible={false} style={{ padding: 20 }}>
         <ThemedText lightColor="#000000" darkColor={colors.foreground} bold variant="xl">Add a token</ThemedText>
 
         <View
@@ -130,6 +135,7 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
             Add token
           </Button>
         </View>
+        </Pressable>
       </BottomSheetView>
     </BottomSheet>
   );
