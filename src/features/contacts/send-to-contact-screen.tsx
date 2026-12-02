@@ -1,15 +1,14 @@
-import { Pressable, ActivityIndicator, ScrollView, Keyboard } from 'react-native'
+import { ScrollView, Keyboard } from 'react-native'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import BottomSheet from '@gorhom/bottom-sheet'
-import { ThemedText } from '@/components/themed-text'
 import { KeyboardScreen } from '@/components/keyboard-screen'
 import { BottomActionBar } from '@/components/ui/bottom-action-bar'
+import { Button } from '@/components/ui/button'
 import { router, useLocalSearchParams } from 'expo-router'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useQueryClient } from '@tanstack/react-query'
 import { isAddress, parseUnits, formatUnits, type Address } from 'viem';
 import { useToast } from '@/providers/toast-context'
-import { useColors } from "@/hooks/use-colors";
 import { type Contact } from './hooks/use-contacts';
 import { TokenPickerSheet } from '@/features/wallet/components/token-picker-sheet';
 import { useWalletTokens, isZeroBalance, tokenId, type WalletToken } from '@/features/wallet/hooks/use-wallet-tokens';
@@ -38,7 +37,6 @@ const normalizeAmount = (value: string) =>
   value.includes('.') ? value.replace(/0+$/, '').replace(/\.$/, '') : value;
 
 const SendToContact = () => {
-  const colors = useColors();
   const { kokio } = useKokio();
   const queryClient = useQueryClient();
   const params = useLocalSearchParams<{ id?: string; alias?: string; scannedAddress?: string }>();
@@ -354,15 +352,9 @@ const SendToContact = () => {
               totalLabel={totalLabel}
               insufficientForGas={insufficientForGas}
             />
-            <Pressable
-              onPress={handleSend}
-              disabled={!canSend}
-              className='w-full py-3 rounded-3xl'
-              style={{ backgroundColor: colors.secondary, opacity: canSend ? 1 : 0.5 }}
-            >
-              {isLoading ? <ActivityIndicator size='small' /> :
-              <ThemedText lightColor="#000000" darkColor='black' className='text-center'>Confirm & Send {amount} {selectedSymbol}</ThemedText>}
-            </Pressable>
+            <Button variant="pay" onPress={handleSend} disabled={!canSend} loading={isLoading}>
+              {`Confirm & Send ${amount} ${selectedSymbol}`}
+            </Button>
           </BottomActionBar>
 
           <TokenPickerSheet

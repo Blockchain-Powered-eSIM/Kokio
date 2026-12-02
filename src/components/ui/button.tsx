@@ -15,7 +15,7 @@ import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
 
 export type ButtonSize = "large" | "medium" | "small";
-/** `pay` is only for the checkout Pay button, so the money action has a colour of its own. */
+/** `pay` is for actions that spend money (checkout Pay, wallet Send), so they have a colour of their own. */
 export type ButtonVariant = "filled" | "outlined" | "danger" | "pay";
 
 // Every button is a full capsule, so the corner radius is always half the height.
@@ -63,7 +63,7 @@ interface ButtonProps {
   children: string;
   onPress?: () => void;
   /**
-   * Large fills the width: for buttons side by side or stacked, and for Pay and Log In. Medium fits its label
+   * Large fills the width: for buttons side by side or stacked, Pay, Send, and the sign-in buttons. Medium fits its label
    * and is centred: for a lone action in a popup or sheet, and actions on cards. Defaults to large.
    */
   size?: ButtonSize;
