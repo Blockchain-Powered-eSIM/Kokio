@@ -19,39 +19,25 @@ import { appleInstallUrl, buildLpa, openInstallation } from "@/features/esim/esi
 import { UsageBar } from "@/features/esim/components/usage-bar";
 import { logger } from "@/lib/logger";
 import { confirmUser } from "@/lib/auth/confirm-user";
+import { HOME_CARD_SPACING, cardButtonColor, createHomeStyles } from "../home-styles";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 const ITEM_WIDTH   = SCREEN_WIDTH * 0.9;
-const SPACING      = 8;
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    container: {
-      marginVertical: 12,
-    },
-    title: {
-      fontSize: 16,
-      color: colors.text,
-      paddingLeft: 20,
-    },
     listContainer: {
-      paddingHorizontal: SPACING,
+      paddingHorizontal: HOME_CARD_SPACING,
     },
     itemWrapper: {
       width: ITEM_WIDTH,
     },
-    // Matches the Hero/Wallet home cards' own marginHorizontal convention
-    // (Theme.spacing.sm = 8), so a single eSIM spans the same full width
-    // instead of the narrower 90%-of-screen card used for the scroll.
-    singleItemWrapper: {
-      marginHorizontal: SPACING,
-    },
     emptyCard: {
-      marginHorizontal: SPACING,
+      marginHorizontal: HOME_CARD_SPACING,
       marginTop: 8,
       backgroundColor: colors.card,
       borderRadius: 18,
@@ -70,26 +56,6 @@ const createStyles = (colors: Palette) =>
       fontSize: 14,
       color: colors.cardForeground,
       textAlign: "center",
-    },
-    // Same height for the install button and the data-remaining block, so cards in the row line up.
-    footer: {
-      marginTop: 8,
-      minHeight: 34,
-      justifyContent: "center",
-    },
-    quickInstallBtn: {
-      alignSelf: "center",
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      paddingVertical: 8,
-      paddingHorizontal: 18,
-      borderRadius: 16,
-    },
-    quickInstallText: {
-      fontSize: 14,
-      fontWeight: "800",
     },
     remainingRow: {
       flexDirection: "row",
@@ -131,8 +97,10 @@ const HomeEsimCard = ({
   usageIsError: boolean;
 }) => {
   const styles = useThemedStyles(createStyles);
+  const homeStyles = useThemedStyles(createHomeStyles);
   const colors = useColors();
   const { isDark } = useTheme();
+  const buttonStyle = [homeStyles.cardButton, { backgroundColor: cardButtonColor(colors, isDark) }];
 
   const isInstalled = doc.activationStatus === "INSTALLED";
   const lpa = buildLpa(doc);
@@ -149,7 +117,7 @@ const HomeEsimCard = ({
 
   // A plan can end before its eSIM was ever installed, and installing it then is no use.
   const footer = isInstalled || remaining.hasEnded ? (
-    <View style={styles.footer}>
+    <View style={homeStyles.cardFooter}>
       <View style={styles.remainingRow}>
         <Text
           style={[
@@ -165,10 +133,7 @@ const HomeEsimCard = ({
           </Text>
         ) : remaining.hasEnded ? (
           <TouchableOpacity
-            style={[
-              styles.quickInstallBtn,
-              { backgroundColor: isDark && Platform.OS === "android" ? colors.shopCta : colors.primary },
-            ]}
+            style={buttonStyle}
             onPress={onBuyAgain}
             disabled={isBuyAgainLoading}
             accessibilityRole="button"
@@ -180,7 +145,7 @@ const HomeEsimCard = ({
             ) : (
               <Ionicons name="cart-outline" size={15} color={colors.primaryForeground} />
             )}
-            <Text style={[styles.quickInstallText, { color: colors.primaryForeground }]}>Buy again</Text>
+            <Text style={homeStyles.cardButtonText}>Buy again</Text>
           </TouchableOpacity>
         ) : null}
       </View>
@@ -188,27 +153,23 @@ const HomeEsimCard = ({
     </View>
   ) : !lpa ? null : Platform.OS === "ios" ? (
     <TouchableOpacity
-      style={[styles.footer, styles.quickInstallBtn, { backgroundColor: colors.primary }]}
+      style={[homeStyles.cardFooter, buttonStyle]}
       onPress={handleQuickInstall}
       accessibilityRole="button"
       accessibilityLabel="Quick install this eSIM"
     >
       <Ionicons name="download-outline" size={15} color={colors.primaryForeground} />
-      <Text style={[styles.quickInstallText, { color: colors.primaryForeground }]}>Quick install</Text>
+      <Text style={homeStyles.cardButtonText}>Quick install</Text>
     </TouchableOpacity>
   ) : (
     <TouchableOpacity
-      style={[
-        styles.footer,
-        styles.quickInstallBtn,
-        { backgroundColor: isDark ? colors.shopCta : colors.primary },
-      ]}
+      style={[homeStyles.cardFooter, buttonStyle]}
       onPress={() => openInstallation(lpa)}
       accessibilityRole="button"
       accessibilityLabel="Install this eSIM"
     >
       <Ionicons name="download-outline" size={15} color={colors.primaryForeground} />
-      <Text style={[styles.quickInstallText, { color: colors.primaryForeground }]}>Install eSIM</Text>
+      <Text style={homeStyles.cardButtonText}>Install eSIM</Text>
     </TouchableOpacity>
   );
 
@@ -228,6 +189,7 @@ const HomeEsimCard = ({
 // No props — self-fetching via useEsims().
 const ActiveESIMsScroll = () => {
   const styles = useThemedStyles(createStyles);
+  const homeStyles = useThemedStyles(createHomeStyles);
   const colors = useColors();
 
   const { esims, isLoading } = useEsims();
@@ -258,8 +220,8 @@ const ActiveESIMsScroll = () => {
   // Silent on error — the user can check the Orders tab for the authoritative list.
   if (isLoading || _isEmpty(homeEsims)) {
     return (
-      <View style={styles.container}>
-        <Text style={[styles.title, { color: colors.text }]}>eSIMs</Text>
+      <View style={homeStyles.section}>
+        <Text style={homeStyles.sectionTitle}>eSIMs</Text>
         <View style={[styles.emptyCard, { backgroundColor: colors.card }]}>
           <Ionicons name="cellular-outline" size={28} color={colors.cardForeground} />
           <Text style={[styles.emptyTitle, { color: colors.cardForeground }]}>
@@ -276,9 +238,9 @@ const ActiveESIMsScroll = () => {
   if (homeEsims.length === 1) {
     const doc = homeEsims[0];
     return (
-      <View style={styles.container}>
-        <Text style={styles.title}>eSIMs</Text>
-        <View style={styles.singleItemWrapper}>
+      <View style={homeStyles.section}>
+        <Text style={homeStyles.sectionTitle}>eSIMs</Text>
+        <View style={homeStyles.fullWidthCard}>
           <HomeEsimCard
             doc={doc}
             onPress={handleESIMPress(doc)}
@@ -294,8 +256,8 @@ const ActiveESIMsScroll = () => {
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>eSIMs</Text>
+    <View style={homeStyles.section}>
+      <Text style={homeStyles.sectionTitle}>eSIMs</Text>
       <FlatList
         data={homeEsims}
         renderItem={({ item }) => (
@@ -315,9 +277,9 @@ const ActiveESIMsScroll = () => {
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.listContainer}
-        snapToInterval={ITEM_WIDTH + SPACING}
+        snapToInterval={ITEM_WIDTH + HOME_CARD_SPACING}
         decelerationRate="fast"
-        ItemSeparatorComponent={() => <View style={{ width: SPACING }} />}
+        ItemSeparatorComponent={() => <View style={{ width: HOME_CARD_SPACING }} />}
       />
     </View>
   );
