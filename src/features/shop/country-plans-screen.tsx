@@ -16,9 +16,11 @@ import { mergeBackupPlans } from "./merge-backup-plans";
 import { filterPlansByNetwork, getNetworkOptions } from "./plan-networks";
 import NetworkFilterChips from "./components/network-filter-chips";
 import BackupPlansFooter from "./components/backup-plans-footer";
+import { useSaveBrowsedPlans } from "./last-browsed";
 
 function EsimsByCountryContent({ countryCode }: { countryCode: string }) {
   const { data, isLoading, error, refetch } = useCatalogueByCountry(countryCode);
+  useSaveBrowsedPlans(countryCode, data?.plans);
   const { filters, isActive, clearFilters } = useShopFilters();
   const { showMessage } = useToast();
 

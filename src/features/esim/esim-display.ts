@@ -7,6 +7,15 @@ export function esimDisplayName(doc: ESimDocument): string {
   return doc.label?.trim() || esimDocToDisplayItem(doc).serviceRegionName || "eSIM";
 }
 
+/** When the newest plan on any eSIM was bought, first plan or top-up, in ms. Undefined when none has a date. */
+export function lastPurchaseTime(esims: ESimDocument[]): number | undefined {
+  const times = esims
+    .flatMap((doc) => doc.planHistory ?? [])
+    .map((entry) => Date.parse(entry.purchaseDate))
+    .filter((time) => !Number.isNaN(time));
+  return times.length ? Math.max(...times) : undefined;
+}
+
 /** The plan one order bought on this eSIM: its first plan or a top-up. */
 export function planForOrder(doc: ESimDocument, orderId: string): PlanHistoryEntry | undefined {
   return doc.planHistory?.find((entry) => entry.orderId === orderId);

@@ -4,8 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 
-import ActiveESIMsScroll from "./components/active-esim-scroll";
-import Wallet from "./components/wallet-card";
+import ActiveESIMsScroll from "./components/active-esim-scroll";import Wallet from "./components/wallet-card";
 import Hero from "./components/hero";
 import { useKokio } from "@/hooks/use-kokio";
 import { useThemeColor } from "@/hooks/use-theme-color";

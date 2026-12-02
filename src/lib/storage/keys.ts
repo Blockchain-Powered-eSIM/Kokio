@@ -24,6 +24,7 @@ export const userWalletKey = (deviceUID: string): string => `userWallet-${device
 export const CONTACT_IDS_KEY = 'contactIds';
 export const CONTACT_KEY_PREFIX = 'contact_';
 export const CUSTOM_TOKENS_KEY = 'customTokens';
+export const LAST_BROWSED_KEY = 'kokio.lastBrowsed';
 export const PENDING_ORDERS_STORAGE_KEY = '@kokio_pending_orders';
 export const SAVED_ORDER_STORAGE_KEY = 'kokio.savedOrder';
 export const SERVICE_REGIONS_STORAGE_KEY = 'kokio.serviceRegions';

@@ -10,11 +10,13 @@ import { ThemedView } from "@/components/themed-view";
 import DataPackTabGroup from "./components/data-pack-tab-group";
 import { useShopFilters } from "./shop-filters-context";
 import { applyShopFilters } from "./shop-filters";
+import { useSaveBrowsedPlans } from "./last-browsed";
 
 export default function EsimsByRegion() {
   const params = useLocalSearchParams();
   const region = params?.id as string;
   const { data, isLoading, error, refetch } = useCatalogueByRegion(region);
+  useSaveBrowsedPlans(region, data?.plans);
   const { filters, isActive, clearFilters } = useShopFilters();
 
   const filteredPlans = useMemo(

@@ -28,6 +28,7 @@ import { WALLET_NOT_READY_MESSAGE } from "@/lib/constants/wallet";
 import { sendDeviceWalletPayment, waitForDeviceWalletOrder } from "../device-wallet-payment";
 import { clearSavedOrder, setSavedOrderPaymentStarted } from "../saved-order";
 import { formatPlanLabel } from "../esim-order";
+import { clearLastBrowsed } from "@/features/shop/last-browsed";
 import { useCreateOrder, StripeCancelledError, StripeSheetError, OrderCreationError } from "./use-create-order";
 import type { TopupSelection } from "./use-topup-selection";
 
@@ -119,6 +120,7 @@ export function useCheckoutSubmit({
     if (correlationId && TERMINAL_ORDER_STATUSES.has(order.orderStatus)) await clearSavedOrder(correlationId);
     if (isOrderSuccess(order.orderStatus)) {
       onOrderCompleted();
+      void clearLastBrowsed();
       queryClient.invalidateQueries({ queryKey: [DEVICE_ESIMS_KEY] });
       queryClient.invalidateQueries({ queryKey: [DEVICE_ORDERS_KEY] });
       queryClient.invalidateQueries({ queryKey: [CREDIT_BALANCE_KEY] });
@@ -165,7 +167,10 @@ export function useCheckoutSubmit({
     queryClient.invalidateQueries({ queryKey: [DEVICE_ORDERS_KEY] });
     queryClient.invalidateQueries({ queryKey: [CREDIT_BALANCE_KEY] });
     queryClient.invalidateQueries({ queryKey: [ESIM_COMPATIBILITY_KEY] });
-    setProcessingVariant(isPaymentConfirmed(err.lastStatus) ? 'processing' : 'confirming');
+    const isPaid = isPaymentConfirmed(err.lastStatus);
+    // Paid, so the plan is bought even though the eSIM is not ready yet.
+    if (isPaid) void clearLastBrowsed();
+    setProcessingVariant(isPaid ? 'processing' : 'confirming');
     setShowSuccessModal(true);
     return true;
   }, [queryClient]);

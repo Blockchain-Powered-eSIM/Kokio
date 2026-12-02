@@ -1,7 +1,7 @@
 import type { ESimDocument, ESimUsage, PlanHistoryEntry } from '@/lib/api/bff/esim';
 import type { CataloguePlan } from '@/lib/api/bff/catalogue';
 import {
-  displayItemForLabel, displayItemForPlanId, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData,
+  displayItemForLabel, displayItemForPlanId, esimDocToDisplayItem, hasNothingLeft, lastPurchaseTime, planForOrder, remainingData,
   selectEsimWallets, selectHomeEsims,
 } from '../esim-display';
 
@@ -162,5 +162,21 @@ describe('esimDocToDisplayItem', () => {
     const doc = makeEsim('FINISHED', 'ACTIVE');
     expect(esimDocToDisplayItem(doc, planForOrder(doc, 'order-0')).data).toBe(1);
     expect(esimDocToDisplayItem(doc).data).toBe(2);
+  });
+});
+
+describe('lastPurchaseTime', () => {
+  const bought = (...dates: string[]) =>
+    ({ planHistory: dates.map((purchaseDate) => ({ purchaseDate })) }) as ESimDocument;
+
+  it('is the newest purchase across every eSIM, top-ups included', () => {
+    const newest = '2026-12-02T10:00:00.000Z';
+    expect(lastPurchaseTime([bought('2026-11-01T00:00:00.000Z'), bought('2026-11-20T00:00:00.000Z', newest)]))
+      .toBe(Date.parse(newest));
+  });
+
+  it('is undefined with no dated purchase', () => {
+    expect(lastPurchaseTime([])).toBeUndefined();
+    expect(lastPurchaseTime([bought('not a date')])).toBeUndefined();
   });
 });

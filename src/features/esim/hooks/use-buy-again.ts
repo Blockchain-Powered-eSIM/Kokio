@@ -7,12 +7,13 @@ import { formatBffError } from '@/lib/api/bff/errors';
 import { logger } from '@/lib/logger';
 import { useToast } from '@/providers/toast-context';
 import { catalogueQuery } from '@/features/shop/hooks/use-catalogue';
-import { navigateToESIMsByCountry, navigateToESIMsByRegion } from '@/features/shop/shop-navigation';
+import { openPlansFromOutsideShop } from '@/features/shop/shop-navigation';
 
+/** A bought plan, or a catalogue plan, whose validity can be null. */
 export type PurchasedPlan = Pick<
   PlanHistoryEntry,
-  'planId' | 'coverageType' | 'serviceRegionName' | 'data' | 'validity' | 'isUnlimited' | 'sms' | 'voice'
->;
+  'planId' | 'coverageType' | 'serviceRegionName' | 'data' | 'isUnlimited' | 'sms' | 'voice'
+> & { validity: number | null };
 
 /** Plan history keeps only the region's name, and the catalogue is looked up by code. */
 export function findRegionCode(regions: ServiceRegionsResponse, plan: PurchasedPlan): string | undefined {
@@ -61,8 +62,8 @@ export function useBuyAgain() {
       const plan = findSamePlan(plans, bought);
 
       // The shop and the region's plans go under checkout, so going back leads to more plans there.
-      router.navigate('/(tabs)/(shop)');
-      if (code) (bought.coverageType === 'LOCAL' ? navigateToESIMsByCountry : navigateToESIMsByRegion)(code)();
+      if (code) openPlansFromOutsideShop(code, bought.coverageType === 'LOCAL');
+      else router.navigate('/(tabs)/(shop)');
       if (plan) {
         router.push({
           pathname: '/(tabs)/(shop)/checkout/[id]',

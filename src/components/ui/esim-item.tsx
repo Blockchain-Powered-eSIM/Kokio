@@ -48,11 +48,17 @@ const styles = StyleSheet.create({
   horizontalPadding: {
     paddingHorizontal: 8,
   },
+  // Grows to fill a taller slot, so cards side by side can share one height.
   esimItem: {
+    flexGrow: 1,
     borderRadius: 21,
     padding: 16,
     gap: 8,
     width: "100%",
+  },
+  // Keeps the footer at the bottom when the card is stretched.
+  footerSlot: {
+    marginTop: "auto",
   },
   flagContainer: {
     position: "absolute",
@@ -111,6 +117,7 @@ const ESIMItem = ({
   onPress,
   footer,
   title,
+  details,
 }: {
   item: Esim;
   showBuyButton: boolean;
@@ -121,6 +128,8 @@ const ESIMItem = ({
   footer?: React.ReactNode;
   // Replaces the plain region-name heading, e.g. an editable eSIM name.
   title?: React.ReactNode;
+  // Replaces the plan details row, for a card that has no plan.
+  details?: React.ReactNode;
 }) => {
   const colors = useColors();
 
@@ -161,26 +170,30 @@ const ESIMItem = ({
             )}
           </View>
           <View style={styles.detailsContainer}>
-            <DetailItem
-              iconName="calendar-outline"
-              value={item.validity}
-              suffix="Days"
-            />
-            <DetailItem
-              iconName="cellular-outline"
-              value={item.isUnlimited ? "Unlimited" : item.data}
-              suffix={item.isUnlimited ? "" : "GB"}
-            />
-            <DetailItem
-              iconName="call-outline"
-              value={item.voice}
-              suffix="Mins"
-            />
-            <DetailItem
-              iconName="chatbox-outline"
-              value={item.sms}
-              suffix="SMS"
-            />
+            {details ?? (
+              <>
+                <DetailItem
+                  iconName="calendar-outline"
+                  value={item.validity}
+                  suffix="Days"
+                />
+                <DetailItem
+                  iconName="cellular-outline"
+                  value={item.isUnlimited ? "Unlimited" : item.data}
+                  suffix={item.isUnlimited ? "" : "GB"}
+                />
+                <DetailItem
+                  iconName="call-outline"
+                  value={item.voice}
+                  suffix="Mins"
+                />
+                <DetailItem
+                  iconName="chatbox-outline"
+                  value={item.sms}
+                  suffix="SMS"
+                />
+              </>
+            )}
           </View>
           {showBuyButton && (
             <TouchableOpacity
@@ -199,11 +212,11 @@ const ESIMItem = ({
               </View>
             </TouchableOpacity>
           )}
-          {footer}
+          {footer ? <View style={styles.footerSlot}>{footer}</View> : null}
         </View>
       </>
     ),
-    [item, showBuyButton, handleBuyCTAClick, colors, footer, title]
+    [item, showBuyButton, handleBuyCTAClick, colors, footer, title, details]
   );
 
   if (onPress) {

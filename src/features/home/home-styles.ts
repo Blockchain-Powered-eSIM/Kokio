@@ -18,6 +18,10 @@ export const createHomeStyles = (colors: Palette) =>
     fullWidthCard: {
       marginHorizontal: HOME_CARD_SPACING,
     },
+    // Lets a card stretch to the tallest card in the row, so every card is the same height.
+    cardFill: {
+      flexGrow: 1,
+    },
     // Same height for a button and the data-remaining block, so cards in a row line up.
     cardFooter: {
       marginTop: 8,

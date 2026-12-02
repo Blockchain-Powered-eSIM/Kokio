@@ -14,17 +14,24 @@ import { useAllEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import ESIMItem from "@/components/ui/esim-item";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import type { ESimDocument, ESimUsage } from "@/lib/api/bff/esim";
-import { esimDocToDisplayItem, remainingData, selectHomeEsims } from "@/features/esim/esim-display";
+import { esimDocToDisplayItem, lastPurchaseTime, remainingData, selectHomeEsims } from "@/features/esim/esim-display";
 import { appleInstallUrl, buildLpa, openInstallation } from "@/features/esim/esim-install";
 import { UsageBar } from "@/features/esim/components/usage-bar";
 import { logger } from "@/lib/logger";
 import { confirmUser } from "@/lib/auth/confirm-user";
+import { useLastBrowsed, type LastBrowsed } from "@/features/shop/last-browsed";
+import { openPlansFromOutsideShop } from "@/features/shop/shop-navigation";
 import { HOME_CARD_SPACING, cardButtonColor, createHomeStyles } from "../home-styles";
+import ContinueBuyingCard from "./continue-buying-card";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 const ITEM_WIDTH   = SCREEN_WIDTH * 0.9;
+// Loading key and list key of the Continue buying card. eSIM cards use their eSimRef.
+const CONTINUE_BUYING_KEY = "continue-buying";
+
+type HomeCard = { kind: "esim"; doc: ESimDocument } | { kind: "continue"; item: LastBrowsed };
 
 // ─── Styles ───────────────────────────────────────────────────────────────────
 
@@ -178,6 +185,7 @@ const HomeEsimCard = ({
       item={esimDocToDisplayItem(doc)}
       showBuyButton={false}
       onPress={onPress}
+      containerStyle={homeStyles.cardFill}
       footer={footer}
       title={<EsimLabelEditor doc={doc} color={colors.cardForeground} />}
     />
@@ -194,6 +202,7 @@ const ActiveESIMsScroll = () => {
 
   const { esims, isLoading } = useEsims();
   const { buyAgain, loadingKey } = useBuyAgain();
+  const lastBrowsed = useLastBrowsed(lastPurchaseTime(esims));
 
   const hasInstalled = esims.some((e) => e.activationStatus === "INSTALLED");
 
@@ -216,9 +225,38 @@ const ActiveESIMsScroll = () => {
     };
   };
 
-  // Show the same empty-state card while loading and when there is no eSIM to show.
+  // The last plan browsed without buying comes first, as one more card.
+  const cards: HomeCard[] = [
+    ...(lastBrowsed ? [{ kind: "continue" as const, item: lastBrowsed }] : []),
+    ...homeEsims.map((doc): HomeCard => ({ kind: "esim", doc })),
+  ];
+
+  const renderCard = (card: HomeCard) =>
+    card.kind === "esim" ? (
+      <HomeEsimCard
+        doc={card.doc}
+        onPress={handleESIMPress(card.doc)}
+        onBuyAgain={() => buyAgain(card.doc.planHistory.at(-1), card.doc.eSimRef)}
+        isBuyAgainLoading={loadingKey === card.doc.eSimRef}
+        usage={usageByEsimRef[card.doc.eSimRef]}
+        usageLoading={usageLoading}
+        usageIsError={usageIsError}
+      />
+    ) : (
+      <ContinueBuyingCard
+        item={card.item}
+        isLoading={loadingKey === CONTINUE_BUYING_KEY}
+        onContinue={() =>
+          card.item.kind === "plan"
+            ? buyAgain(card.item.plan, CONTINUE_BUYING_KEY)
+            : openPlansFromOutsideShop(card.item.code, card.item.coverageType === "LOCAL")
+        }
+      />
+    );
+
+  // Show the same empty-state card while loading and when there is nothing to show.
   // Silent on error — the user can check the Orders tab for the authoritative list.
-  if (isLoading || _isEmpty(homeEsims)) {
+  if (isLoading || _isEmpty(cards)) {
     return (
       <View style={homeStyles.section}>
         <Text style={homeStyles.sectionTitle}>eSIMs</Text>
@@ -235,22 +273,11 @@ const ActiveESIMsScroll = () => {
     );
   }
 
-  if (homeEsims.length === 1) {
-    const doc = homeEsims[0];
+  if (cards.length === 1) {
     return (
       <View style={homeStyles.section}>
         <Text style={homeStyles.sectionTitle}>eSIMs</Text>
-        <View style={homeStyles.fullWidthCard}>
-          <HomeEsimCard
-            doc={doc}
-            onPress={handleESIMPress(doc)}
-            onBuyAgain={() => buyAgain(doc.planHistory.at(-1), doc.eSimRef)}
-            isBuyAgainLoading={loadingKey === doc.eSimRef}
-            usage={usageByEsimRef[doc.eSimRef]}
-            usageLoading={usageLoading}
-            usageIsError={usageIsError}
-          />
-        </View>
+        <View style={homeStyles.fullWidthCard}>{renderCard(cards[0])}</View>
       </View>
     );
   }
@@ -259,21 +286,9 @@ const ActiveESIMsScroll = () => {
     <View style={homeStyles.section}>
       <Text style={homeStyles.sectionTitle}>eSIMs</Text>
       <FlatList
-        data={homeEsims}
-        renderItem={({ item }) => (
-          <View style={styles.itemWrapper}>
-            <HomeEsimCard
-              doc={item}
-              onPress={handleESIMPress(item)}
-              onBuyAgain={() => buyAgain(item.planHistory.at(-1), item.eSimRef)}
-              isBuyAgainLoading={loadingKey === item.eSimRef}
-              usage={usageByEsimRef[item.eSimRef]}
-              usageLoading={usageLoading}
-              usageIsError={usageIsError}
-            />
-          </View>
-        )}
-        keyExtractor={(item) => item.eSimRef}
+        data={cards}
+        renderItem={({ item }) => <View style={styles.itemWrapper}>{renderCard(item)}</View>}
+        keyExtractor={(card) => (card.kind === "esim" ? card.doc.eSimRef : CONTINUE_BUYING_KEY)}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.listContainer}

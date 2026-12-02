@@ -18,6 +18,8 @@ import DetailItem from "@/components/ui/detail-item";
 import Checkbox from "@/components/ui/checkbox";
 import { Esim } from "@/components/ui/esim-item";
 import { TokenPickerSheet } from "@/features/wallet/components/token-picker-sheet";
+import { saveLastBrowsed } from "@/features/shop/last-browsed";
+import type { CataloguePlan } from "@/lib/api/bff/catalogue";
 import type { CreateOrderRequest } from "@/lib/api/bff/order";
 import { formatBffError } from "@/lib/api/bff/client";
 import { RADIO_KEYS } from "@/lib/constants/app";
@@ -60,6 +62,11 @@ const Checkout = () => {
   const { item } = useLocalSearchParams();
   // Checkout is only reachable from a plan's Buy button, which always sends a valid plan.
   const eSimItem = parseCheckoutPlan(item) as Esim;
+
+  useEffect(() => {
+    // Every Buy button passes the catalogue plan itself, typed here as the looser Esim.
+    if (eSimItem) void saveLastBrowsed({ kind: "plan", plan: eSimItem as unknown as CataloguePlan });
+  }, [eSimItem]);
 
   const [isESimEnabled, setIsESimEnabled] = useState<boolean>(false);
   const [useStoreCredit, setUseStoreCredit] = useState<boolean>(false);
