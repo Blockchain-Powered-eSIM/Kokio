@@ -26,6 +26,7 @@ import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import { logger } from '@/lib/logger';
+import { Button, ButtonRow } from "@/components/ui/button";
 
 type AuthMode = "choice" | "authenticating" | "error";
 
@@ -242,9 +243,7 @@ export function AuthenticationModal() {
                 {/* handleNewUser — not signUpWithPasskey directly: it supplies the
                     {} argument and runs setupKokioRegistration, and its success path
                     clears the deleted flag via clearAccountDeleted(). */}
-                <Pressable style={styles.loginButton} onPress={handleNewUser}>
-                  <Text style={styles.primaryButtonText}>Create New Account</Text>
-                </Pressable>
+                <Button onPress={handleNewUser}>Create New Account</Button>
               </View>
             )}
           </>
@@ -264,19 +263,13 @@ export function AuthenticationModal() {
               loadingContent
             ) : isReturningUser ? (
               <View style={styles.loginButtonRow}>
-                <Pressable style={styles.loginButton} onPress={handleExistingUser}>
-                  <Text style={styles.primaryButtonText}>Log In</Text>
-                </Pressable>
+                <Button onPress={handleExistingUser}>Log In</Button>
               </View>
             ) : (
-              <View style={styles.buttonRow}>
-                <Pressable style={styles.primaryButton} onPress={handleNewUser}>
-                  <Text style={styles.primaryButtonText}>New User</Text>
-                </Pressable>
-                <Pressable style={styles.secondaryButton} onPress={handleExistingUser}>
-                  <Text style={styles.secondaryButtonText}>Existing User</Text>
-                </Pressable>
-              </View>
+              <ButtonRow style={styles.buttonRow}>
+                <Button onPress={handleNewUser}>New User</Button>
+                <Button variant="outlined" onPress={handleExistingUser}>Existing User</Button>
+              </ButtonRow>
             )}
           </>
         )}

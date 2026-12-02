@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Text,
   TouchableOpacity,
+  View,
   type StyleProp,
   type ViewStyle,
 } from "react-native";
@@ -39,6 +40,13 @@ function variantColors(variant: ButtonVariant, colors: Palette, onCard: boolean)
 }
 
 const styles = StyleSheet.create({
+  row: {
+    flexDirection: "row",
+    gap: 12,
+  },
+  rowItem: {
+    flex: 1,
+  },
   base: {
     flexDirection: "row",
     alignItems: "center",
@@ -125,6 +133,19 @@ export function Button({
         {children}
       </Text>
     </TouchableOpacity>
+  );
+}
+
+/** Buttons side by side, sharing the width equally, such as Cancel and Confirm in a popup. */
+export function ButtonRow({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[styles.row, style]}>
+      {React.Children.toArray(children).map((child, index) => (
+        <View key={index} style={styles.rowItem}>
+          {child}
+        </View>
+      ))}
+    </View>
   );
 }
 

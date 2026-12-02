@@ -7,9 +7,10 @@
  * Removing the credential is a step only the user can perform, in their platform password manager.
  */
 import React from 'react';
-import { Modal, View, Pressable, Platform, StyleSheet } from 'react-native';
+import { Modal, View, Platform, StyleSheet } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { ThemedText } from '@/components/themed-text';
+import { Button, ButtonRow } from '@/components/ui/button';
 import { useTheme } from '@/providers/theme-context';
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
@@ -79,35 +80,7 @@ const createStyles = (colors: Palette) =>
       marginTop: 12,
     },
     actions: {
-      flexDirection: 'row',
-      justifyContent: 'flex-end',
       marginTop: 24,
-      gap: 12,
-    },
-    btn: {
-      height: 52,
-      minWidth: 120,
-      paddingHorizontal: 22,
-      borderRadius: 14,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    btnGhost: {
-      borderWidth: 1,
-      borderColor: colors.foreground,
-    },
-    btnGhostText: {
-      fontSize: 16,
-      fontWeight: '300',
-      fontFamily: 'Lexend-Light',
-      color: colors.foreground,
-    },
-    btnPrimary: { backgroundColor: colors.highlight },
-    btnPrimaryText: {
-      fontSize: 16,
-      fontWeight: '600',
-      fontFamily: 'Lexend-Light',
-      color: '#000000',
     },
   });
 
@@ -151,24 +124,12 @@ export const PasskeyRemovalModal: React.FC<Props> = ({ visible, onDismiss }) => 
             The deleted account cannot be restored.
           </ThemedText>
 
-          <View style={styles.actions}>
+          <ButtonRow style={styles.actions}>
             {Platform.OS === 'ios' && (
-              <Pressable
-                onPress={openAppSettings}
-                style={[styles.btn, styles.btnGhost]}
-                accessibilityRole="button"
-              >
-                <ThemedText style={styles.btnGhostText}>Open Settings</ThemedText>
-              </Pressable>
+              <Button variant="outlined" onPress={openAppSettings}>Open Settings</Button>
             )}
-            <Pressable
-              onPress={onDismiss}
-              style={[styles.btn, styles.btnPrimary]}
-              accessibilityRole="button"
-            >
-              <ThemedText style={styles.btnPrimaryText}>Done</ThemedText>
-            </Pressable>
-          </View>
+            <Button onPress={onDismiss}>Done</Button>
+          </ButtonRow>
         </View>
       </View>
     </Modal>

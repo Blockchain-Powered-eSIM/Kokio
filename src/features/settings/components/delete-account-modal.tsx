@@ -12,12 +12,11 @@ import {
   Modal,
   View,
   TextInput,
-  Pressable,
-  ActivityIndicator,
   StyleSheet,
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { ThemedText } from '@/components/themed-text';
+import { Button, ButtonRow } from '@/components/ui/button';
 import { useTheme } from '@/providers/theme-context';
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
@@ -93,32 +92,7 @@ const createStyles = (colors: Palette) =>
       fontSize: 13,
       marginTop: 10,
     },
-    actions: { flexDirection: 'row', marginTop: 24, gap: 12 },
-    btn: {
-      flex: 1,
-      height: 52,
-      borderRadius: 14,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    btnGhost: {
-      borderWidth: 1,
-      borderColor: colors.foreground,
-    },
-    btnGhostText: {
-      fontSize: 16,
-      fontWeight: '300',
-      fontFamily: 'Lexend-Light',
-      color: colors.foreground,
-    },
-    btnDanger: { backgroundColor: colors.destructive },
-    btnDangerText: {
-      fontSize: 16,
-      fontWeight: '600',
-      fontFamily: 'Lexend-Light',
-      color: '#FFFFFF',
-    },
-    btnDisabled: { opacity: 0.45 },
+    actions: { marginTop: 24 },
   });
 
 export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfirm }) => {
@@ -211,29 +185,12 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
 
           {!!error && <ThemedText style={styles.error}>{error}</ThemedText>}
 
-          <View style={styles.actions}>
-            <Pressable
-              onPress={handleCancel}
-              disabled={busy}
-              style={[styles.btn, styles.btnGhost, busy && styles.btnDisabled]}
-              accessibilityRole="button"
-            >
-              <ThemedText style={styles.btnGhostText}>Cancel</ThemedText>
-            </Pressable>
-
-            <Pressable
-              onPress={handleConfirm}
-              disabled={!armed}
-              style={[styles.btn, styles.btnDanger, !armed && styles.btnDisabled]}
-              accessibilityRole="button"
-            >
-              {busy ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <ThemedText style={styles.btnDangerText}>Delete account</ThemedText>
-              )}
-            </Pressable>
-          </View>
+          <ButtonRow style={styles.actions}>
+            <Button variant="outlined" onPress={handleCancel} disabled={busy}>Cancel</Button>
+            <Button variant="danger" onPress={handleConfirm} disabled={!armed} loading={busy}>
+              Delete account
+            </Button>
+          </ButtonRow>
         </View>
       </View>
     </Modal>

@@ -1,8 +1,8 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import TestRenderer, { act, type ReactTestRenderer } from 'react-test-renderer';
 import { LIGHT_TOKENS } from '@/theme/colors';
-import { Button, type ButtonSize } from '../button';
+import { Button, ButtonRow, type ButtonSize } from '../button';
 
 jest.mock('@/providers/theme-context', () => ({ useTheme: () => ({ isDark: false }) }));
 
@@ -52,6 +52,19 @@ describe('Button', () => {
     expect(renderer.root.findAllByType(ActivityIndicator)).toHaveLength(1);
     expect(touchable(renderer).props.disabled).toBe(true);
     expect(renderer.root.findByType(Text).props.children).toBe('Pay');
+  });
+
+  it('ButtonRow shares the width equally and skips a button left out by a condition', () => {
+    const showSettings = false;
+    const renderer = render(
+      <ButtonRow>
+        {showSettings && <Button variant="outlined">Open Settings</Button>}
+        <Button>Done</Button>
+        <Button variant="outlined">Cancel</Button>
+      </ButtonRow>,
+    );
+    const slots = renderer.root.findAll((node) => StyleSheet.flatten(node.props.style)?.flex === 1 && node.type === View);
+    expect(slots).toHaveLength(2);
   });
 
   it('blocks presses and dims when disabled', () => {

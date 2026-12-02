@@ -1,6 +1,7 @@
 import React from "react";
-import { ActivityIndicator, StyleSheet, View, TouchableOpacity } from "react-native";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { ThemedText } from "@/components/themed-text";
+import { Button } from "./button";
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 
@@ -34,24 +35,8 @@ const styles = StyleSheet.create({
     lineHeight: 20,
     marginBottom: 24,
   },
-  button: {
-    borderRadius: 30,
-    paddingVertical: 12,
-    paddingHorizontal: 40,
-    alignItems: "center",
+  retryButton: {
     marginBottom: 12,
-  },
-  buttonText: {
-    fontSize: 16,
-    fontWeight: "600",
-  },
-  continueButton: {
-    paddingVertical: 8,
-    alignItems: "center",
-  },
-  continueButtonText: {
-    fontSize: 14,
-    fontWeight: "500",
   },
 });
 
@@ -81,21 +66,10 @@ const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
             Check your connection and try again.
           </ThemedText>
           {onRetry && (
-            <TouchableOpacity
-              style={[styles.button, { backgroundColor: colors.primary }]}
-              onPress={onRetry}
-            >
-              <ThemedText style={[styles.buttonText, { color: colors.primaryForeground }]}>
-                Retry
-              </ThemedText>
-            </TouchableOpacity>
+            <Button onPress={onRetry} style={styles.retryButton}>Retry</Button>
           )}
           {onContinue && (
-            <TouchableOpacity style={styles.continueButton} onPress={onContinue}>
-              <ThemedText style={[styles.continueButtonText, { color: colors.primary }]}>
-                Continue Anyway
-              </ThemedText>
-            </TouchableOpacity>
+            <Button variant="outlined" onPress={onContinue}>Continue Anyway</Button>
           )}
         </View>
       ) : (

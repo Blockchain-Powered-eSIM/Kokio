@@ -1,8 +1,8 @@
 import React from "react";
-import { Modal, View, TouchableOpacity, StyleSheet } from "react-native";
+import { Modal, View, StyleSheet } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
-import { useColors } from "@/hooks/use-colors";
+import { Button } from "./button";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 
@@ -41,16 +41,8 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     textAlign: "center",
     marginBottom: 12,
   },
-  singleButton: {
-    alignSelf: "stretch",
-    borderRadius: 25,
-    paddingVertical: 14,
-    alignItems: "center",
+  button: {
     marginTop: 20,
-  },
-  singleButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
   },
 });
 
@@ -59,7 +51,6 @@ const createStyles = (colors: Palette) => StyleSheet.create({
 // too, instead of a full-screen takeover.
 const SignupRequiredModal: React.FC<SignupRequiredModalProps> = ({ visible, onRelaunch }) => {
   const styles = useThemedStyles(createStyles);
-  const colors = useColors();
 
   return (
     <Modal
@@ -76,14 +67,9 @@ const SignupRequiredModal: React.FC<SignupRequiredModalProps> = ({ visible, onRe
               <ThemedText bold style={styles.errorTitle}>
                 Please sign-up to proceed
               </ThemedText>
-              <TouchableOpacity
-                style={[styles.singleButton, { backgroundColor: colors.primary }]}
-                onPress={onRelaunch}
-              >
-                <ThemedText style={[styles.singleButtonText, { color: colors.cardForeground }]}>
-                  Let&apos;s go
-                </ThemedText>
-              </TouchableOpacity>
+              <Button onPress={onRelaunch} style={styles.button}>
+                Let&apos;s go
+              </Button>
             </View>
           </View>
         </View>

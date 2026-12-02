@@ -110,7 +110,7 @@ const ContactsScreen = () => {
         body={text.body}
         primaryLabel="Delete"
         secondaryLabel="Cancel"
-        primaryColor={colors.destructive}
+        primaryVariant="danger"
         loading={isDeleting}
         onPrimary={handleDelete}
         onSecondary={() => setIsConfirming(false)}

@@ -1,15 +1,14 @@
 import React, { useCallback, useEffect } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   Image,
-  TouchableOpacity,
   BackHandler,
   Platform,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { ThemedText } from "@/components/themed-text";
+import { Button } from "@/components/ui/button";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { openAppSettings } from "./open-app-settings";
@@ -54,33 +53,11 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     marginTop: 46,
     marginBottom: 40,
   },
-  primaryButton: {
-    backgroundColor: colors.card,
-    borderRadius: 30,
-    alignSelf: "stretch",
+  button: {
     marginHorizontal: 56,
+  },
+  firstButton: {
     marginBottom: 16,
-    alignItems: "center",
-    paddingVertical: 11,
-  },
-  primaryButtonText: {
-    color: colors.cardForeground,
-    fontSize: 16,
-    fontFamily: "Lexend",
-  },
-  secondaryButton: {
-    borderColor: colors.card,
-    borderWidth: 2,
-    borderRadius: 30,
-    paddingVertical: 11,
-    alignSelf: "stretch",
-    marginHorizontal: 56,
-    alignItems: "center",
-  },
-  secondaryButtonText: {
-    color: colors.card,
-    fontSize: 16,
-    fontFamily: "Lexend",
   },
 });
 
@@ -125,13 +102,8 @@ const WelcomeBackScreen: React.FC = () => {
         resizeMode="contain"
       />
 
-      <TouchableOpacity style={styles.primaryButton} onPress={handleLetsGo}>
-        <Text style={styles.primaryButtonText}>Let&apos;s go!</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.secondaryButton} onPress={openAppSettings}>
-        <Text style={styles.secondaryButtonText}>Open Settings</Text>
-      </TouchableOpacity>
+      <Button onPress={handleLetsGo} style={[styles.button, styles.firstButton]}>Let&apos;s go!</Button>
+      <Button variant="outlined" onPress={openAppSettings} style={styles.button}>Open Settings</Button>
     </View>
   );
 };

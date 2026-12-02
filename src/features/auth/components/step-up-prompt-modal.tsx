@@ -2,7 +2,6 @@ import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Modal,
-  Pressable,
   StyleSheet,
   Text,
   View,
@@ -13,6 +12,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 import type { Palette } from "@/theme/colors";
 import { PASSKEY_LABEL } from "@/lib/constants/app";
+import { Button, ButtonRow } from "@/components/ui/button";
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   overlay: {
@@ -60,8 +60,6 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     justifyContent: "center",
     gap: 10,
     paddingVertical: 20,
-    borderTopWidth: 1,
-    borderTopColor: colors.muted,
     marginTop: 4,
   },
   loadingText: {
@@ -70,32 +68,8 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     fontFamily: "Lexend-Light",
   },
   buttonRow: {
-    flexDirection: "row",
-    borderTopWidth: 1,
-    borderTopColor: colors.muted,
     marginTop: 4,
-  },
-  cancelBtn: {
-    flex: 1,
-    paddingVertical: 16,
-    alignItems: "center",
-    borderRightWidth: 1,
-    borderRightColor: colors.muted,
-  },
-  cancelText: {
-    color: colors.foreground,
-    fontSize: 16,
-    fontFamily: "Lexend-Light",
-  },
-  confirmBtn: {
-    flex: 1,
-    paddingVertical: 16,
-    alignItems: "center",
-  },
-  confirmText: {
-    color: colors.highlight,
-    fontSize: 16,
-    fontFamily: "Lexend-SemiBold",
+    padding: 16,
   },
 });
 
@@ -169,27 +143,14 @@ export function StepUpPromptModal() {
               <Text style={[styles.loadingText, !isDark && { color: colors.text }]}>Confirming…</Text>
             </View>
           ) : (
-            <View style={styles.buttonRow}>
-              <Pressable
-                style={styles.cancelBtn}
-                onPress={handleCancel}
-                accessibilityLabel="Cancel identity confirmation"
-                accessibilityRole="button"
-              >
-                <Text style={[styles.cancelText, !isDark && { color: colors.text }]}>Cancel</Text>
-              </Pressable>
-
-              <Pressable
-                style={styles.confirmBtn}
-                onPress={handleConfirm}
-                accessibilityLabel={`Confirm with ${PASSKEY_LABEL}`}
-                accessibilityRole="button"
-              >
-                <Text style={styles.confirmText}>
-                  {stepUpError ? "Retry" : "Confirm"}
-                </Text>
-              </Pressable>
-            </View>
+            <ButtonRow style={styles.buttonRow}>
+              <Button variant="outlined" onPress={handleCancel} accessibilityLabel="Cancel identity confirmation">
+                Cancel
+              </Button>
+              <Button onPress={handleConfirm} accessibilityLabel={`Confirm with ${PASSKEY_LABEL}`}>
+                {stepUpError ? "Retry" : "Confirm"}
+              </Button>
+            </ButtonRow>
           )}
         </View>
       </View>

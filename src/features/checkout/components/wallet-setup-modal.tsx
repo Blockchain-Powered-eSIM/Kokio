@@ -11,7 +11,7 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Updates from "expo-updates";
 import { ThemedText } from "@/components/themed-text";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonRow } from "@/components/ui/button";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
@@ -61,14 +61,8 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     paddingHorizontal: 48,
   },
   buttonContainer: {
-    flexDirection: "row",
-    gap: 12,
     marginTop: 28,
     padding: 16,
-  },
-  // Two buttons share the row equally.
-  halfButton: {
-    flex: 1,
   },
   loadingContainer: {
     paddingBottom: 16,
@@ -181,10 +175,10 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
         Press &quot;Continue&quot; to set up your Kokio wallet.
       </Text>
 
-      <View style={styles.buttonContainer}>
-        <Button variant="outlined" onPress={handleClose} style={styles.halfButton}>Later</Button>
-        <Button onPress={handleContinue} style={styles.halfButton}>Continue</Button>
-      </View>
+      <ButtonRow style={styles.buttonContainer}>
+        <Button variant="outlined" onPress={handleClose}>Later</Button>
+        <Button onPress={handleContinue}>Continue</Button>
+      </ButtonRow>
     </>
   );
 
@@ -214,10 +208,10 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
         </Text>
       </View>
 
-      <View style={styles.buttonContainer}>
-        <Button variant="outlined" onPress={handleClose} style={styles.halfButton}>Cancel</Button>
-        <Button onPress={handleContinue} style={styles.halfButton}>Retry</Button>
-      </View>
+      <ButtonRow style={styles.buttonContainer}>
+        <Button variant="outlined" onPress={handleClose}>Cancel</Button>
+        <Button onPress={handleContinue}>Retry</Button>
+      </ButtonRow>
     </>
   );
 
@@ -240,9 +234,9 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
       <Text style={[styles.errorDescription, { color: foregroundColor }]}>
         This can take a few minutes to complete on-chain. Feel free to keep browsing, we will let you know once it is ready.
       </Text>
-      <View style={[styles.buttonContainer, { marginTop: 20 }]}>
-        <Button onPress={handleSubmittedDone} style={styles.halfButton}>Got it</Button>
-      </View>
+      <ButtonRow style={[styles.buttonContainer, { marginTop: 20 }]}>
+        <Button onPress={handleSubmittedDone}>Got it</Button>
+      </ButtonRow>
     </View>
   );
 

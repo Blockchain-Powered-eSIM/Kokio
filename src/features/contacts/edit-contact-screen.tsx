@@ -210,7 +210,7 @@ const EditContact = () => {
                             body={deleteText.body}
                             primaryLabel="Delete"
                             secondaryLabel="Cancel"
-                            primaryColor={colors.destructive}
+                            primaryVariant="danger"
                             loading={isDeleting}
                             onPrimary={handleDelete}
                             onSecondary={() => setIsConfirmingDelete(false)}

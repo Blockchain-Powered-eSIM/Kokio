@@ -1,10 +1,11 @@
 import React from "react";
-import { ActivityIndicator, Modal, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Modal, StyleSheet, Text, View } from "react-native";
 
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
+import { Button, ButtonRow } from "./button";
 
 interface ConfirmModalProps {
   visible: boolean;
@@ -15,7 +16,8 @@ interface ConfirmModalProps {
   onPrimary: () => void;
   onSecondary: () => void;
   onRequestClose?: () => void;
-  primaryColor?: string;
+  /** `danger` for an action that deletes or cancels something. Defaults to the normal filled button. */
+  primaryVariant?: "filled" | "danger";
   loading?: boolean;
   children?: React.ReactNode;
 }
@@ -48,42 +50,20 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     lineHeight: 20,
     paddingHorizontal: 32,
   },
-  buttonContainer: {
-    flexDirection: "row",
-    borderTopWidth: 1,
+  buttonRow: {
     marginTop: 28,
-  },
-  secondaryButton: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderRightWidth: 1,
-  },
-  secondaryButtonText: {
-    fontSize: 16,
-    fontWeight: "400",
-  },
-  primaryButton: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: "center",
-  },
-  primaryButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
+    padding: 16,
   },
 });
 
 export function ConfirmModal({
   visible, title, body, primaryLabel, secondaryLabel,
-  onPrimary, onSecondary, onRequestClose, primaryColor, loading, children,
+  onPrimary, onSecondary, onRequestClose, primaryVariant = "filled", loading, children,
 }: ConfirmModalProps) {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const textColor = useThemeColor({}, "text");
   const foregroundColor = useThemeColor({}, "foreground");
-  const mutedColor = useThemeColor({}, "muted");
-  const accentColor = primaryColor ?? colors.primary;
 
   return (
     <Modal
@@ -100,28 +80,10 @@ export function ConfirmModal({
             <Text style={[styles.title, { color: textColor }]}>{title}</Text>
             <Text style={[styles.body, { color: foregroundColor }]}>{body}</Text>
             {children}
-            <View style={[styles.buttonContainer, { borderTopColor: mutedColor }]}>
-              <TouchableOpacity
-                style={[styles.secondaryButton, { borderRightColor: mutedColor }]}
-                onPress={onSecondary}
-                disabled={loading}
-                accessibilityRole="button"
-              >
-                <Text style={[styles.secondaryButtonText, { color: foregroundColor }]}>{secondaryLabel}</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.primaryButton}
-                onPress={onPrimary}
-                disabled={loading}
-                accessibilityRole="button"
-              >
-                {loading ? (
-                  <ActivityIndicator size="small" color={accentColor} />
-                ) : (
-                  <Text style={[styles.primaryButtonText, { color: accentColor }]}>{primaryLabel}</Text>
-                )}
-              </TouchableOpacity>
-            </View>
+            <ButtonRow style={styles.buttonRow}>
+              <Button variant="outlined" onPress={onSecondary} disabled={loading}>{secondaryLabel}</Button>
+              <Button variant={primaryVariant} onPress={onPrimary} loading={loading}>{primaryLabel}</Button>
+            </ButtonRow>
           </View>
         </View>
       </View>

@@ -1,15 +1,14 @@
 import React, { useCallback } from "react";
 import {
   View,
-  Text,
   StyleSheet,
   Image,
-  TouchableOpacity,
 } from "react-native";
 import { useRouter } from "expo-router";
 import _isNull from "lodash/isNull";
 import NetInfo from "@react-native-community/netinfo";
 import { ThemedText } from "@/components/themed-text";
+import { Button } from "@/components/ui/button";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { useToast } from "@/providers/toast-context";
@@ -48,33 +47,11 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     marginTop: 46,
     marginBottom: 40,
   },
-  retryButton: {
-    backgroundColor: colors.card,
-    borderRadius: 30,
-    alignSelf: "stretch",
+  button: {
     marginHorizontal: 56,
+  },
+  firstButton: {
     marginBottom: 16,
-    alignItems: "center",
-    paddingVertical: 11,
-  },
-  retryButtonText: {
-    color: colors.cardForeground,
-    fontSize: 16,
-    fontFamily: "Lexend",
-  },
-  continueButton: {
-    borderColor: colors.card,
-    borderWidth: 2,
-    borderRadius: 30,
-    paddingVertical: 11,
-    alignSelf: "stretch",
-    marginHorizontal: 56,
-    alignItems: "center",
-  },
-  continueButtonText: {
-    color: colors.card,
-    fontSize: 16,
-    fontFamily: "Lexend",
   },
 });
 
@@ -128,13 +105,8 @@ const OfflineScreen: React.FC = () => {
         resizeMode="contain"
       />
 
-      <TouchableOpacity style={styles.retryButton} onPress={handleRetry}>
-        <Text style={styles.retryButtonText}>Retry Connection</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity style={styles.continueButton} onPress={handleContinue}>
-        <Text style={styles.continueButtonText}>Continue to App</Text>
-      </TouchableOpacity>
+      <Button onPress={handleRetry} style={[styles.button, styles.firstButton]}>Retry Connection</Button>
+      <Button variant="outlined" onPress={handleContinue} style={styles.button}>Continue to App</Button>
     </View>
   );
 };

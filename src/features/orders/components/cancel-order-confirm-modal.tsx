@@ -43,7 +43,7 @@ export function CancelOrderConfirmModal({
       }
       secondaryLabel="Keep order"
       primaryLabel={isConfirm ? "Cancel order" : "Hide from list"}
-      primaryColor={colors.destructive}
+      primaryVariant="danger"
       onSecondary={onKeep}
       onPrimary={isConfirm ? onConfirm : onHide}
       onRequestClose={onKeep}
