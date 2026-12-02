@@ -181,7 +181,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
             >
               {walletDeploymentError}
             </ThemedText>
-            <Button onCard onPress={onSetupWallet} accessibilityLabel="Try creating wallet again">Try again</Button>
+            <Button size="medium" onCard onPress={onSetupWallet} accessibilityLabel="Try creating wallet again">Try again</Button>
           </>
         ) : (
           <>
