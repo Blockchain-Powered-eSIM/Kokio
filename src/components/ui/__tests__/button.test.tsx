@@ -37,6 +37,9 @@ describe('Button', () => {
     expect(touchableStyle(render(<Button>Pay</Button>)).backgroundColor).toBe(LIGHT_TOKENS.ctaBackground);
     expect(touchableStyle(render(<Button variant="outlined">Pay</Button>)).backgroundColor).toBe('transparent');
     expect(touchableStyle(render(<Button variant="danger">Delete</Button>)).backgroundColor).toBe(LIGHT_TOKENS.destructive);
+    const dangerOutline = touchableStyle(render(<Button variant="danger-outline">Delete</Button>));
+    expect(dangerOutline.backgroundColor).toBe('transparent');
+    expect(dangerOutline.borderColor).toBe(LIGHT_TOKENS.destructive);
     expect(touchableStyle(render(<Button variant="commit">Pay</Button>)).backgroundColor).toBe(LIGHT_TOKENS.commitButton);
   });
 

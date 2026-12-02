@@ -208,10 +208,10 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
 
           {!!error && <ThemedText style={styles.error}>{error}</ThemedText>}
 
-          {/* Stacked so the full label fits. The safe choice comes first and filled; Delete stays red. */}
+          {/* Stacked so the full label fits. The safe choice is first and filled; Delete is outlined in red. */}
           <View style={styles.actions}>
             <Button onPress={handleCancel} disabled={busy}>Cancel</Button>
-            <Button variant="danger" onPress={handleConfirm} disabled={!armed} loading={busy}>
+            <Button variant="danger-outline" onPress={handleConfirm} disabled={!armed} loading={busy}>
               Delete account
             </Button>
           </View>
