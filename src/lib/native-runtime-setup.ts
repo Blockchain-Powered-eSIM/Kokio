@@ -1,7 +1,6 @@
-// React Native has no TextDecoder (viem needs it), and its built-in URL is a partial parser;
-// the auth and HTTP clients build DPoP proofs from URL origins, so use the full implementation.
+// React Native has no TextDecoder (viem needs it). URL and URLSearchParams need no polyfill: Expo's
+// runtime installs a full WHATWG version, which the auth and HTTP clients rely on for DPoP URL origins.
 import "fast-text-encoding";
-import "react-native-url-polyfill/auto";
 import { install as installQuickCrypto } from "react-native-quick-crypto";
 
 // index.js is not used when "main" = "expo-router/entry", so native shims
