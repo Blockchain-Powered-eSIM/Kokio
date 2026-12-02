@@ -1,6 +1,8 @@
 // Every SecureStore and AsyncStorage key the app uses, in one place.
 // Do not change a value: each one names data already saved on users' phones.
 
+import * as SecureStore from 'expo-secure-store';
+
 // SecureStore (Keychain / Keystore)
 export const ACCOUNT_DELETED_KEY = 'kokio.account.deleted';
 export const AUTH_TOKENS_KEY = 'kokio.auth.tokens';
@@ -16,6 +18,14 @@ export const PUBLIC_KEY_Y_KEY = 'publicKeyY';
 export const RAW_SALT_KEY = 'rawSalt';
 export const USED_TXN_HASHES_KEY = 'usedTxnHashes';
 export const WELCOME_BACK_SEEN_KEY = 'kokioWelcomeBackSeen';
+
+/**
+ * For what proves the sign-in belongs to this phone (the DPoP key and the tokens bound to it).
+ * iOS leaves such items out of backups, so they cannot move to another phone. Android keys never leave the device.
+ */
+export const THIS_DEVICE_ONLY: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+};
 
 export const userDataKey = (deviceUID: string): string => `userData-${deviceUID}`;
 export const userWalletKey = (deviceUID: string): string => `userWallet-${deviceUID}`;

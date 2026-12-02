@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { decodeJwt } from 'jose';
-import { AUTH_TOKENS_KEY } from '@/lib/storage/keys';
+import { AUTH_TOKENS_KEY, THIS_DEVICE_ONLY } from '@/lib/storage/keys';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -24,8 +24,9 @@ export type IdTokenClaims = {
 
 // ─── Persistence helpers ──────────────────────────────────────────────────────
 
+// Every refresh saves again, so tokens saved by an older build move over on their own.
 export async function saveTokens(bundle: TokenBundle): Promise<void> {
-  await SecureStore.setItemAsync(AUTH_TOKENS_KEY, JSON.stringify(bundle));
+  await SecureStore.setItemAsync(AUTH_TOKENS_KEY, JSON.stringify(bundle), THIS_DEVICE_ONLY);
 }
 
 export async function loadTokens(): Promise<TokenBundle | null> {

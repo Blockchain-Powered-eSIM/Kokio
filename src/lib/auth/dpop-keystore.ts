@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { generateKeyPair, exportJWK, importJWK, calculateJwkThumbprint } from 'jose';
 import type { JWK } from 'jose';
-import { DPOP_PRIVATE_KEY_KEY, DPOP_PUBLIC_KEY_KEY } from '@/lib/storage/keys';
+import { DPOP_PRIVATE_KEY_KEY, DPOP_PUBLIC_KEY_KEY, THIS_DEVICE_ONLY } from '@/lib/storage/keys';
 
 export type DpopKeyPair = {
   privateKey: CryptoKey;
@@ -16,6 +16,13 @@ let _memo: DpopKeyPair | null = null;
 // so generateKeyPair is called exactly once even if getDpopKeyPair is awaited in parallel.
 let _inFlight: Promise<DpopKeyPair> | null = null;
 
+function _save(privateJwk: string, publicJwk: string): Promise<unknown> {
+  return Promise.all([
+    SecureStore.setItemAsync(DPOP_PRIVATE_KEY_KEY, privateJwk, THIS_DEVICE_ONLY),
+    SecureStore.setItemAsync(DPOP_PUBLIC_KEY_KEY, publicJwk, THIS_DEVICE_ONLY),
+  ]);
+}
+
 async function _loadOrGenerate(): Promise<DpopKeyPair> {
   const [rawPrivate, rawPublic] = await Promise.all([
     SecureStore.getItemAsync(DPOP_PRIVATE_KEY_KEY),
@@ -23,6 +30,9 @@ async function _loadOrGenerate(): Promise<DpopKeyPair> {
   ]);
 
   if (rawPrivate && rawPublic) {
+    // A key saved by an older build could still go into a backup. Saving it again moves it to this-device-only.
+    // Once per launch: the keychain cannot be asked which setting an item has.
+    await _save(rawPrivate, rawPublic).catch(() => {});
     const privateJwk: JWK = JSON.parse(rawPrivate);
     const publicJwk: JWK  = JSON.parse(rawPublic);
     const privateKey = await importJWK(privateJwk, 'ES256') as CryptoKey;
@@ -36,10 +46,7 @@ async function _loadOrGenerate(): Promise<DpopKeyPair> {
     exportJWK(publicKey),
   ]);
 
-  await Promise.all([
-    SecureStore.setItemAsync(DPOP_PRIVATE_KEY_KEY, JSON.stringify(privateJwk)),
-    SecureStore.setItemAsync(DPOP_PUBLIC_KEY_KEY,  JSON.stringify(publicJwk)),
-  ]);
+  await _save(JSON.stringify(privateJwk), JSON.stringify(publicJwk));
 
   const jkt = await calculateJwkThumbprint(publicJwk, 'sha256');
   return { privateKey: privateKey as CryptoKey, publicJwk, jkt };

@@ -22,6 +22,7 @@ const mockKeyCount = { value: 0 };
 // ─── expo-secure-store mock ──────────────────────────────────────────────────
 
 jest.mock('expo-secure-store', () => ({
+  WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'WHEN_UNLOCKED_THIS_DEVICE_ONLY',
   getItemAsync:    jest.fn((key: string)                => Promise.resolve(mockStore[key] ?? null)),
   setItemAsync:    jest.fn((key: string, val: string)   => { mockStore[key] = val; return Promise.resolve(); }),
   deleteItemAsync: jest.fn((key: string)                => { delete mockStore[key]; return Promise.resolve(); }),
@@ -103,19 +104,38 @@ describe('getDpopKeyPair', () => {
     expect(jose.generateKeyPair).toHaveBeenCalledTimes(1);
   });
 
-  it('persists the key pair to SecureStore on first call', async () => {
+  it('persists the key pair to SecureStore on first call, kept out of backups', async () => {
     const { getDpopKeyPair } = freshModule();
     const SecureStore = require('expo-secure-store');
+    const thisDeviceOnly = { keychainAccessible: 'WHEN_UNLOCKED_THIS_DEVICE_ONLY' };
 
     await getDpopKeyPair();
 
     expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
       'kokio.dpop.privateKey',
-      expect.stringContaining('"kty"')
+      expect.stringContaining('"kty"'),
+      thisDeviceOnly,
     );
     expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
       'kokio.dpop.publicKey',
-      expect.stringContaining('"kty"')
+      expect.stringContaining('"kty"'),
+      thisDeviceOnly,
+    );
+  });
+
+  it('saves a key from an older build again as this-device-only, without changing it', async () => {
+    const { jkt: first } = await freshModule().getDpopKeyPair();
+    jest.resetModules();
+    const SecureStore = require('expo-secure-store');
+    SecureStore.setItemAsync.mockClear();
+
+    const { jkt: second } = await freshModule().getDpopKeyPair();
+
+    expect(second).toBe(first);
+    expect(SecureStore.setItemAsync).toHaveBeenCalledWith(
+      'kokio.dpop.privateKey',
+      expect.any(String),
+      { keychainAccessible: 'WHEN_UNLOCKED_THIS_DEVICE_ONLY' },
     );
   });
 });
