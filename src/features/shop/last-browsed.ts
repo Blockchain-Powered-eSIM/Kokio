@@ -93,14 +93,18 @@ export function useLastBrowsed(lastPurchaseAt: number | undefined): LastBrowsed 
 }
 
 /**
- * Saves a plan list once, when its plans first load. A refetch after the user went on to
- * checkout must not replace that plan with the list.
+ * Saves a plan list once each time it is shown, when its plans load. A refetch after the user
+ * went on to checkout must not replace that plan with the list. Pass no code while it is hidden.
  */
 export function useSaveBrowsedPlans(code: string | undefined, plans: CataloguePlan[] | undefined): void {
   const savedCode = useRef<string | null>(null);
   useEffect(() => {
+    if (!code) {
+      savedCode.current = null;
+      return;
+    }
     const first = plans?.[0];
-    if (!code || !plans || !first?.serviceRegionName || savedCode.current === code) return;
+    if (!plans || !first?.serviceRegionName || savedCode.current === code) return;
     savedCode.current = code;
     void saveLastBrowsed({
       kind: 'plans',

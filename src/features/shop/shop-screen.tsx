@@ -28,10 +28,11 @@ const TOP_TAB_ROUTES = [
   { key: "Custom", title: "Special" },
 ];
 
-const renderScene = SceneMap({
+const GLOBAL_TAB_INDEX = TOP_TAB_ROUTES.findIndex((route) => route.key === "Global");
+
+const renderOtherScene = SceneMap({
   Countries,
   Regions,
-  Global,
   Custom,
 });
 
@@ -43,7 +44,10 @@ const TabsNavigator = () => {
   return (
     <TabView
       navigationState={{ index, routes: TOP_TAB_ROUTES }}
-      renderScene={renderScene}
+      // Every tab is rendered up front, so Global is told when it is the one on screen.
+      renderScene={(props) =>
+        props.route.key === "Global" ? <Global isActive={index === GLOBAL_TAB_INDEX} /> : renderOtherScene(props)
+      }
       onIndexChange={setIndex}
       initialLayout={{ width: layout.width }}
       renderTabBar={(props) => <TabBar {...props} />}
