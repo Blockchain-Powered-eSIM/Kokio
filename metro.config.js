@@ -19,6 +19,11 @@ const ALIASES = {
   "viem/account-abstraction": path.resolve(projectRoot, "node_modules/viem/_esm/account-abstraction/index.js"),
   // Only needed for SVG logos inside QR codes, which the app does not use (about 520 KB of CSS parser).
   "react-native-svg/css": path.resolve(projectRoot, "src/lib/shims/react-native-svg-css.ts"),
+  // Seed-phrase wordlists viem and ox load but the passkey-only app never uses (about 250 KB).
+  ...Object.fromEntries(
+    ["czech", "french", "italian", "japanese", "korean", "portuguese", "simplified-chinese", "spanish", "traditional-chinese"]
+      .map((language) => [`@scure/bip39/wordlists/${language}`, path.resolve(projectRoot, "src/lib/shims/bip39-wordlists.ts")]),
+  ),
 };
 
 /** @type {import('expo/metro-config').MetroConfig} */
