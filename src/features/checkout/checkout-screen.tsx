@@ -14,7 +14,7 @@ import { useTheme } from "@/providers/theme-context";
 import { useCreditBalance, heldCreditCents } from "@/features/referral/hooks/use-credit-history";
 import { ThemedText } from "@/components/themed-text";
 import { BottomActionBar } from "@/components/ui/bottom-action-bar";
-import DetailItem from "@/components/ui/detail-item";
+import { Button } from "@/components/ui/button";
 import Checkbox from "@/components/ui/checkbox";
 import { Esim } from "@/components/ui/esim-item";
 import { TokenPickerSheet } from "@/features/wallet/components/token-picker-sheet";
@@ -346,22 +346,9 @@ const Checkout = () => {
             <Ionicons name="bulb-outline" size={19} color={colors.primary} />
           </TouchableOpacity>
         </View>
-        <TouchableOpacity
-          key={`total-checkout-${canCheckout}`}
-          style={!canCheckout && { opacity: 0.5 }}
-          onPress={canCheckout ? handleCheckoutPress : undefined}
-          disabled={!canCheckout}
-          accessibilityRole="button"
-          accessibilityLabel={`Pay ${payLabel} USD`}
-          accessibilityState={{ disabled: !canCheckout }}
-        >
-          <DetailItem
-            prefix="Pay "
-            value={payLabel}
-            suffix="USD"
-            containerStyles={[styles.checkoutButton, { backgroundColor: colors.payButton }]}
-          />
-        </TouchableOpacity>
+        <Button variant="pay" onPress={handleCheckoutPress} disabled={!canCheckout}>
+          {`Pay ${payLabel} USD`}
+        </Button>
       </BottomActionBar>
 
       {isCheckoutLoading && !!submit.loadingMessage && (

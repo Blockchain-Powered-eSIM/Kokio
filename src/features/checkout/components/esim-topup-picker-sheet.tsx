@@ -4,6 +4,7 @@ import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from "@gorhom/b
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { ThemedText } from "@/components/themed-text";
+import { Button } from "@/components/ui/button";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
 import { useColors } from "@/hooks/use-colors";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
@@ -99,23 +100,14 @@ export const EsimTopupPickerSheet = forwardRef<BottomSheet, EsimTopupPickerSheet
             </ThemedText>
           }
           ListFooterComponent={
-            <Pressable
+            <Button
+              variant="outlined"
               onPress={onBuyNew}
-              accessibilityRole="button"
               accessibilityLabel="Buy a new eSIM instead of topping up"
-              style={{
-                marginTop: 4,
-                paddingVertical: 14,
-                borderRadius: 14,
-                alignItems: "center",
-                borderWidth: 1,
-                borderColor: colors.primary,
-              }}
+              style={{ marginTop: 4 }}
             >
-              <ThemedText lightColor={colors.primary} darkColor={colors.primary} bold>
-                Buy a new eSIM
-              </ThemedText>
-            </Pressable>
+              Buy a new eSIM
+            </Button>
           }
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: bottomInset + 16 }}
         />

@@ -2,7 +2,6 @@ import React, { useState, useCallback } from "react";
 import {
   View,
   StyleSheet,
-  TouchableOpacity,
   Modal,
   Text,
   ActivityIndicator,
@@ -12,6 +11,7 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Updates from "expo-updates";
 import { ThemedText } from "@/components/themed-text";
+import { Button } from "@/components/ui/button";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
@@ -62,27 +62,13 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   buttonContainer: {
     flexDirection: "row",
-    borderTopWidth: 1,
+    gap: 12,
     marginTop: 28,
+    padding: 16,
   },
-  laterButton: {
+  // Two buttons share the row equally.
+  halfButton: {
     flex: 1,
-    paddingVertical: 12,
-    alignItems: "center",
-    borderRightWidth: 1,
-  },
-  laterButtonText: {
-    fontSize: 16,
-    fontWeight: "400",
-  },
-  continueButton: {
-    flex: 1,
-    paddingVertical: 12,
-    alignItems: "center",
-  },
-  continueButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
   },
   loadingContainer: {
     paddingBottom: 16,
@@ -133,7 +119,6 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
   const { showMessage } = useToast();
   const textColor = useThemeColor({}, "text");
   const foregroundColor = useThemeColor({}, "foreground");
-  const mutedColor = useThemeColor({}, "muted");
 
   const handleContinue = useCallback(async () => {
     setIsLoading(true);
@@ -196,17 +181,9 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
         Press &quot;Continue&quot; to set up your Kokio wallet.
       </Text>
 
-      <View style={[styles.buttonContainer, { borderTopColor: mutedColor }]}>
-        <TouchableOpacity style={[styles.laterButton, { borderRightColor: mutedColor }]} onPress={handleClose}>
-          <Text style={[styles.laterButtonText, { color: foregroundColor }]}>Later</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.continueButton}
-          onPress={handleContinue}
-        >
-          <Text style={[styles.continueButtonText, { color: colors.primary }]}>Continue</Text>
-        </TouchableOpacity>
+      <View style={styles.buttonContainer}>
+        <Button variant="outlined" onPress={handleClose} style={styles.halfButton}>Later</Button>
+        <Button onPress={handleContinue} style={styles.halfButton}>Continue</Button>
       </View>
     </>
   );
@@ -237,17 +214,9 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
         </Text>
       </View>
 
-      <View style={[styles.buttonContainer, { borderTopColor: mutedColor }]}>
-        <TouchableOpacity style={[styles.laterButton, { borderRightColor: mutedColor }]} onPress={handleClose}>
-          <Text style={[styles.laterButtonText, { color: foregroundColor }]}>Cancel</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={styles.continueButton}
-          onPress={handleContinue}
-        >
-          <Text style={[styles.continueButtonText, { color: colors.primary }]}>Retry</Text>
-        </TouchableOpacity>
+      <View style={styles.buttonContainer}>
+        <Button variant="outlined" onPress={handleClose} style={styles.halfButton}>Cancel</Button>
+        <Button onPress={handleContinue} style={styles.halfButton}>Retry</Button>
       </View>
     </>
   );
@@ -271,10 +240,8 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
       <Text style={[styles.errorDescription, { color: foregroundColor }]}>
         This can take a few minutes to complete on-chain. Feel free to keep browsing, we will let you know once it is ready.
       </Text>
-      <View style={[styles.buttonContainer, { borderTopColor: mutedColor, marginTop: 20 }]}>
-        <TouchableOpacity style={styles.continueButton} onPress={handleSubmittedDone}>
-          <Text style={[styles.continueButtonText, { color: colors.primary }]}>Got it</Text>
-        </TouchableOpacity>
+      <View style={[styles.buttonContainer, { marginTop: 20 }]}>
+        <Button onPress={handleSubmittedDone} style={styles.halfButton}>Got it</Button>
       </View>
     </View>
   );

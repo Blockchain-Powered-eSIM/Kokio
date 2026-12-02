@@ -14,7 +14,8 @@ import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
 
 export type ButtonSize = "large" | "medium" | "small";
-export type ButtonVariant = "filled" | "outlined" | "danger";
+/** `pay` is only for the checkout Pay button, so the money action has a colour of its own. */
+export type ButtonVariant = "filled" | "outlined" | "danger" | "pay";
 
 // Every button is a full capsule, so the corner radius is always half the height.
 const SIZES: Record<ButtonSize, { height: number; fontSize: number; iconSize: number; paddingHorizontal: number }> = {
@@ -33,6 +34,7 @@ function variantColors(variant: ButtonVariant, colors: Palette, onCard: boolean)
     return { background: "transparent", border: outline, content: outline };
   }
   if (variant === "danger") return { background: colors.destructive, border: colors.destructive, content: colors.destructiveForeground };
+  if (variant === "pay") return { background: colors.payButton, border: colors.payButton, content: colors.cardForeground };
   return { background: colors.ctaBackground, border: colors.ctaBackground, content: colors.ctaForeground };
 }
 

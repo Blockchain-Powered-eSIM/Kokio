@@ -8,11 +8,6 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
   container:              { flex: 1 },
   scrollContent:          { flex: 1, paddingHorizontal: 12 },
   scrollContentContainer: { paddingBottom: 20 },
-  checkoutButton: {
-    borderRadius: 32, paddingVertical: 12, flexDirection: "row",
-    alignItems: "center", justifyContent: "center",
-  },
-  checkoutButtonText: { fontSize: 16, fontWeight: "600" },
   logoImage:          { width: 24, height: 24, objectFit: "contain" },
   containerStyle:     { flex: 1, alignItems: "flex-start" },
   buttonStyle: {

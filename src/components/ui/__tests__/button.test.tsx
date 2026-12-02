@@ -37,6 +37,7 @@ describe('Button', () => {
     expect(touchableStyle(render(<Button>Pay</Button>)).backgroundColor).toBe(LIGHT_TOKENS.ctaBackground);
     expect(touchableStyle(render(<Button variant="outlined">Pay</Button>)).backgroundColor).toBe('transparent');
     expect(touchableStyle(render(<Button variant="danger">Delete</Button>)).backgroundColor).toBe(LIGHT_TOKENS.destructive);
+    expect(touchableStyle(render(<Button variant="pay">Pay</Button>)).backgroundColor).toBe(LIGHT_TOKENS.payButton);
   });
 
   it('outlines in the card text colour on a card, and in the button colour elsewhere', () => {

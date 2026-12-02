@@ -2,7 +2,6 @@ import React, { useEffect } from "react";
 import {
   View,
   StyleSheet,
-  TouchableOpacity,
   Modal,
   ActivityIndicator,
 } from "react-native";
@@ -16,6 +15,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { ThemedText } from "@/components/themed-text";
+import { Button } from "@/components/ui/button";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
@@ -97,17 +97,6 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     fontSize: 14,
     textAlign: "center",
     lineHeight: 20,
-  },
-  installButton: {
-    borderRadius: 32,
-    paddingVertical: 12,
-    paddingHorizontal: 32,
-    width: "100%",
-  },
-  installButtonText: {
-    fontSize: 16,
-    fontWeight: "600",
-    textAlign: "center",
   },
 });
 
@@ -219,14 +208,9 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   );
 
   const actionButton = (
-    <TouchableOpacity
-      style={[styles.installButton, { backgroundColor: colors.ctaBackground, marginBottom: bottomInset }]}
-      onPress={variant === "install" ? onInstallESIM : onDone}
-    >
-      <ThemedText style={[styles.installButtonText, { color: colors.ctaForeground }]}>
-        {popup.button}
-      </ThemedText>
-    </TouchableOpacity>
+    <Button onPress={variant === "install" ? onInstallESIM : onDone} style={{ marginBottom: bottomInset }}>
+      {popup.button}
+    </Button>
   );
 
   return (
