@@ -61,9 +61,6 @@ const createStyles = (colors: Palette) =>
       justifyContent: "center",
       gap: 8,
     },
-    emptyIcon: {
-      fontSize: 24,
-    },
     emptyTitle: {
       fontSize: 16,
       fontWeight: "700",
@@ -264,7 +261,7 @@ const ActiveESIMsScroll = () => {
       <View style={styles.container}>
         <Text style={[styles.title, { color: colors.text }]}>eSIMs</Text>
         <View style={[styles.emptyCard, { backgroundColor: colors.card }]}>
-          <Text style={styles.emptyIcon}>📶</Text>
+          <Ionicons name="cellular-outline" size={28} color={colors.cardForeground} />
           <Text style={[styles.emptyTitle, { color: colors.cardForeground }]}>
             No active eSIMs
           </Text>
