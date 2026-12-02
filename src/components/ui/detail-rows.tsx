@@ -127,6 +127,7 @@ export const CopyRow = ({
   displayValue,
   valueColor,
   variant = "card",
+  confirm,
 }: {
   label: string;
   value: string;
@@ -135,14 +136,20 @@ export const CopyRow = ({
   valueColor?: string;
   /** "inline" sits directly on a surface without the card's row padding. */
   variant?: "card" | "inline";
+  /** Runs before copying; nothing is copied unless it resolves true. */
+  confirm?: () => Promise<boolean>;
 }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const { copied, copy } = useCopyFeedback();
   const inline = variant === "inline";
+  const handlePress = async () => {
+    if (confirm && !(await confirm())) return;
+    copy(value);
+  };
   return (
     <TouchableOpacity
-      onPress={() => copy(value)}
+      onPress={handlePress}
       style={inline ? styles.inlineRow : styles.row}
       activeOpacity={0.7}
       accessibilityRole="button"

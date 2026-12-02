@@ -12,6 +12,7 @@ import { CopyRow } from "@/components/ui/detail-rows";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import { UsageBar } from "@/features/esim/components/usage-bar";
 import { buildLpa } from "@/features/esim/esim-install";
+import { confirmUser } from "@/lib/auth/confirm-user";
 import type { PurchasedPlan } from "@/features/esim/hooks/use-buy-again";
 import {
   esimDisplayName, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData,
@@ -135,6 +136,7 @@ export const OrderCard = ({
           displayValue="Install using this Code in SIM settings"
           valueColor={colors.cardForeground}
           variant="inline"
+          confirm={confirmUser}
         />
       ) : null}
     </>

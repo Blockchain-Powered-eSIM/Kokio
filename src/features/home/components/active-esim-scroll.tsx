@@ -18,6 +18,7 @@ import { esimDocToDisplayItem, remainingData, selectHomeEsims } from "@/features
 import { appleInstallUrl, buildLpa, openInstallation } from "@/features/esim/esim-install";
 import { UsageBar } from "@/features/esim/components/usage-bar";
 import { logger } from "@/lib/logger";
+import { confirmUser } from "@/lib/auth/confirm-user";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
@@ -141,7 +142,7 @@ const HomeEsimCard = ({
   const remaining = remainingData(doc, { usage, isLoading: usageLoading, isError: usageIsError });
 
   const handleQuickInstall = async () => {
-    if (!lpa) return;
+    if (!lpa || !(await confirmUser())) return;
     try {
       await Linking.openURL(appleInstallUrl(lpa));
     } catch (err) {

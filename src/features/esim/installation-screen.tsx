@@ -23,8 +23,14 @@ import { Theme } from "@/theme/colors";
 import { useTheme } from "@/providers/theme-context";
 import { useColors } from "@/hooks/use-colors";
 import { logger } from "@/lib/logger";
+import { LockedCode } from "./components/locked-code";
+import { useCodeUnlock } from "./hooks/use-code-unlock";
 
 type TabType = "Direct" | "QR" | "Manual";
+
+// Drawn under the blur while locked, so the real code never reaches the screen.
+const DECOY_QR = "LPA:1$locked.example$LOCKED";
+const MASKED = "••••••••••••";
 
 // Lightning bolt's natural yellow — kept fixed across light/dark theme, not tinted by theme tokens.
 const FLASH_COLOR = "#FFC107";
@@ -231,6 +237,8 @@ const EsimInstallation = () => {
   const activationCode = _get(qrDataSplit, [2]);
   const requestedTab: TabType | undefined = rawTab === "QR" ? "QR" : undefined;
   const [activeTab, setActiveTab] = useState<TabType>(requestedTab ?? "Direct");
+  // One unlock covers all three tabs.
+  const { isUnlocked, unlock } = useCodeUnlock();
 
   useEffect(() => {
     if (requestedTab) setActiveTab(requestedTab);
@@ -297,20 +305,32 @@ const EsimInstallation = () => {
           </Text>
 
           {/* QR Code */}
-          <ViewShot style={[styles.qrContainer, { backgroundColor: colors.surface }]} ref={qrViewRef}>
-            <QRCode
-              value={qrData}
-              size={200}
-              color={colors.text}
-              backgroundColor={colors.surface}
-            />
-          </ViewShot>
+          <LockedCode
+            locked={!isUnlocked}
+            onUnlock={unlock}
+            placeholder={
+              <View style={[styles.qrContainer, { backgroundColor: colors.surface }]}>
+                <QRCode value={DECOY_QR} size={200} color={colors.text} backgroundColor={colors.surface} />
+              </View>
+            }
+          >
+            <ViewShot style={[styles.qrContainer, { backgroundColor: colors.surface }]} ref={qrViewRef}>
+              <QRCode
+                value={qrData}
+                size={200}
+                color={colors.text}
+                backgroundColor={colors.surface}
+              />
+            </ViewShot>
+          </LockedCode>
 
           {/* Share Button */}
-          <TouchableOpacity style={[styles.shareButton, { borderColor: colors.muted }]} onPress={handleShareQR}>
-            <Text style={[styles.shareButtonText, { color: colors.text }]}>Share QR code</Text>
-            <Ionicons name="share-outline" size={20} color={colors.text} />
-          </TouchableOpacity>
+          {isUnlocked ? (
+            <TouchableOpacity style={[styles.shareButton, { borderColor: colors.muted }]} onPress={handleShareQR}>
+              <Text style={[styles.shareButtonText, { color: colors.text }]}>Share QR code</Text>
+              <Ionicons name="share-outline" size={20} color={colors.text} />
+            </TouchableOpacity>
+          ) : null}
 
           {/* Instructions */}
           <View style={styles.instructionsContainer}>
@@ -377,17 +397,29 @@ const EsimInstallation = () => {
 
         {/* Manual Installation Details */}
         <View style={[styles.manualDetailsCard, { backgroundColor: colors.surfaceElevated }]}>
-          <TextWithCopy
-            label="SM-DP+ ADDRESS & ACTIVATION CODE"
-            text={qrData}
-          />
+          <LockedCode
+            locked={!isUnlocked}
+            onUnlock={unlock}
+            placeholder={
+              <>
+                <TextWithCopy label="SM-DP+ ADDRESS & ACTIVATION CODE" text={`LPA:1$${MASKED}$${MASKED}`} />
+                <TextWithCopy label="SM-DP+ ADDRESS" text={MASKED} />
+                <TextWithCopy label="ACTIVATION CODE" text={MASKED} />
+              </>
+            }
+          >
+            <TextWithCopy
+              label="SM-DP+ ADDRESS & ACTIVATION CODE"
+              text={qrData}
+            />
 
-          {activationAddress && (
-            <TextWithCopy label="SM-DP+ ADDRESS" text={activationAddress} />
-          )}
-          {activationCode && (
-            <TextWithCopy label="ACTIVATION CODE" text={activationCode} />
-          )}
+            {activationAddress && (
+              <TextWithCopy label="SM-DP+ ADDRESS" text={activationAddress} />
+            )}
+            {activationCode && (
+              <TextWithCopy label="ACTIVATION CODE" text={activationCode} />
+            )}
+          </LockedCode>
 
           <View style={[styles.divider, { backgroundColor: colors.muted }]} />
 
@@ -410,6 +442,7 @@ const EsimInstallation = () => {
 
   const DirectScene = () => {
     const handleDirectInstall = useCallback(async () => {
+      if (!isUnlocked && !(await unlock())) return;
       try {
         await Linking.openURL(appleInstallationUrl);
       } catch (err) {
