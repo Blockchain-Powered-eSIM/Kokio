@@ -127,7 +127,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
             >
               Pays for eSIMs and top-ups, signed with {PASSKEY_LABEL}.
             </ThemedText>
-            <Button onCard onPress={onOpenWallet}>Open wallet</Button>
+            <Button size="medium" onCard onPress={onOpenWallet}>Open wallet</Button>
           </>
         ) : isWalletDeploying ? (
           <>
