@@ -243,7 +243,7 @@ export function AuthenticationModal() {
                 {/* handleNewUser — not signUpWithPasskey directly: it supplies the
                     {} argument and runs setupKokioRegistration, and its success path
                     clears the deleted flag via clearAccountDeleted(). */}
-                <Button onPress={handleNewUser}>Create New Account</Button>
+                <Button variant="commit" onPress={handleNewUser}>Create New Account</Button>
               </View>
             )}
           </>
@@ -263,7 +263,7 @@ export function AuthenticationModal() {
               loadingContent
             ) : isReturningUser ? (
               <View style={styles.loginButtonRow}>
-                <Button onPress={handleExistingUser}>Log In</Button>
+                <Button variant="commit" onPress={handleExistingUser}>Log In</Button>
               </View>
             ) : (
               <ButtonRow style={styles.buttonRow}>

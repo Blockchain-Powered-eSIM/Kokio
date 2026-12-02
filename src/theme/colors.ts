@@ -95,10 +95,10 @@ export const DARK_TOKENS = {
   skeletonBase: "#5C5C61",
   skeletonHighlight: "#E0E0E0",
   shopCta: "#FFAF01",               // dark: keeps current goldenYellow
-  payButton: "#FFD60A",             // dark: keeps current secondary
+  commitButton: "#FFD60A",          // dark: bright yellow for Pay, Send and sign-in buttons
   walletModalBackground: "rgba(60, 60, 60, 0.9)", // dark: same as modalBackground
   ctaBackground: "#FFAF01",         // dark: goldenYellow/shopCta (deliberately muted yellow, distinct from brighter #FFD60A)
-  ctaForeground: "#000000",         // dark: black text/icon, matching checkout's pay button (payButton bg + cardForeground text)
+  ctaForeground: "#000000",         // dark: black text/icon, matching the commit buttons (commitButton bg + cardForeground text)
   walletAccent: "#FFCC00",          // dark: yellow accent for wallet icons/borders (matches highlight)
   topup: "#003A8C",                 // dark: dark blue, readable on the yellow card
 };
@@ -117,7 +117,7 @@ export const LIGHT_TOKENS = {
   secondaryBackground: "#FFFFFF",   // white tab bar
   goldenYellow: "#E8614A",          // coral — no yellow in light theme
   shopCta: "#7ABCCC",               // light: muted sky blue
-  payButton: "#E8614A",             // light: white
+  commitButton: "#E8614A",          // light: coral for Pay, Send and sign-in buttons
   cardForeground: "#1A3D4F",
   highlight: "#E8614A",             // coral active tab tint
   inactive: "#7ABCCC",

@@ -348,7 +348,7 @@ const Checkout = () => {
             <Ionicons name="bulb-outline" size={19} color={colors.primary} />
           </TouchableOpacity>
         </View>
-        <Button variant="pay" onPress={handleCheckoutPress} disabled={!canCheckout}>
+        <Button variant="commit" onPress={handleCheckoutPress} disabled={!canCheckout}>
           {`Pay ${payLabel} USD`}
         </Button>
       </BottomActionBar>

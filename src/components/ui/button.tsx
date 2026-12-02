@@ -15,8 +15,11 @@ import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
 
 export type ButtonSize = "large" | "medium" | "small";
-/** `pay` is for actions that spend money (checkout Pay, wallet Send), so they have a colour of their own. */
-export type ButtonVariant = "filled" | "outlined" | "danger" | "pay";
+/**
+ * `commit` is for the one action that commits the user: Pay, Confirm & Send, Log In and Create New Account.
+ * Keep it to those, or it stops standing out. Deleting something uses `danger`, never `commit`.
+ */
+export type ButtonVariant = "filled" | "outlined" | "danger" | "commit";
 
 // Every button is a full capsule, so the corner radius is always half the height.
 const SIZES: Record<ButtonSize, { height: number; fontSize: number; iconSize: number; paddingHorizontal: number }> = {
@@ -35,7 +38,7 @@ function variantColors(variant: ButtonVariant, colors: Palette, onCard: boolean)
     return { background: "transparent", border: outline, content: outline };
   }
   if (variant === "danger") return { background: colors.destructive, border: colors.destructive, content: colors.destructiveForeground };
-  if (variant === "pay") return { background: colors.payButton, border: colors.payButton, content: colors.cardForeground };
+  if (variant === "commit") return { background: colors.commitButton, border: colors.commitButton, content: colors.cardForeground };
   return { background: colors.ctaBackground, border: colors.ctaBackground, content: colors.ctaForeground };
 }
 

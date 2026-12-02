@@ -352,7 +352,7 @@ const SendToContact = () => {
               totalLabel={totalLabel}
               insufficientForGas={insufficientForGas}
             />
-            <Button variant="pay" onPress={handleSend} disabled={!canSend} loading={isLoading}>
+            <Button variant="commit" onPress={handleSend} disabled={!canSend} loading={isLoading}>
               {`Confirm & Send ${amount} ${selectedSymbol}`}
             </Button>
           </BottomActionBar>
