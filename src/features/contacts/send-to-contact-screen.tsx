@@ -13,7 +13,7 @@ import { useToast } from '@/providers/toast-context'
 import { useColors } from "@/hooks/use-colors";
 import { type Contact } from './hooks/use-contacts';
 import { TokenPickerSheet } from '@/features/wallet/components/token-picker-sheet';
-import { useWalletTokens, isZeroBalance, type WalletToken } from '@/features/wallet/hooks/use-wallet-tokens';
+import { useWalletTokens, isZeroBalance, tokenId, type WalletToken } from '@/features/wallet/hooks/use-wallet-tokens';
 import { useCustomTokens } from '@/features/wallet/hooks/use-custom-tokens';
 import { gasEstimateQuery, useGasEstimate, formatFeeEth } from '@/features/wallet/hooks/use-gas-estimate';
 import { useSendRecipient } from './hooks/use-send-recipient';
@@ -48,7 +48,7 @@ const SendToContact = () => {
   const [amount, setAmount] = useState("0");
   const [isLoading, setIsLoading] = useState(false);
   const [isMaxLoading, setIsMaxLoading] = useState(false);
-  const [pickedSymbol, setPickedSymbol] = useState<string | undefined>();
+  const [pickedId, setPickedId] = useState<string | undefined>();
   const tokenSheetRef = useRef<BottomSheet>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const headerHeight = useHeaderHeight();
@@ -62,11 +62,13 @@ const SendToContact = () => {
   // A zero balance is excluded too - there's nothing to send.
   const sendableTokens = tokens.filter((t) => t.amount !== undefined && !isZeroBalance(t));
   // Set once and then kept, so a balance refresh never swaps the token under a typed amount.
-  if (pickedSymbol === undefined && sendableTokens.length > 0) {
-    setPickedSymbol(sendableTokens[0].symbol);
+  if (pickedId === undefined && sendableTokens.length > 0) {
+    setPickedId(tokenId(sendableTokens[0]));
   }
-  const selectedToken: WalletToken | undefined = tokens.find((t) => t.symbol === pickedSymbol);
+  const selectedToken: WalletToken | undefined = tokens.find((t) => tokenId(t) === pickedId);
   const selectedSymbol = selectedToken?.symbol ?? '';
+  // By id, not symbol: a custom token may also be called ETH.
+  const isEthSelected = selectedToken !== undefined && tokenId(selectedToken) === 'ETH';
   const isBalanceLoading = isTokensLoading;
   const balance = selectedToken?.amount;
 
@@ -109,10 +111,10 @@ const SendToContact = () => {
   // Gas (when not sponsored) is always paid from the account's own ETH,
   // regardless of which token is being sent - so it's checked against the
   // ETH balance, not the sent token's balance.
-  const ethToken = tokens.find((t) => t.symbol === 'ETH');
+  const ethToken = tokens.find((t) => tokenId(t) === 'ETH');
   const needsOwnFee = gasEstimate && !gasEstimate.isSponsored ? gasEstimate.feeWei : undefined;
   const nativeNeededWei = needsOwnFee !== undefined
-    ? needsOwnFee + (selectedToken?.symbol === 'ETH' && isAmountValid ? parseUnits(trimmedAmount, 18) : 0n)
+    ? needsOwnFee + (isEthSelected && isAmountValid ? parseUnits(trimmedAmount, 18) : 0n)
     : undefined;
   const insufficientForGas = !!(
     nativeNeededWei !== undefined &&
@@ -124,7 +126,6 @@ const SendToContact = () => {
   // can't just be the full balance - it needs a known, non-sponsored fee to
   // hold back first. For any other token, gas is a separate ETH cost that
   // doesn't reduce how much of THIS token can be sent.
-  const isEthSelected = selectedToken?.symbol === 'ETH';
   // Nothing can be edited while a send or the fee for Max is in progress.
   const isBusy = isLoading || isMaxLoading;
   const maxDisabled =
@@ -170,7 +171,7 @@ const SendToContact = () => {
   // The fee is only foldable into "Total" when it's paid in the same
   // currency being sent (a native ETH send) - otherwise it's a separate ETH
   // cost shown on its own row, not added to a USDC/custom-token amount.
-  const totalLabel = gasEstimate && !gasEstimate.isSponsored && gasEstimate.feeWei !== undefined && selectedToken?.symbol === 'ETH'
+  const totalLabel = gasEstimate && !gasEstimate.isSponsored && gasEstimate.feeWei !== undefined && isEthSelected
     ? `${formatFeeEth((isAmountValid ? parseUnits(trimmedAmount, 18) : 0n) + gasEstimate.feeWei)} ${selectedSymbol}`
     : `${trimmedAmount || '0'} ${selectedSymbol}`;
 
@@ -386,7 +387,7 @@ const SendToContact = () => {
             recipientLabel={to.recipientLabel}
             amountLabel={`${trimmedAmount || '0'} ${selectedSymbol}`}
             networkFeeLabel={networkFeeLabel}
-            showSeparateFeeNote={!!gasEstimate && !gasEstimate.isSponsored && selectedToken?.symbol !== 'ETH'}
+            showSeparateFeeNote={!!gasEstimate && !gasEstimate.isSponsored && !isEthSelected}
             totalLabel={totalLabel}
             insufficientForGas={insufficientForGas}
           />
@@ -404,8 +405,8 @@ const SendToContact = () => {
         <TokenPickerSheet
           ref={tokenSheetRef}
           tokens={sendableTokens}
-          selectedSymbol={selectedSymbol}
-          onSelect={(symbol) => { setPickedSymbol(symbol); tokenSheetRef.current?.close(); }}
+          selectedId={pickedId}
+          onSelect={(token) => { setPickedId(tokenId(token)); tokenSheetRef.current?.close(); }}
         />
       </ThemedView>
     </KeyboardAvoidingView>

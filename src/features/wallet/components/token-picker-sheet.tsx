@@ -7,16 +7,16 @@ import { ThemedText } from "@/components/themed-text";
 import { TokenIcon } from "./token-icon";
 import { useColors } from "@/hooks/use-colors";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
-import { sortTokensByBalance, type WalletToken } from "../hooks/use-wallet-tokens";
+import { sortTokensByBalance, tokenId, type WalletToken } from "../hooks/use-wallet-tokens";
 
 interface TokenPickerSheetProps {
   tokens: WalletToken[];
-  selectedSymbol: string;
-  onSelect: (symbol: string) => void;
+  selectedId: string | undefined;
+  onSelect: (token: WalletToken) => void;
 }
 
 export const TokenPickerSheet = forwardRef<BottomSheet, TokenPickerSheetProps>(
-  ({ tokens, selectedSymbol, onSelect }, ref) => {
+  ({ tokens, selectedId, onSelect }, ref) => {
     const colors = useColors();
     const bottomInset = useBottomInset();
     // Explicit snap point, so dynamic sizing (on by default) must be off or it adds a second one.
@@ -24,10 +24,10 @@ export const TokenPickerSheet = forwardRef<BottomSheet, TokenPickerSheetProps>(
     const sorted = useMemo(() => sortTokensByBalance(tokens), [tokens]);
 
     const renderItem = ({ item }: { item: WalletToken }) => {
-      const isSelected = item.symbol === selectedSymbol;
+      const isSelected = tokenId(item) === selectedId;
       return (
         <Pressable
-          onPress={() => onSelect(item.symbol)}
+          onPress={() => onSelect(item)}
           accessibilityRole="button"
           accessibilityLabel={`Send ${item.symbol}`}
           style={{
@@ -79,7 +79,7 @@ export const TokenPickerSheet = forwardRef<BottomSheet, TokenPickerSheetProps>(
       >
         <BottomSheetFlatList
           data={sorted}
-          keyExtractor={(item: WalletToken) => item.symbol}
+          keyExtractor={tokenId}
           renderItem={renderItem}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={

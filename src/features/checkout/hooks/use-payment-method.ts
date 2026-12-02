@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from "react";
 import type BottomSheet from "@gorhom/bottom-sheet";
 import { useKokio } from "@/hooks/use-kokio";
-import { useWalletTokens } from "@/features/wallet/hooks/use-wallet-tokens";
+import { useWalletTokens, tokenId, type WalletToken } from "@/features/wallet/hooks/use-wallet-tokens";
 import {
   RADIO_KEYS,
   DEFAULT_DEVICE_WALLET_PAYMENT_ASSET,
@@ -33,7 +33,9 @@ export function usePaymentMethod() {
   }, []);
 
   const { tokens: walletTokens } = useWalletTokens(kokio.deviceWalletAddress);
-  const deviceWalletBalance = walletTokens.find((t) => t.symbol === deviceWalletAsset)?.amount;
+  // Built-in tokens only, whose symbols are unique.
+  const deviceWalletToken = walletTokens.find((t) => t.symbol === deviceWalletAsset);
+  const deviceWalletBalance = deviceWalletToken?.amount;
   const selectableDeviceWalletAssets: readonly string[] = __DEV__
     ? [...DEVICE_WALLET_PAYMENT_ASSETS, ...DEV_DEVICE_WALLET_PAYMENT_ASSETS]
     : DEVICE_WALLET_PAYMENT_ASSETS;
@@ -72,8 +74,8 @@ export function usePaymentMethod() {
     }
   };
 
-  const selectDeviceWalletAsset = (symbol: string) => {
-    setDeviceWalletAsset(symbol as DeviceWalletPaymentAsset);
+  const selectDeviceWalletAsset = (token: WalletToken) => {
+    setDeviceWalletAsset(token.symbol as DeviceWalletPaymentAsset);
     deviceWalletTokenSheetRef.current?.close();
   };
 
@@ -87,6 +89,7 @@ export function usePaymentMethod() {
     continueWalletSetup,
     deviceWalletAsset,
     deviceWalletBalance,
+    deviceWalletTokenId: deviceWalletToken && tokenId(deviceWalletToken),
     deviceWalletPickerTokens,
     deviceWalletTokenSheetRef,
     openDeviceWalletTokenPicker,

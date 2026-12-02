@@ -84,6 +84,11 @@ function sumStablecoinsCents(balances: RawBalance[]): string | undefined {
   return `${cents / 100n}.${(cents % 100n).toString().padStart(2, '0')}`;
 }
 
+/** Unique per token: its contract address, or "ETH" for native ETH. A custom token can reuse any symbol. */
+export function tokenId(token: WalletToken): string {
+  return token.address ?? token.symbol;
+}
+
 export function parsedAmount(token: WalletToken): number | undefined {
   if (token.amount === undefined) return undefined;
   const value = parseFloat(token.amount);

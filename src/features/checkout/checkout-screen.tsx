@@ -389,7 +389,7 @@ const Checkout = () => {
       <TokenPickerSheet
         ref={deviceWalletTokenSheetRef}
         tokens={payment.deviceWalletPickerTokens}
-        selectedSymbol={deviceWalletAsset}
+        selectedId={payment.deviceWalletTokenId}
         onSelect={payment.selectDeviceWalletAsset}
       />
 
