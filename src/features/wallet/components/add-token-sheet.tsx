@@ -1,6 +1,6 @@
 import React, { forwardRef, useState } from "react";
-import { View, TextInput } from "react-native";
-import BottomSheet, { BottomSheetView, BottomSheetBackdrop } from "@gorhom/bottom-sheet";
+import { Keyboard, View } from "react-native";
+import BottomSheet, { BottomSheetView, BottomSheetBackdrop, BottomSheetTextInput } from "@gorhom/bottom-sheet";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { isAddress } from "viem";
 
@@ -50,6 +50,11 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
       index={-1}
       enableDynamicSizing
       enablePanDownToClose
+      // The sheet rides up with the keyboard so the address box and Add button stay visible.
+      keyboardBehavior="interactive"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
+      onClose={Keyboard.dismiss}
       backgroundStyle={{ backgroundColor: colors.sheetBackground }}
       backdropComponent={(props) => (
         <BottomSheetBackdrop {...props} appearsOnIndex={0} disappearsOnIndex={-1} opacity={0.5} />
@@ -98,7 +103,7 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
         <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} variant="sm" style={{ marginTop: 16, marginBottom: 6 }}>
           Token contract address
         </ThemedText>
-        <TextInput
+        <BottomSheetTextInput
           value={contractAddress}
           onChangeText={setContractAddress}
           placeholder="0x..."
