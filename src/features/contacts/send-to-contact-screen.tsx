@@ -1,11 +1,10 @@
-import { Pressable, Platform, ActivityIndicator, KeyboardAvoidingView, ScrollView, Keyboard } from 'react-native'
+import { Pressable, ActivityIndicator, ScrollView, Keyboard } from 'react-native'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import BottomSheet from '@gorhom/bottom-sheet'
 import { ThemedText } from '@/components/themed-text'
-import { ThemedView } from '@/components/themed-view'
+import { KeyboardScreen } from '@/components/keyboard-screen'
 import { BottomActionBar } from '@/components/ui/bottom-action-bar'
 import { router, useLocalSearchParams } from 'expo-router'
-import { useHeaderHeight } from 'expo-router/react-navigation'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useQueryClient } from '@tanstack/react-query'
 import { isAddress, parseUnits, formatUnits, type Address } from 'viem';
@@ -51,7 +50,6 @@ const SendToContact = () => {
   const [pickedId, setPickedId] = useState<string | undefined>();
   const tokenSheetRef = useRef<BottomSheet>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  const headerHeight = useHeaderHeight();
   const { showMessage } = useToast();
 
   const { tokens: customTokens } = useCustomTokens();
@@ -342,13 +340,40 @@ const SendToContact = () => {
   };
 
   return (
-    <KeyboardAvoidingView
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={headerHeight}
-      style={{ flex: 1 }}
+    <KeyboardScreen
+      ref={scrollRef}
+      contentContainerStyle={{ paddingBottom: 24 }}
+      footer={
+        <>
+          <BottomActionBar>
+            <SendReview
+              recipientLabel={to.recipientLabel}
+              amountLabel={`${trimmedAmount || '0'} ${selectedSymbol}`}
+              networkFeeLabel={networkFeeLabel}
+              showSeparateFeeNote={!!gasEstimate && !gasEstimate.isSponsored && !isEthSelected}
+              totalLabel={totalLabel}
+              insufficientForGas={insufficientForGas}
+            />
+            <Pressable
+              onPress={handleSend}
+              disabled={!canSend}
+              className='w-full py-3 rounded-3xl'
+              style={{ backgroundColor: colors.secondary, opacity: canSend ? 1 : 0.5 }}
+            >
+              {isLoading ? <ActivityIndicator size='small' /> :
+              <ThemedText lightColor="#000000" darkColor='black' className='text-center'>Confirm & Send {amount} {selectedSymbol}</ThemedText>}
+            </Pressable>
+          </BottomActionBar>
+
+          <TokenPickerSheet
+            ref={tokenSheetRef}
+            tokens={sendableTokens}
+            selectedId={pickedId}
+            onSelect={(token) => { setPickedId(tokenId(token)); tokenSheetRef.current?.close(); }}
+          />
+        </>
+      }
     >
-      <ThemedView className='flex-1'>
-        <ScrollView ref={scrollRef} contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps='handled'>
           <SendRecipientSection
             isLoading={isBusy}
             contacts={to.contacts}
@@ -380,36 +405,7 @@ const SendToContact = () => {
             isBalanceKnown={isBalanceKnown}
             balance={balance}
           />
-        </ScrollView>
-
-        <BottomActionBar>
-          <SendReview
-            recipientLabel={to.recipientLabel}
-            amountLabel={`${trimmedAmount || '0'} ${selectedSymbol}`}
-            networkFeeLabel={networkFeeLabel}
-            showSeparateFeeNote={!!gasEstimate && !gasEstimate.isSponsored && !isEthSelected}
-            totalLabel={totalLabel}
-            insufficientForGas={insufficientForGas}
-          />
-          <Pressable
-            onPress={handleSend}
-            disabled={!canSend}
-            className='w-full py-3 rounded-3xl'
-            style={{ backgroundColor: colors.secondary, opacity: canSend ? 1 : 0.5 }}
-          >
-            {isLoading ? <ActivityIndicator size='small' /> :
-            <ThemedText lightColor="#000000" darkColor='black' className='text-center'>Confirm & Send {amount} {selectedSymbol}</ThemedText>}
-          </Pressable>
-        </BottomActionBar>
-
-        <TokenPickerSheet
-          ref={tokenSheetRef}
-          tokens={sendableTokens}
-          selectedId={pickedId}
-          onSelect={(token) => { setPickedId(tokenId(token)); tokenSheetRef.current?.close(); }}
-        />
-      </ThemedView>
-    </KeyboardAvoidingView>
+    </KeyboardScreen>
   )
 }
 export default SendToContact;

@@ -1,13 +1,15 @@
 import 'react-native-get-random-values';
-import { View, Image, TextInput, KeyboardAvoidingView, ActivityIndicator , Pressable , Platform } from 'react-native'
+import { View, Image, TextInput, ActivityIndicator , Pressable } from 'react-native'
 import React, { useState, useEffect } from 'react'
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
+import { KeyboardScreen, useKeyboardVisible } from '@/components/keyboard-screen';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router , useNavigation, useLocalSearchParams } from 'expo-router';
-import { ContactAvatar, pickUniqueAvatarColorKey } from './components/contact-avatar';
+import {
+    ContactAvatar, PROFILE_AVATAR_SIZE, PROFILE_AVATAR_SIZE_COMPACT, pickUniqueAvatarColorKey,
+} from './components/contact-avatar';
 import { useContacts, contactNameError, deleteContactsText, findContactConflict } from './hooks/use-contacts';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
@@ -22,6 +24,7 @@ const EditContact = () => {
     const colors = useColors();
     const { isDark } = useTheme();
     const inputTextColor = isDark ? 'white' : '#000000';
+    const isKeyboardVisible = useKeyboardVisible();
     const { showMessage } = useToast();
     const [alias, setAlias] = useState("");
     const [walletAddress, setWalletAddress] = useState("");
@@ -145,22 +148,18 @@ const EditContact = () => {
         }
       };
     return (
-        <KeyboardAwareScrollView
-            style={{ flex: 1 }}
-            contentContainerStyle={{ flexGrow: 1 }}
-            enableOnAndroid={true}
-            extraScrollHeight={20} // Adjust if needed
-        >
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-                style={{ flex: 1 }}
-            >
-                <ThemedView darkColor='black' className='flex-1  justify-center'>
-                    <View className='w-auto   items-center mt-8'>
-                        <ContactAvatar seed={params.id as string} colorKey={existingContact?.avatarColorKey} alias={alias || '?'} size={120} />
+        <KeyboardScreen>
+                {/* Tighter while the keyboard is open, so the fields and buttons fit above it without scrolling. */}
+                <ThemedView darkColor='black' className='flex-1'>
+                    <View className='w-auto items-center' style={{ marginTop: isKeyboardVisible ? 12 : 32 }}>
+                        <ContactAvatar
+                            seed={params.id as string}
+                            colorKey={existingContact?.avatarColorKey}
+                            alias={alias || '?'}
+                            size={isKeyboardVisible ? PROFILE_AVATAR_SIZE_COMPACT : PROFILE_AVATAR_SIZE}
+                        />
                     </View>
-                    <View className='flex-1 gap-y-3 mt-[65]'>
+                    <View className='flex-1 gap-y-3' style={{ marginTop: isKeyboardVisible ? 16 : 65 }}>
                         <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2  py-3 rounded-3xl '>
                             <ThemedText lightColor="#000000" darkColor={colors.foreground} className=' ml-6'>Alias</ThemedText>
                             <TextInput
@@ -214,7 +213,7 @@ const EditContact = () => {
                             onSecondary={() => setIsConfirmingDelete(false)}
                         />
 
-                        <View style={{ flexDirection: "row", gap: 12, marginTop: 30, marginBottom: 20 }}>
+                        <View style={{ flexDirection: "row", gap: 12, marginTop: isKeyboardVisible ? 16 : 30, marginBottom: 20 }}>
                             <Pressable
                                 onPress={() => router.back()}
                                 style={{
@@ -259,8 +258,7 @@ const EditContact = () => {
                     </View>
 
                 </ThemedView>
-            </KeyboardAvoidingView>
-        </KeyboardAwareScrollView>
+        </KeyboardScreen>
     )
 }
 

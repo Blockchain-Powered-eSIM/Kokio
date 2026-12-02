@@ -73,6 +73,10 @@ export function pickUniqueAvatarColorKey(
   return AVATAR_PALETTE_KEYS[Math.floor(Math.random() * AVATAR_PALETTE_KEYS.length)];
 }
 
+/** The large avatar on the contact screens, and its smaller size while the keyboard is open so the form fits above it. */
+export const PROFILE_AVATAR_SIZE = 120;
+export const PROFILE_AVATAR_SIZE_COMPACT = 64;
+
 interface ContactAvatarProps {
   /** Stable per-contact key (contact id, or the alias itself) used only when no `colorKey` is stored - covers contacts created before color assignment existed. */
   seed: string;

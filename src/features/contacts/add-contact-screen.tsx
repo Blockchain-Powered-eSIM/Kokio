@@ -1,14 +1,16 @@
 import 'react-native-get-random-values';
-import { View, TextInput, KeyboardAvoidingView, ActivityIndicator , Pressable , Platform } from 'react-native'
+import { View, TextInput, ActivityIndicator , Pressable } from 'react-native'
 import React, { useState, useEffect, useMemo } from 'react'
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
+import { KeyboardScreen, useKeyboardVisible } from '@/components/keyboard-screen';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { v4 as uuidv4 } from 'uuid';
 import { router , useNavigation, useLocalSearchParams } from 'expo-router';
-import { ContactAvatar, pickUniqueAvatarColorKey } from './components/contact-avatar';
+import {
+    ContactAvatar, PROFILE_AVATAR_SIZE, PROFILE_AVATAR_SIZE_COMPACT, pickUniqueAvatarColorKey,
+} from './components/contact-avatar';
 import { useContacts, contactNameError, findContactConflict } from './hooks/use-contacts';
 import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
 import { useColors } from "@/hooks/use-colors";
@@ -29,6 +31,7 @@ const AddContactScreen = () => {
     const colors = useColors();
     const { isDark } = useTheme();
     const inputTextColor = isDark ? 'white' : '#000000';
+    const isKeyboardVisible = useKeyboardVisible();
     const { contacts } = useContacts();
     // Computed once against the current contact list, then reused for both
     // the live preview and the saved record - a contact's color is assigned
@@ -136,22 +139,18 @@ const AddContactScreen = () => {
         }
     }
     return (
-        <KeyboardAwareScrollView
-            style={{ flex: 1 }}
-            contentContainerStyle={{ flexGrow: 1 }}
-            enableOnAndroid={true}
-            extraScrollHeight={20} // Adjust if needed
-        >
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
-                style={{ flex: 1 }}
-            >
-                <ThemedView darkColor='black' className='flex-1  justify-center'>
-                    <View className='w-auto items-center mt-8'>
-                        <ContactAvatar seed={alias} colorKey={newContactColorKey} alias={alias || '?'} size={120} />
+        <KeyboardScreen>
+                {/* Tighter while the keyboard is open, so the fields and buttons fit above it without scrolling. */}
+                <ThemedView darkColor='black' className='flex-1'>
+                    <View className='w-auto items-center' style={{ marginTop: isKeyboardVisible ? 12 : 32 }}>
+                        <ContactAvatar
+                            seed={alias}
+                            colorKey={newContactColorKey}
+                            alias={alias || '?'}
+                            size={isKeyboardVisible ? PROFILE_AVATAR_SIZE_COMPACT : PROFILE_AVATAR_SIZE}
+                        />
                     </View>
-                    <View className='flex-1 gap-y-3 mt-[50]'>
+                    <View className='flex-1 gap-y-3' style={{ marginTop: isKeyboardVisible ? 16 : 50 }}>
                         <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2  py-3 rounded-3xl '>
                             <ThemedText lightColor="#000000" darkColor={colors.foreground} className=' ml-6'>Alias</ThemedText>
                             <TextInput
@@ -188,7 +187,7 @@ const AddContactScreen = () => {
                             </Pressable>
                         </ThemedView>
 
-                        <View style={{ flexDirection: "row", gap: 12, marginTop: 60, marginBottom: 20 }}>
+                        <View style={{ flexDirection: "row", gap: 12, marginTop: isKeyboardVisible ? 16 : 60, marginBottom: 20 }}>
                             <Pressable
                                 onPress={() => router.back()}
                                 style={{
@@ -233,8 +232,7 @@ const AddContactScreen = () => {
                     </View>
 
                 </ThemedView>
-            </KeyboardAvoidingView>
-        </KeyboardAwareScrollView>
+        </KeyboardScreen>
     )
 }
 
