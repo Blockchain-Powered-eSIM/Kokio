@@ -213,7 +213,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
                 <Ionicons name="bulb-outline" size={18} color={iconOnCardColor} />
               </TouchableOpacity>
             </View>
-            <Button onCard onPress={onSetupWallet}>Create wallet</Button>
+            <Button size="medium" onCard onPress={onSetupWallet}>Create wallet</Button>
           </>
         )}
       </ThemedView>
