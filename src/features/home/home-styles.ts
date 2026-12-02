@@ -1,4 +1,4 @@
-import { Platform, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import type { Palette } from "@/theme/colors";
 
 // Matches the Hero and Wallet cards' marginHorizontal (Theme.spacing.sm).
@@ -22,30 +22,10 @@ export const createHomeStyles = (colors: Palette) =>
     cardFill: {
       flexGrow: 1,
     },
-    // Same height for a button and the data-remaining block, so cards in a row line up.
+    // At least a medium button's height, so a card with a button and one with the data-remaining block line up.
     cardFooter: {
       marginTop: 8,
-      minHeight: 34,
+      minHeight: 40,
       justifyContent: "center",
-    },
-    cardButton: {
-      alignSelf: "center",
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      paddingVertical: 8,
-      paddingHorizontal: 18,
-      borderRadius: 16,
-    },
-    cardButtonText: {
-      fontSize: 14,
-      fontWeight: "800",
-      color: colors.primaryForeground,
     },
   });
-
-/** The primary colour blends into the dark Android card, so the button switches to the shop colour there. */
-export function cardButtonColor(colors: Palette, isDark: boolean): string {
-  return isDark && Platform.OS === "android" ? colors.shopCta : colors.primary;
-}

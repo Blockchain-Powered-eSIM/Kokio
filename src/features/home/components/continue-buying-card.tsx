@@ -1,14 +1,12 @@
 import React from "react";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { View } from "react-native";
 
 import ESIMItem, { type Esim } from "@/components/ui/esim-item";
 import DetailItem from "@/components/ui/detail-item";
-import { useColors } from "@/hooks/use-colors";
+import { Button } from "@/components/ui/button";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
-import { useTheme } from "@/providers/theme-context";
 import type { LastBrowsed } from "@/features/shop/last-browsed";
-import { cardButtonColor, createHomeStyles } from "../home-styles";
+import { createHomeStyles } from "../home-styles";
 
 function displayItem(item: LastBrowsed): Esim {
   if (item.kind === "plan") return item.plan;
@@ -34,27 +32,20 @@ export default function ContinueBuyingCard({
   isLoading: boolean;
 }) {
   const homeStyles = useThemedStyles(createHomeStyles);
-  const colors = useColors();
-  const { isDark } = useTheme();
   const shown = displayItem(item);
 
   const footer = (
     <View style={homeStyles.cardFooter}>
-      <TouchableOpacity
-        style={[homeStyles.cardButton, { backgroundColor: cardButtonColor(colors, isDark) }]}
+      <Button
+        size="medium"
+        onCard
+        icon="cart-outline"
         onPress={onContinue}
-        disabled={isLoading}
-        accessibilityRole="button"
+        loading={isLoading}
         accessibilityLabel={`Continue buying ${shown.serviceRegionName ?? "this plan"}`}
-        accessibilityState={{ busy: isLoading }}
       >
-        {isLoading ? (
-          <ActivityIndicator size={15} color={colors.primaryForeground} />
-        ) : (
-          <Ionicons name="cart-outline" size={15} color={colors.primaryForeground} />
-        )}
-        <Text style={homeStyles.cardButtonText}>Continue</Text>
-      </TouchableOpacity>
+        Continue
+      </Button>
     </View>
   );
 

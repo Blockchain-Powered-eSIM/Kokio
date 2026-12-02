@@ -26,10 +26,14 @@ const SIZES: Record<ButtonSize, { height: number; fontSize: number; iconSize: nu
 const OUTLINE_WIDTH = 1.5;
 const DISABLED_OPACITY = 0.5;
 
-function variantColors(variant: ButtonVariant, colors: Palette) {
-  if (variant === "outlined") return { background: "transparent", border: colors.primary, content: colors.primary };
+function variantColors(variant: ButtonVariant, colors: Palette, onCard: boolean) {
+  if (variant === "outlined") {
+    // An outline in the button colour barely shows on the yellow dark-mode cards, so on a card it takes the card's text colour.
+    const outline = onCard ? colors.cardForeground : colors.ctaBackground;
+    return { background: "transparent", border: outline, content: outline };
+  }
   if (variant === "danger") return { background: colors.destructive, border: colors.destructive, content: colors.destructiveForeground };
-  return { background: colors.primary, border: colors.primary, content: colors.primaryForeground };
+  return { background: colors.ctaBackground, border: colors.ctaBackground, content: colors.ctaForeground };
 }
 
 const styles = StyleSheet.create({
@@ -54,6 +58,8 @@ interface ButtonProps {
   variant?: ButtonVariant;
   /** Shown before the label, sized and coloured to match the button. */
   icon?: React.ComponentProps<typeof Ionicons>["name"];
+  /** Set when the button sits on a card rather than the screen background. */
+  onCard?: boolean;
   disabled?: boolean;
   /** Swaps the icon for a spinner and blocks presses. */
   loading?: boolean;
@@ -69,6 +75,7 @@ export function Button({
   size = "large",
   variant = "filled",
   icon,
+  onCard = false,
   disabled,
   loading,
   style,
@@ -76,7 +83,7 @@ export function Button({
 }: ButtonProps) {
   const colors = useColors();
   const dims = SIZES[size];
-  const tone = variantColors(variant, colors);
+  const tone = variantColors(variant, colors, onCard);
   const isInactive = disabled || loading;
 
   // A press means the typing is done, so the keyboard gets out of the way of what happens next.

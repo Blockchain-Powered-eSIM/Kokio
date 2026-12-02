@@ -10,6 +10,7 @@ import { DARK_TOKENS, LIGHT_TOKENS } from "@/theme/colors";
 import { PASSKEY_LABEL } from "@/lib/constants/app";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
+import { Button } from "@/components/ui/button";
 
 interface WalletProps {
   isWalletAdded: boolean;
@@ -50,19 +51,6 @@ const createStyles = () => StyleSheet.create({
     alignItems: "center",
     gap: 10,
     backgroundColor: "transparent",
-  },
-  primaryButton: {
-    width: "100%",
-    minHeight: 50,
-    borderRadius: 999,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryButtonText: {
-    fontSize: 18,
-    fontWeight: "700",
   },
   descriptionRow: {
     flexDirection: "row",
@@ -139,16 +127,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
             >
               Pays for eSIMs and top-ups, signed with {PASSKEY_LABEL}.
             </ThemedText>
-            <TouchableOpacity
-              style={[styles.primaryButton, { backgroundColor: colors.ctaBackground }]}
-              onPress={onOpenWallet}
-              accessibilityRole="button"
-              accessibilityLabel="Open wallet"
-            >
-              <ThemedText style={[styles.primaryButtonText, { color: colors.ctaForeground }]}>
-                Open wallet
-              </ThemedText>
-            </TouchableOpacity>
+            <Button onCard onPress={onOpenWallet}>Open wallet</Button>
           </>
         ) : isWalletDeploying ? (
           <>
@@ -202,16 +181,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
             >
               {walletDeploymentError}
             </ThemedText>
-            <TouchableOpacity
-              style={[styles.primaryButton, { backgroundColor: colors.ctaBackground }]}
-              onPress={onSetupWallet}
-              accessibilityRole="button"
-              accessibilityLabel="Try creating wallet again"
-            >
-              <ThemedText style={[styles.primaryButtonText, { color: colors.ctaForeground }]}>
-                Try again
-              </ThemedText>
-            </TouchableOpacity>
+            <Button onCard onPress={onSetupWallet} accessibilityLabel="Try creating wallet again">Try again</Button>
           </>
         ) : (
           <>
@@ -243,16 +213,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
                 <Ionicons name="bulb-outline" size={18} color={iconOnCardColor} />
               </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              style={[styles.primaryButton, { backgroundColor: colors.ctaBackground }]}
-              onPress={onSetupWallet}
-              accessibilityRole="button"
-              accessibilityLabel="Create wallet"
-            >
-              <ThemedText style={[styles.primaryButtonText, { color: colors.ctaForeground }]}>
-                Create wallet
-              </ThemedText>
-            </TouchableOpacity>
+            <Button onCard onPress={onSetupWallet}>Create wallet</Button>
           </>
         )}
       </ThemedView>

@@ -163,7 +163,6 @@ export const OrderCard = ({
         label="eSIM Wallet"
         icon="wallet-outline"
         busy
-        dimmed
         accessibilityLabel="eSIM wallet is being set up"
       />
     ) : (

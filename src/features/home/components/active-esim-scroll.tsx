@@ -1,5 +1,5 @@
 import React from "react";
-import { ActivityIndicator, View, Text, FlatList, StyleSheet, Platform, TouchableOpacity, Linking, useWindowDimensions } from "react-native";
+import { View, Text, FlatList, StyleSheet, Platform, Linking, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import _isEmpty from "lodash/isEmpty";
@@ -21,7 +21,8 @@ import { logger } from "@/lib/logger";
 import { confirmUser } from "@/lib/auth/confirm-user";
 import { useLastBrowsed, type LastBrowsed } from "@/features/shop/last-browsed";
 import { openPlansFromOutsideShop } from "@/features/shop/shop-navigation";
-import { HOME_CARD_SPACING, cardButtonColor, createHomeStyles } from "../home-styles";
+import { Button } from "@/components/ui/button";
+import { HOME_CARD_SPACING, createHomeStyles } from "../home-styles";
 import ContinueBuyingCard from "./continue-buying-card";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -104,7 +105,6 @@ const HomeEsimCard = ({
   const homeStyles = useThemedStyles(createHomeStyles);
   const colors = useColors();
   const { isDark } = useTheme();
-  const buttonStyle = [homeStyles.cardButton, { backgroundColor: cardButtonColor(colors, isDark) }];
 
   const isInstalled = doc.activationStatus === "INSTALLED";
   const lpa = buildLpa(doc);
@@ -136,45 +136,32 @@ const HomeEsimCard = ({
             {remaining.text}
           </Text>
         ) : remaining.hasEnded ? (
-          <TouchableOpacity
-            style={buttonStyle}
+          <Button
+            size="medium"
+            onCard
+            icon="cart-outline"
             onPress={onBuyAgain}
-            disabled={isBuyAgainLoading}
-            accessibilityRole="button"
+            loading={isBuyAgainLoading}
             accessibilityLabel="Buy this plan again"
-            accessibilityState={{ busy: isBuyAgainLoading }}
           >
-            {isBuyAgainLoading ? (
-              <ActivityIndicator size={15} color={colors.primaryForeground} />
-            ) : (
-              <Ionicons name="cart-outline" size={15} color={colors.primaryForeground} />
-            )}
-            <Text style={homeStyles.cardButtonText}>Buy again</Text>
-          </TouchableOpacity>
+            Buy again
+          </Button>
         ) : null}
       </View>
       {remaining.isLive ? <UsageBar usage={usage} style={styles.usageBar} /> : null}
     </View>
-  ) : !lpa ? null : Platform.OS === "ios" ? (
-    <TouchableOpacity
-      style={[homeStyles.cardFooter, buttonStyle]}
-      onPress={handleQuickInstall}
-      accessibilityRole="button"
-      accessibilityLabel="Quick install this eSIM"
-    >
-      <Ionicons name="download-outline" size={15} color={colors.primaryForeground} />
-      <Text style={homeStyles.cardButtonText}>Quick install</Text>
-    </TouchableOpacity>
-  ) : (
-    <TouchableOpacity
-      style={[homeStyles.cardFooter, buttonStyle]}
-      onPress={() => openInstallation(lpa)}
-      accessibilityRole="button"
-      accessibilityLabel="Install this eSIM"
-    >
-      <Ionicons name="download-outline" size={15} color={colors.primaryForeground} />
-      <Text style={homeStyles.cardButtonText}>Install eSIM</Text>
-    </TouchableOpacity>
+  ) : !lpa ? null : (
+    <View style={homeStyles.cardFooter}>
+      {Platform.OS === "ios" ? (
+        <Button size="medium" onCard icon="download-outline" onPress={handleQuickInstall} accessibilityLabel="Quick install this eSIM">
+          Quick install
+        </Button>
+      ) : (
+        <Button size="medium" onCard icon="download-outline" onPress={() => openInstallation(lpa)} accessibilityLabel="Install this eSIM">
+          Install eSIM
+        </Button>
+      )}
+    </View>
   );
 
   return (

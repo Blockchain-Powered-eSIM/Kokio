@@ -34,9 +34,15 @@ describe('Button', () => {
   });
 
   it('colours each variant from the theme', () => {
-    expect(touchableStyle(render(<Button>Pay</Button>)).backgroundColor).toBe(LIGHT_TOKENS.primary);
+    expect(touchableStyle(render(<Button>Pay</Button>)).backgroundColor).toBe(LIGHT_TOKENS.ctaBackground);
     expect(touchableStyle(render(<Button variant="outlined">Pay</Button>)).backgroundColor).toBe('transparent');
     expect(touchableStyle(render(<Button variant="danger">Delete</Button>)).backgroundColor).toBe(LIGHT_TOKENS.destructive);
+  });
+
+  it('outlines in the card text colour on a card, and in the button colour elsewhere', () => {
+    expect(touchableStyle(render(<Button variant="outlined">Details</Button>)).borderColor).toBe(LIGHT_TOKENS.ctaBackground);
+    expect(touchableStyle(render(<Button variant="outlined" onCard>Details</Button>)).borderColor)
+      .toBe(LIGHT_TOKENS.cardForeground);
   });
 
   it('shows a spinner and blocks presses while loading', () => {

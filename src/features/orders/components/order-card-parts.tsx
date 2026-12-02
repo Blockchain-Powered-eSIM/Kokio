@@ -1,8 +1,9 @@
 import React from "react";
-import { ActivityIndicator, Pressable, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import ESIMItem, { type Esim } from "@/components/ui/esim-item";
+import { Button } from "@/components/ui/button";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { createStyles } from "../orders-styles";
@@ -37,13 +38,15 @@ export const OrderSummaryRow = ({
   );
 };
 
+const orderActionLayout = { flex: 1 };
+
+/** One of the two equal-width buttons at the bottom of an order card. */
 export const OrderAction = ({
   label,
   icon,
   onPress,
   variant = "primary",
   busy = false,
-  dimmed = false,
   accessibilityLabel,
 }: {
   label: string;
@@ -52,32 +55,21 @@ export const OrderAction = ({
   variant?: "primary" | "secondary";
   /** Shows a spinner in place of the icon and ignores taps. */
   busy?: boolean;
-  dimmed?: boolean;
   accessibilityLabel?: string;
-}) => {
-  const styles = useThemedStyles(createStyles);
-  const colors = useColors();
-  const color = variant === "primary" ? "white" : colors.cardForeground;
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      disabled={busy}
-      style={[
-        styles.actionBtn,
-        variant === "primary"
-          ? { backgroundColor: colors.primary }
-          : [styles.secondaryBtn, { borderColor: colors.cardForeground }],
-        dimmed && { opacity: 0.6 },
-      ]}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ busy }}
-    >
-      {busy ? <ActivityIndicator size={15} color={color} /> : <Ionicons name={icon} size={15} color={color} />}
-      <Text style={[styles.actionText, { color }]}>{label}</Text>
-    </TouchableOpacity>
-  );
-};
+}) => (
+  <Button
+    size="medium"
+    variant={variant === "primary" ? "filled" : "outlined"}
+    onCard
+    icon={icon}
+    onPress={onPress}
+    loading={busy}
+    accessibilityLabel={accessibilityLabel}
+    style={orderActionLayout}
+  >
+    {label}
+  </Button>
+);
 
 /** The card itself: plan, badges and, when expanded, the details and the two buttons. */
 export const OrderCardShell = ({

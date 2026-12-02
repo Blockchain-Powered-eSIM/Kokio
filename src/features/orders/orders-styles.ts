@@ -87,23 +87,6 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       gap: 8,
       marginTop: 4,
     },
-    // Both buttons share the row equally.
-    actionBtn: {
-      flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      paddingVertical: 10,
-      borderRadius: 10,
-    },
-    secondaryBtn: {
-      borderWidth: 1,
-    },
-    actionText: {
-      fontSize: 14,
-      fontWeight: "600",
-    },
     sectionHeader: {
       fontSize: 12,
       fontWeight: "600",

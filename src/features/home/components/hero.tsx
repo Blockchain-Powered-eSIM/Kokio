@@ -4,14 +4,13 @@ import {
   Text,
   StyleSheet,
   ImageBackground,
-  TouchableOpacity,
   Image,
 } from "react-native";
 import { router } from "expo-router";
 
 import { Theme } from "@/theme/colors";
-import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { Button } from "@/components/ui/button";
 import type { Palette } from "@/theme/colors";
 
 import { Card, CardFooter } from "@/components/ui/card";
@@ -56,21 +55,10 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     fontWeight: "400",
     color: colors.cardForeground,
   },
-  heroButton: {
-    borderRadius: 40,
-    paddingHorizontal: 24,
-    paddingVertical: 5,
-  },
-  heroButtonText: {
-    fontSize: 20,
-    fontWeight: "700",
-    textAlign: "center",
-  },
 });
 
 const Hero = () => {
   const styles = useThemedStyles(createStyles);
-  const colors = useColors();
   const handleShopCTAClick = useCallback(() => {
     router.navigate("/(tabs)/(shop)");
   }, []);
@@ -94,14 +82,9 @@ const Hero = () => {
           <Text style={styles.header}>Plan My Next Adventure</Text>
           <Text style={styles.subHeader}>The world is waiting</Text>
         </View>
-        <TouchableOpacity
-          style={[styles.heroButton, { backgroundColor: colors.ctaBackground }]}
-          onPress={handleShopCTAClick}
-          accessibilityRole="button"
-          accessibilityLabel="Shop for eSIM plans"
-        >
-          <Text style={[styles.heroButtonText, { color: colors.ctaForeground }]}>Shop</Text>
-        </TouchableOpacity>
+        <Button size="medium" onCard onPress={handleShopCTAClick} accessibilityLabel="Shop for eSIM plans">
+          Shop
+        </Button>
       </CardFooter>
     </Card>
   );
