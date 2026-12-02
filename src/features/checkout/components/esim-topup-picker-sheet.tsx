@@ -101,6 +101,7 @@ export const EsimTopupPickerSheet = forwardRef<BottomSheet, EsimTopupPickerSheet
           }
           ListFooterComponent={
             <Button
+              size="medium"
               variant="outlined"
               onPress={onBuyNew}
               accessibilityLabel="Buy a new eSIM instead of topping up"

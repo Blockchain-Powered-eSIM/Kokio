@@ -62,7 +62,10 @@ const styles = StyleSheet.create({
 interface ButtonProps {
   children: string;
   onPress?: () => void;
-  /** Large buttons fill the width; medium and small fit their label. Defaults to large. */
+  /**
+   * Large fills the width: for buttons side by side or stacked, and for Pay. Medium fits its label
+   * and is centred: for a lone action in a popup or sheet, and actions on cards. Defaults to large.
+   */
   size?: ButtonSize;
   /** Defaults to filled. */
   variant?: ButtonVariant;

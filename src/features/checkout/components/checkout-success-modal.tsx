@@ -208,7 +208,7 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   );
 
   const actionButton = (
-    <Button onPress={variant === "install" ? onInstallESIM : onDone} style={{ marginBottom: bottomInset }}>
+    <Button size="medium" onPress={variant === "install" ? onInstallESIM : onDone} style={{ marginBottom: bottomInset }}>
       {popup.button}
     </Button>
   );

@@ -235,7 +235,7 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
         This can take a few minutes to complete on-chain. Feel free to keep browsing, we will let you know once it is ready.
       </Text>
       <ButtonRow style={[styles.buttonContainer, { marginTop: 20 }]}>
-        <Button onPress={handleSubmittedDone}>Got it</Button>
+        <Button size="medium" onPress={handleSubmittedDone}>Got it</Button>
       </ButtonRow>
     </View>
   );

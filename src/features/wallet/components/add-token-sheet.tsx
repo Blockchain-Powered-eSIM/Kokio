@@ -131,7 +131,7 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
           </ThemedText>
         )}
         <View style={{ marginTop: 24 }}>
-          <Button disabled={!isAddress(trimmed)} loading={isSubmitting} onPress={handleAdd}>
+          <Button size="medium" disabled={!isAddress(trimmed)} loading={isSubmitting} onPress={handleAdd}>
             Add token
           </Button>
         </View>
