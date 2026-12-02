@@ -243,7 +243,7 @@ export function AuthenticationModal() {
                 {/* handleNewUser — not signUpWithPasskey directly: it supplies the
                     {} argument and runs setupKokioRegistration, and its success path
                     clears the deleted flag via clearAccountDeleted(). */}
-                <Button size="medium" onPress={handleNewUser}>Create New Account</Button>
+                <Button onPress={handleNewUser}>Create New Account</Button>
               </View>
             )}
           </>
