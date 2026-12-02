@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { useColors } from "@/hooks/use-colors";
+import { useKeyboardHeight } from "@/components/keyboard-screen";
 
 type MessageVariant = 'error' | 'info';
 
@@ -57,6 +58,22 @@ const styles = StyleSheet.create({
 
 type QueuedMessage = { message: string; variant: MessageVariant; key: number };
 
+// Gap between an open keyboard and the toast.
+const ABOVE_KEYBOARD_GAP = 16;
+
+// Its own component, so only the toast re-renders when the keyboard moves, not everything under the provider.
+function ToastOverlay({ toast, onHide }: { toast: QueuedMessage; onHide: () => void }) {
+  const keyboardHeight = useKeyboardHeight();
+  // Sits above an open keyboard, otherwise the keyboard would hide errors about what was just typed.
+  // Android shrinks the window for the keyboard (adjustResize), so there 7% is already above it.
+  const bottom = Platform.OS === 'ios' && keyboardHeight > 0 ? keyboardHeight + ABOVE_KEYBOARD_GAP : '7%';
+  return (
+    <View style={{ position: 'absolute', bottom, left: 0, right: 0, zIndex: 10000, pointerEvents: 'none' }}>
+      <MessageToast key={toast.key} message={toast.message} variant={toast.variant} onHide={onHide} />
+    </View>
+  );
+}
+
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [msgQueue, setMsgQueue] = useState<QueuedMessage[]>([]);
   const msgToast = msgQueue[0] ?? null;
@@ -70,16 +87,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ showMessage }}>
       {children}
-      {msgToast && (
-        <View style={{ position: 'absolute', bottom: '7%', left: 0, right: 0, zIndex: 10000, pointerEvents: 'none' }}>
-          <MessageToast
-            key={msgToast.key}
-            message={msgToast.message}
-            variant={msgToast.variant}
-            onHide={dequeueMessage}
-          />
-        </View>
-      )}
+      {msgToast && <ToastOverlay toast={msgToast} onHide={dequeueMessage} />}
     </ToastContext.Provider>
   );
 }

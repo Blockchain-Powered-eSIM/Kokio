@@ -56,21 +56,32 @@ export const KeyboardScreen = forwardRef<ComponentRef<typeof ScrollView>, Keyboa
 
 KeyboardScreen.displayName = "KeyboardScreen";
 
-/** Whether the keyboard is open. Layout changes made on it animate along with the keyboard. */
-export function useKeyboardVisible(): boolean {
-  const [isVisible, setIsVisible] = useState(Keyboard.isVisible());
+/**
+ * The keyboard's height, 0 while it is closed. With `animateLayout`, the layout changes made on it move
+ * along with the keyboard. Leave that off outside a screen: it animates every layout change on that frame.
+ */
+export function useKeyboardHeight({ animateLayout = false } = {}): number {
+  const [height, setHeight] = useState(() => (Keyboard.isVisible() ? (Keyboard.metrics()?.height ?? 0) : 0));
 
   useEffect(() => {
     // iOS announces the keyboard before it moves, so the layout can move with it.
     const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
     const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-    const update = (visible: boolean) => () => {
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-      setIsVisible(visible);
+    const update = (next: number) => {
+      if (animateLayout) LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setHeight(next);
     };
-    const subscriptions = [Keyboard.addListener(showEvent, update(true)), Keyboard.addListener(hideEvent, update(false))];
+    const subscriptions = [
+      Keyboard.addListener(showEvent, (event) => update(event.endCoordinates.height)),
+      Keyboard.addListener(hideEvent, () => update(0)),
+    ];
     return () => subscriptions.forEach((subscription) => subscription.remove());
-  }, []);
+  }, [animateLayout]);
 
-  return isVisible;
+  return height;
+}
+
+/** Whether the keyboard is open, for laying a screen out differently while it is. */
+export function useKeyboardVisible(): boolean {
+  return useKeyboardHeight({ animateLayout: true }) > 0;
 }
