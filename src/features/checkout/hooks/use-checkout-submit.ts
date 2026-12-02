@@ -146,6 +146,8 @@ export function useCheckoutSubmit({
       return;
     }
     if (isUserActionableManualReview(order.flaggedForManualReview, order.manualReviewReason)) {
+      // Paid and tracked in Orders, so buying it again here would charge twice.
+      if (isPaymentConfirmed(order.orderStatus)) void clearLastBrowsed();
       setFailedOrderInfo({
         orderStatus: order.orderStatus,
         referenceId: correlationId ?? order.orderId ?? null,
