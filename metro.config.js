@@ -13,6 +13,12 @@ const ALIASES = {
   ),
   // Only the icons the MoonPay/Helio checkout uses, instead of the whole 2.1 MB set.
   "lucide-react-native": path.resolve(projectRoot, "src/lib/shims/lucide-icons.ts"),
+  // These two would load viem's CommonJS build next to the ES build "viem" itself loads, a second copy
+  // of viem (about 1.3 MB). Point both at the ES build, and keep only the Base chains.
+  "viem/chains": path.resolve(projectRoot, "src/lib/shims/viem-chains.ts"),
+  "viem/account-abstraction": path.resolve(projectRoot, "node_modules/viem/_esm/account-abstraction/index.js"),
+  // Only needed for SVG logos inside QR codes, which the app does not use (about 520 KB of CSS parser).
+  "react-native-svg/css": path.resolve(projectRoot, "src/lib/shims/react-native-svg-css.ts"),
 };
 
 /** @type {import('expo/metro-config').MetroConfig} */
