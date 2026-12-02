@@ -18,7 +18,7 @@ import {
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { ThemedText } from '@/components/themed-text';
-import { Button, ButtonRow } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { useKeyboardHeight } from '@/components/keyboard-screen';
 import { useTheme } from '@/providers/theme-context';
 import { useThemedStyles } from "@/hooks/use-themed-styles";
@@ -97,7 +97,7 @@ const createStyles = (colors: Palette) =>
       fontSize: 13,
       marginTop: 10,
     },
-    actions: { marginTop: 24 },
+    actions: { marginTop: 24, gap: 12 },
   });
 
 export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfirm }) => {
@@ -208,12 +208,13 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
 
           {!!error && <ThemedText style={styles.error}>{error}</ThemedText>}
 
-          <ButtonRow style={styles.actions}>
-            <Button variant="outlined" onPress={handleCancel} disabled={busy}>Cancel</Button>
+          {/* Stacked so the full label fits. The safe choice comes first and filled; Delete stays red. */}
+          <View style={styles.actions}>
+            <Button onPress={handleCancel} disabled={busy}>Cancel</Button>
             <Button variant="danger" onPress={handleConfirm} disabled={!armed} loading={busy}>
               Delete account
             </Button>
-          </ButtonRow>
+          </View>
           </ScrollView>
         </View>
       </View>
