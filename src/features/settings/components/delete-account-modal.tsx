@@ -7,10 +7,8 @@
  *   3. Kokio wallet funds and store credit are forfeited, not recoverable.
  *   4. On-chain records are immutable and cannot be deleted by anyone.
  */
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import {
-  Keyboard,
-  KeyboardAvoidingView,
   Modal,
   Platform,
   ScrollView,
@@ -21,6 +19,7 @@ import {
 import { BlurView } from 'expo-blur';
 import { ThemedText } from '@/components/themed-text';
 import { Button, ButtonRow } from '@/components/ui/button';
+import { useKeyboardHeight } from '@/components/keyboard-screen';
 import { useTheme } from '@/providers/theme-context';
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
@@ -29,6 +28,7 @@ import { StepUpCancelledError } from '@/lib/auth/errors';
 import { logger } from '@/lib/logger';
 
 const CONFIRM_WORD = 'DELETE';
+const SCRIM_PADDING = 20;
 
 interface Props {
   visible: boolean;
@@ -41,7 +41,7 @@ const createStyles = (colors: Palette) =>
     scrim: {
       flex: 1,
       justifyContent: 'center',
-      padding: 20,
+      padding: SCRIM_PADDING,
       backgroundColor: 'rgba(0,0,0,0.40)',
     },
     card: {
@@ -129,13 +129,15 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
     }
   }, [armed, onConfirm]);
 
-  // The input and buttons sit at the bottom of a long card, so bring them into view when the keyboard opens.
+  // Known as the keyboard starts to open, so the card takes its final size at once, before the keyboard arrives.
+  // Android shrinks the popup's window for the keyboard itself, so only iOS needs the room made.
+  const keyboardHeight = useKeyboardHeight();
+  const keyboardInset = Platform.OS === 'ios' ? keyboardHeight : 0;
+  // The input and buttons are at the bottom of a long card. Scrolling once the card has its new size reaches the real bottom.
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
-  useEffect(() => {
-    if (!visible) return;
-    const sub = Keyboard.addListener('keyboardDidShow', () => scrollRef.current?.scrollToEnd({ animated: true }));
-    return () => sub.remove();
-  }, [visible]);
+  const keepBottomInView = () => {
+    if (keyboardHeight > 0) scrollRef.current?.scrollToEnd({ animated: false });
+  };
 
   const handleCancel = useCallback(() => {
     if (busy) return;
@@ -152,10 +154,11 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
         style={StyleSheet.absoluteFill}
       />
       {/* The card shrinks to the space above the keyboard and scrolls, so the input and both buttons stay in view. */}
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.scrim}>
+      <View style={[styles.scrim, { paddingBottom: SCRIM_PADDING + keyboardInset }]}>
         <View style={styles.card}>
           <ScrollView
             ref={scrollRef}
+            onLayout={keepBottomInView}
             keyboardShouldPersistTaps="handled"
             alwaysBounceVertical={false}
             showsVerticalScrollIndicator={false}
@@ -213,7 +216,7 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
           </ButtonRow>
           </ScrollView>
         </View>
-      </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 };
