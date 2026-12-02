@@ -53,6 +53,9 @@ export const REGION = {
 
 export type RegionKey = keyof typeof REGION;
 
+/** The global plans have their own catalogue code, which is not in the bootstrap region list. */
+export const GLOBAL_REGION = { code: "GLOBAL", name: "Global" } as const;
+
 type RegionConfigEntry = { imagePath: number };
 
 export const REGION_CONFIG: Record<string, RegionConfigEntry> = {

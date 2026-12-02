@@ -27,9 +27,7 @@ import {
   navigateToESIMsByCountry,
   navigateToESIMsByRegion,
 } from "../shop-navigation";
-import { COUNTRY_TO_REGIONS } from "@/lib/constants/shop";
-
-const GLOBAL_ITEM = { code: "GLOBAL", name: "Global" };
+import { COUNTRY_TO_REGIONS, GLOBAL_REGION } from "@/lib/constants/shop";
 
 const SPACING = 8;
 const GRID_COLUMNS = 2;
@@ -148,7 +146,7 @@ const RegionEmptyListComponent = () => (
 );
 
 const RegionItemRender = ({ item }: { item: ServiceRegion }) => {
-  if (item.code === GLOBAL_ITEM.code) {
+  if (item.code === GLOBAL_REGION.code) {
     return <GlobalSearchRow onPress={navigateToESIMsByRegion(item.code)} />;
   }
   return (
@@ -176,13 +174,13 @@ const SearchResult = ({ searchText }: { searchText: string }) => {
     const regionCodesFromCountries = new Set(
       matchedCountries.flatMap((country) => COUNTRY_TO_REGIONS[country.code] ?? [])
     );
-    const regionCandidates: ServiceRegion[] = [...Object.values(regionConfig ?? {}), GLOBAL_ITEM];
+    const regionCandidates: ServiceRegion[] = [...Object.values(regionConfig ?? {}), GLOBAL_REGION];
     const nameMatchedRegions = rankedByName(regionCandidates, query);
     const nameMatchedCodes = new Set(nameMatchedRegions.map((region) => region.code));
     const countryMatchedRegions = regionCandidates
       .filter((region) =>
         !nameMatchedCodes.has(region.code) &&
-        (region.code === GLOBAL_ITEM.code
+        (region.code === GLOBAL_REGION.code
           ? matchedCountries.length > 0
           : regionCodesFromCountries.has(region.code))
       )

@@ -7,6 +7,7 @@ import { TopHeader } from "@/components/header";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
 import CheckoutHeader from "@/features/checkout/components/checkout-header";
 import { getServiceRegionsSnapshot } from "@/lib/bootstrap/app-bootstrap";
+import { GLOBAL_REGION } from "@/lib/constants/shop";
 import { ShopFiltersProvider, useShopFilters } from "@/features/shop/shop-filters-context";
 import ShopFilterButton from "@/features/shop/components/shop-filter-button";
 import ShopFilterSheet from "@/features/shop/components/shop-filter-sheet";
@@ -67,7 +68,9 @@ function StackContent() {
         options={({ route }: any) => {
           const regionConfig = getServiceRegionsSnapshot()?.regionConfig;
           const regionLabel =
-            _get(regionConfig, [route?.params?.id, "name"]) || "";
+            route?.params?.id === GLOBAL_REGION.code
+              ? GLOBAL_REGION.name
+              : _get(regionConfig, [route?.params?.id, "name"]) || "";
 
           return {
             title: regionLabel,
