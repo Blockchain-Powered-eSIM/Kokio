@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, View, Platform, Text, TouchableOpacity } from "react-native";
+import { ActivityIndicator, View, Platform, Text, TouchableOpacity, useWindowDimensions } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
 import { RadioButtonProps, RadioGroup } from "react-native-radio-buttons-group";
@@ -25,7 +25,7 @@ import { formatBffError } from "@/lib/api/bff/client";
 import { RADIO_KEYS } from "@/lib/constants/app";
 import { FIAT_MINIMUM_CENTS } from "@/lib/constants/checkout";
 import { logger } from "@/lib/logger";
-import { createStyles } from "./checkout-styles";
+import { createStyles, PAYMENT_ROW_INSET } from "./checkout-styles";
 import { getEsimOrderPayload } from "./esim-order";
 import { parseCheckoutPlan } from "./checkout-plan";
 import { createRadioButtons } from "./payment-options";
@@ -59,6 +59,7 @@ const Checkout = () => {
   const colors = useColors();
   const { isDark } = useTheme();
   const bg = useThemeColor({}, "background");
+  const windowWidth = useWindowDimensions().width;
   const { item } = useLocalSearchParams();
   // Checkout is only reachable from a plan's Buy button, which always sends a valid plan.
   const eSimItem = parseCheckoutPlan(item) as Esim;
@@ -81,9 +82,10 @@ const Checkout = () => {
   const { selectedPaymentMethod, deviceWalletAsset } = payment;
   const { applyAsTopup, compatibleTopUpEsimRef, buildTopupEsimLabel } = topup;
 
+  const paymentRowStyle = [styles.buttonStyle, { width: windowWidth - PAYMENT_ROW_INSET }];
   const radioButtons: RadioButtonProps[] = createRadioButtons(
     selectedPaymentMethod,
-    styles.buttonStyle,
+    paymentRowStyle,
     colors,
     deviceWalletAsset,
     payment.openDeviceWalletTokenPicker,
@@ -241,7 +243,7 @@ const Checkout = () => {
               />
             </View>
           ) : (
-            <View style={[styles.buttonStyle, styles.selectedPaymentRow, { borderColor: colors.primary, borderWidth: 2 }]}>
+            <View style={[paymentRowStyle, styles.selectedPaymentRow, { borderColor: colors.primary, borderWidth: 2 }]}>
               <Ionicons name="checkmark-circle" size={20} color={colors.primary} style={{ marginRight: 8 }} />
               <View style={{ flex: 1, flexShrink: 1 }}>{selectedRadioButton?.label}</View>
               <TouchableOpacity

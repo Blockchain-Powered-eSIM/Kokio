@@ -1,8 +1,8 @@
-import { Dimensions, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
 import type { Palette } from "@/theme/colors";
 
-const SCREEN_WIDTH = Dimensions.get("window").width;
-const RADIO_WIDTH = SCREEN_WIDTH - 24;
+/** A payment row is the window width less this. Set where the window size is read, so it follows a resize. */
+export const PAYMENT_ROW_INSET = 24;
 
 export const createStyles = (colors: Palette) => StyleSheet.create({
   container:              { flex: 1 },
@@ -16,7 +16,7 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
   logoImage:          { width: 24, height: 24, objectFit: "contain" },
   containerStyle:     { flex: 1, alignItems: "flex-start" },
   buttonStyle: {
-    flexDirection: "row", justifyContent: "space-between", width: RADIO_WIDTH,
+    flexDirection: "row", justifyContent: "space-between",
     backgroundColor: colors.inputBackground, paddingVertical: 16, paddingHorizontal: 24,
     marginHorizontal: 0, marginVertical: 2, borderRadius: 12, borderWidth: 1,
   },

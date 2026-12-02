@@ -1,5 +1,5 @@
 import type { JSX } from "react";
-import { Platform } from "react-native";
+import { Platform, type StyleProp, type ViewStyle } from "react-native";
 import { RadioButtonProps } from "react-native-radio-buttons-group";
 
 import { RADIO_KEYS } from "@/lib/constants/app";
@@ -10,7 +10,7 @@ import { ApplePay, CreditCard, ESimWallet, ExternalWallet, ExternalWalletBrowser
 
 export const createRadioButtons = (
   selectedId: string | undefined,
-  buttonStyles = {},
+  buttonStyles: StyleProp<ViewStyle> = {},
   colors: Palette,
   deviceWalletAsset: DeviceWalletPaymentAsset,
   onOpenTokenPicker: () => void,

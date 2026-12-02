@@ -4,7 +4,6 @@ import {
   FlatList,
   View,
   TouchableOpacity,
-  Dimensions,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
@@ -28,12 +27,12 @@ import {
   navigateToESIMsByRegion,
 } from "../shop-navigation";
 import { COUNTRY_TO_REGIONS, GLOBAL_REGION } from "@/lib/constants/shop";
+import {
+  COUNTRY_GRID_COLUMNS, COUNTRY_GRID_GAP, COUNTRY_LABEL_INSET, useCountryGridItemWidth,
+} from "../hooks/use-country-grid-item-width";
 
 const SPACING = 8;
-const GRID_COLUMNS = 2;
 const GRID_VISIBLE_ROWS = 2;
-const GRID_COLUMN_GAP = 16;
-const GRID_ITEM_WIDTH = (Dimensions.get("window").width * 0.9 - GRID_COLUMN_GAP) / GRID_COLUMNS;
 // Flag (80) + label + its own marginBottom, so the grid clips to exactly
 // GRID_VISIBLE_ROWS and the rest of the screen (regions, multi-country row)
 // stays visible below it - more results scroll within the grid itself.
@@ -49,17 +48,15 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     alignSelf: "center",
   },
   countryCell: {
-    width: GRID_ITEM_WIDTH,
     alignItems: "center",
     marginBottom: Theme.spacing.md,
   },
   countryColumnWrapper: {
-    gap: GRID_COLUMN_GAP,
+    gap: COUNTRY_GRID_GAP,
   },
   countryName: {
     textAlign: "center",
     paddingTop: Theme.spacing.sm,
-    width: GRID_ITEM_WIDTH - 8,
   },
   flag: {
     borderRadius: Theme.borderRadius.large,
@@ -112,11 +109,12 @@ const rankedByName = <T extends ServiceRegion>(items: T[], query: string): T[] =
 
 const CountryCell = ({ item }: { item: ServiceRegion }) => {
   const styles = useThemedStyles(createStyles);
+  const width = useCountryGridItemWidth();
 
   return (
     <TouchableOpacity
       onPress={navigateToESIMsByCountry(item.code)}
-      style={styles.countryCell}
+      style={[styles.countryCell, { width }]}
       accessibilityRole="button"
       accessibilityLabel={item.name || "Country"}
     >
@@ -126,7 +124,7 @@ const CountryCell = ({ item }: { item: ServiceRegion }) => {
         flagUrl={item.flag}
         size={80}
       />
-      <ThemedText numberOfLines={2} style={styles.countryName}>
+      <ThemedText numberOfLines={2} style={[styles.countryName, { width: width - COUNTRY_LABEL_INSET }]}>
         {item.name}
       </ThemedText>
     </TouchableOpacity>
@@ -192,7 +190,7 @@ const SearchResult = ({ searchText }: { searchText: string }) => {
     };
   }, [countryConfig, regionConfig, query]);
 
-  const visibleRows = Math.min(Math.ceil(countries.length / GRID_COLUMNS), GRID_VISIBLE_ROWS);
+  const visibleRows = Math.min(Math.ceil(countries.length / COUNTRY_GRID_COLUMNS), GRID_VISIBLE_ROWS);
   const gridHeight = visibleRows * GRID_ROW_HEIGHT;
 
   return (
@@ -201,7 +199,7 @@ const SearchResult = ({ searchText }: { searchText: string }) => {
         <ThemedView style={styles.countrySectionWrapper}>
           <FlatList
             data={countries}
-            numColumns={GRID_COLUMNS}
+            numColumns={COUNTRY_GRID_COLUMNS}
             renderItem={({ item }) => <CountryCell item={item} />}
             columnWrapperStyle={styles.countryColumnWrapper}
             keyExtractor={(item, index) => String(item?.code || index)}

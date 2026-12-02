@@ -1,5 +1,5 @@
 import React from "react";
-import { ActivityIndicator, View, Text, FlatList, StyleSheet, Dimensions, Platform, TouchableOpacity, Linking } from "react-native";
+import { ActivityIndicator, View, Text, FlatList, StyleSheet, Platform, TouchableOpacity, Linking, useWindowDimensions } from "react-native";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import _isEmpty from "lodash/isEmpty";
@@ -26,8 +26,8 @@ import ContinueBuyingCard from "./continue-buying-card";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const SCREEN_WIDTH = Dimensions.get("window").width;
-const ITEM_WIDTH   = SCREEN_WIDTH * 0.9;
+// Cards in the row take 90% of the window, so the next one peeks in.
+const ITEM_WIDTH_RATIO = 0.9;
 // Loading key and list key of the Continue buying card. eSIM cards use their eSimRef.
 const CONTINUE_BUYING_KEY = "continue-buying";
 
@@ -39,9 +39,6 @@ const createStyles = (colors: Palette) =>
   StyleSheet.create({
     listContainer: {
       paddingHorizontal: HOME_CARD_SPACING,
-    },
-    itemWrapper: {
-      width: ITEM_WIDTH,
     },
     emptyCard: {
       marginHorizontal: HOME_CARD_SPACING,
@@ -199,6 +196,7 @@ const ActiveESIMsScroll = () => {
   const styles = useThemedStyles(createStyles);
   const homeStyles = useThemedStyles(createHomeStyles);
   const colors = useColors();
+  const itemWidth = useWindowDimensions().width * ITEM_WIDTH_RATIO;
 
   const { esims, isLoading } = useEsims();
   const { buyAgain, loadingKey } = useBuyAgain();
@@ -287,12 +285,12 @@ const ActiveESIMsScroll = () => {
       <Text style={homeStyles.sectionTitle}>eSIMs</Text>
       <FlatList
         data={cards}
-        renderItem={({ item }) => <View style={styles.itemWrapper}>{renderCard(item)}</View>}
+        renderItem={({ item }) => <View style={{ width: itemWidth }}>{renderCard(item)}</View>}
         keyExtractor={(card) => (card.kind === "esim" ? card.doc.eSimRef : CONTINUE_BUYING_KEY)}
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.listContainer}
-        snapToInterval={ITEM_WIDTH + HOME_CARD_SPACING}
+        snapToInterval={itemWidth + HOME_CARD_SPACING}
         decelerationRate="fast"
         ItemSeparatorComponent={() => <View style={{ width: HOME_CARD_SPACING }} />}
       />

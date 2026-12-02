@@ -1,8 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Animated, Dimensions, StyleSheet, Text, View } from 'react-native';
+import { Animated, StyleSheet, Text, View } from 'react-native';
 import { useColors } from "@/hooks/use-colors";
-
-const SCREEN_HEIGHT = Dimensions.get('window').height;
 
 type MessageVariant = 'error' | 'info';
 
@@ -73,7 +71,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ showMessage }}>
       {children}
       {msgToast && (
-        <View style={{ position: 'absolute', bottom: SCREEN_HEIGHT * 0.07, left: 0, right: 0, zIndex: 10000, pointerEvents: 'none' }}>
+        <View style={{ position: 'absolute', bottom: '7%', left: 0, right: 0, zIndex: 10000, pointerEvents: 'none' }}>
           <MessageToast
             key={msgToast.key}
             message={msgToast.message}

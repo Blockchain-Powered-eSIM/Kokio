@@ -1,6 +1,6 @@
 import React, { useCallback, useMemo } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { StyleSheet, View, Text, Dimensions, Pressable, ScrollView, Platform } from "react-native";
+import { StyleSheet, View, Text, Pressable, ScrollView, Platform, useWindowDimensions } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNavigation, router } from "expo-router";
 import _get from "lodash/get";
@@ -27,8 +27,8 @@ import { parseCheckoutPlan } from "../checkout-plan";
 
 const PILL_ROW_HEIGHT = (Platform.OS === "ios" ? 16 : 40) - 44;
 const HEADER_MIN_HEIGHT = 170 + PILL_ROW_HEIGHT;
-const SCREEN_HEIGHT = Dimensions.get("window").height;
-const MAX_ALLOWED_HEIGHT = SCREEN_HEIGHT * 0.6;
+// The expanded header never covers more than this share of the window.
+const MAX_HEIGHT_RATIO = 0.6;
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   header: {
@@ -185,6 +185,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const maxAllowedHeight = useWindowDimensions().height * MAX_HEIGHT_RATIO;
 
   const computedHeaderHeight = useMemo(() => {
     return HEADER_MIN_HEIGHT + insets.top;
@@ -201,7 +202,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
   const headerMaxHeight = useDerivedValue(() => {
     return Math.min(
       contentHeight.value + computedHeaderHeight + 40, // 40 for pill + margins
-      MAX_ALLOWED_HEIGHT
+      maxAllowedHeight
     );
   });
 

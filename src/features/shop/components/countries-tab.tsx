@@ -3,7 +3,6 @@ import {
   View,
   TouchableOpacity,
   FlatList,
-  Dimensions,
   type ListRenderItem
 } from "react-native";
 
@@ -16,12 +15,9 @@ import { Theme } from "@/theme/colors";
 import type { ServiceRegion } from "@/lib/bootstrap/app-bootstrap";
 import { useServiceRegions } from "@/lib/bootstrap/use-bootstrap";
 import { navigateToESIMsByCountry } from "../shop-navigation";
-
-
-const COLUMN_COUNT = 2;
-const SCREEN_WIDTH = Dimensions.get("window").width;
-const COLUMN_GAP = 16;
-const ITEM_WIDTH = (SCREEN_WIDTH * 0.9 - COLUMN_GAP) / COLUMN_COUNT;
+import {
+  COUNTRY_GRID_COLUMNS, COUNTRY_GRID_GAP, COUNTRY_LABEL_INSET, useCountryGridItemWidth,
+} from "../hooks/use-country-grid-item-width";
 
 const EmptyListComponent = () => (
   <ThemedText style={{ textAlign: "center", flex: 1, paddingTop: 42 }}>
@@ -31,11 +27,12 @@ const EmptyListComponent = () => (
 
 export default function Countries() {
   const list = useServiceRegions()?.countries;
+  const itemWidth = useCountryGridItemWidth();
 
   const renderItem: ListRenderItem<ServiceRegion> = ({ item, index }: any) => (
     <TouchableOpacity
       onPress={navigateToESIMsByCountry(item?.code)}
-      style={{ width: ITEM_WIDTH, alignItems: "center" }}
+      style={{ width: itemWidth, alignItems: "center" }}
       accessibilityRole="button"
       accessibilityLabel={item?.name || "Country"}
     >
@@ -46,7 +43,7 @@ export default function Countries() {
           flagUrl={item?.flag}
           size={80}
         />
-        <ThemedText style={styles.countryLabel}>{item?.name || ""}</ThemedText>
+        <ThemedText style={[styles.countryLabel, { width: itemWidth - COUNTRY_LABEL_INSET }]}>{item?.name || ""}</ThemedText>
       </View>
     </TouchableOpacity>
   );
@@ -56,7 +53,7 @@ export default function Countries() {
       <View style={styles.countriesWrapper}>
         <FlatList
           data={list}
-          numColumns={2}
+          numColumns={COUNTRY_GRID_COLUMNS}
           renderItem={renderItem}
           columnWrapperStyle={styles.columnWrapperStyle}
           keyExtractor={(item, index) => String(item?.code || index)}
@@ -96,8 +93,7 @@ const styles = StyleSheet.create({
   countryLabel: {
     paddingTop: Theme.spacing.sm,
     paddingHorizontal: Theme.spacing.sm,
-    textAlign: "center", 
-    width: ITEM_WIDTH - 8,
+    textAlign: "center",
   },
   flag: {
     borderRadius: Theme.borderRadius.medium * 2,
@@ -106,6 +102,6 @@ const styles = StyleSheet.create({
   columnWrapperStyle: {
     flexDirection: "row",
     marginBottom: Theme.spacing.md,
-    gap: COLUMN_GAP,
+    gap: COUNTRY_GRID_GAP,
   },
 });
