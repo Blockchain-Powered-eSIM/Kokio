@@ -11,6 +11,8 @@ const ALIASES = {
     projectRoot,
     "node_modules/@noble/hashes/crypto.js"
   ),
+  // Only the icons the MoonPay/Helio checkout uses, instead of the whole 2.1 MB set.
+  "lucide-react-native": path.resolve(projectRoot, "src/lib/shims/lucide-icons.ts"),
 };
 
 /** @type {import('expo/metro-config').MetroConfig} */
