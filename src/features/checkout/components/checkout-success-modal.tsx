@@ -208,7 +208,12 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   );
 
   const actionButton = (
-    <Button size="medium" onPress={variant === "install" ? onInstallESIM : onDone} style={{ marginBottom: bottomInset }}>
+    // Large, so it sits over the Pay button behind the popup. Installing is the next step that matters, so it gets the commit colour.
+    <Button
+      variant={variant === "install" ? "commit" : "filled"}
+      onPress={variant === "install" ? onInstallESIM : onDone}
+      style={{ marginBottom: bottomInset }}
+    >
       {popup.button}
     </Button>
   );

@@ -16,7 +16,8 @@ import type { Palette } from "@/theme/colors";
 
 export type ButtonSize = "large" | "medium" | "small";
 /**
- * `commit` is for the one action that commits the user: Pay, Confirm & Send, Log In and Create New Account.
+ * `commit` is for the one action that commits the user: Pay, Confirm & Send, Log In, Create New Account,
+ * and Install eSIM after buying.
  * Keep it to those, or it stops standing out. Deleting something uses `danger`, never `commit`.
  */
 export type ButtonVariant = "filled" | "outlined" | "danger" | "danger-outline" | "commit";
