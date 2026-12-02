@@ -29,14 +29,6 @@ const ALIASES = {
 /** @type {import('expo/metro-config').MetroConfig} */
 const config = getDefaultConfig(__dirname);
 
-// The following code ensures we have the necessary
-// shims for crypto built into our project
-config.resolver.extraNodeModules = {
-  ...config.resolver.extraNodeModules,
-  crypto: require.resolve("react-native-quick-crypto"),
-  stream: require.resolve("stream-browserify"),
-};
-
 config.resolver.resolveRequest = (context, moduleName, platform) => {
   if (ALIASES[moduleName]) {
     return {

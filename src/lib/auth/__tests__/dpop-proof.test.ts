@@ -29,10 +29,13 @@ jest.mock('../dpop-keystore');
 let mockPair: DpopKeyPair;
 
 beforeAll(async () => {
+  // The key comes from WebCrypto, exported as JWK the way earlier builds saved it, so these tests also
+  // prove that keys already on phones still sign proofs the server accepts.
   const { privateKey, publicKey } = await generateKeyPair('ES256', { extractable: true });
+  const privateJwk = await exportJWK(privateKey);
   const publicJwk = await exportJWK(publicKey);
   mockPair = {
-    privateKey: privateKey as CryptoKey,
+    secretKey: base64url.decode(privateJwk.d!),
     publicJwk,
     jkt: 'test-jkt',
   };

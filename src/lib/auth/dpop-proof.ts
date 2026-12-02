@@ -1,7 +1,11 @@
-import { SignJWT, base64url } from 'jose';
+import { p256 } from '@noble/curves/nist.js';
+import { sha256 } from '@noble/hashes/sha2';
+import { base64url } from 'jose';
 import { v4 as uuidv4 } from 'uuid';
 import { getDpopKeyPair } from './dpop-keystore';
 import { logger } from '@/lib/logger';
+
+const encodeJson = (value: unknown): string => base64url.encode(new TextEncoder().encode(JSON.stringify(value)));
 
 export type BuildDpopProofParams = {
   /** Full request URL — no query string or fragment (RFC 9449 §4.2 htu). */
@@ -54,25 +58,26 @@ export async function buildDpopProof({
   nonce,
   accessToken,
 }: BuildDpopProofParams): Promise<string> {
-  const { privateKey, publicJwk } = await getDpopKeyPair();
+  const { secretKey, publicJwk } = await getDpopKeyPair();
 
-  let ath: string | undefined;
-  if (accessToken !== undefined) {
-    const hash = await globalThis.crypto.subtle.digest(
-      'SHA-256',
-      new TextEncoder().encode(accessToken),
-    );
-    ath = base64url.encode(new Uint8Array(hash));
-  }
+  const ath = accessToken === undefined
+    ? undefined
+    : base64url.encode(sha256(new TextEncoder().encode(accessToken)));
 
-  const payload: Record<string, unknown> = { jti: uuidv4(), htm, htu };
+  const payload: Record<string, unknown> = {
+    jti: uuidv4(),
+    htm,
+    htu,
+    iat: Math.floor(Date.now() / 1_000) + clockOffsetSeconds,
+  };
   if (nonce !== undefined) payload.nonce = nonce;
   if (ath !== undefined) payload.ath = ath;
 
   logger.debug('DPOP_PROOF_PAYLOAD', { htm, htu, nonce, ath });
 
-  return new SignJWT(payload)
-    .setProtectedHeader({ typ: 'dpop+jwt', alg: 'ES256', jwk: publicJwk })
-    .setIssuedAt(Math.floor(Date.now() / 1_000) + clockOffsetSeconds)
-    .sign(privateKey);
+  const signingInput = `${encodeJson({ typ: 'dpop+jwt', alg: 'ES256', jwk: publicJwk })}.${encodeJson(payload)}`;
+  // ES256 (RFC 7518 §3.4): ECDSA P-256 over SHA-256 of the signing input, sent as the 64-byte r‖s pair.
+  // p256.sign does the SHA-256 itself and returns that form by default, so it gets the input, not a hash.
+  const signature = p256.sign(new TextEncoder().encode(signingInput), secretKey);
+  return `${signingInput}.${base64url.encode(signature)}`;
 }
