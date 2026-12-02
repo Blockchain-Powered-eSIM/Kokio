@@ -3,8 +3,8 @@
  * Deliberately context-free (no hooks, no React) so it can be invoked from the httpService interceptor.
  *
  * Covers three stores:
- *   1. SecureStore  —  credential + wallet-derivation artifacts, eSIM id.
- *   2. AsyncStorage —  purchasedESIMs mirror, pending orders, contacts, wallet activity.
+ *   1. SecureStore  —  credential + wallet-derivation artifacts, eSIM id, DPoP key pair.
+ *   2. AsyncStorage —  purchasedESIMs mirror, pending and saved orders, contacts, wallet activity, last browsed plan.
  *   3. React Query  —  device-esims / device-orders are PERSISTED to AsyncStorage by the PersistQueryClientProvider.
  *                      Clearing the in-memory cache alone is not enough as without removeQueries + asyncStoragePersister purge,
  *                      a deleted account's eSIM list is restored on next cold boot.
@@ -23,16 +23,19 @@ import {
   DEVICE_UID_KEY,
   DEVICE_WALLET_ADDRESS_KEY,
   ESIM_ID_KEY,
+  LAST_BROWSED_KEY,
   PENDING_ORDERS_STORAGE_KEY,
   PUBLIC_KEY_X_KEY,
   PUBLIC_KEY_Y_KEY,
   RAW_SALT_KEY,
+  SAVED_ORDER_STORAGE_KEY,
   purchasedEsimsKey,
   userDataKey,
   userWalletKey,
   walletActivityStorageKey,
 } from '@/lib/storage/keys';
 import { logger } from '@/lib/logger';
+import { clearDpopKeyPair } from './dpop-keystore';
 
 const SECURE_KEYS = [
   DEVICE_WALLET_ADDRESS_KEY,
@@ -69,8 +72,10 @@ export async function purgeAccountLocalState(): Promise<void> {
   }
 
   await AsyncStorage.removeItem(PENDING_ORDERS_STORAGE_KEY).catch(() => {});
-  // Global key, not deviceUID-scoped.
-  await AsyncStorage.removeItem(CUSTOM_TOKENS_KEY).catch(() => {});
+  // Global keys, not deviceUID-scoped. The last browsed plan survives logout, but not deletion.
+  await AsyncStorage.multiRemove([CUSTOM_TOKENS_KEY, SAVED_ORDER_STORAGE_KEY, LAST_BROWSED_KEY]).catch(() => {});
+  // A new account on this phone must not be linkable to the deleted one through the old key.
+  await clearDpopKeyPair().catch(() => {});
   await AsyncStorage.getAllKeys()
     .then((keys) => keys.filter((k) => k === CONTACT_IDS_KEY || k.startsWith(CONTACT_KEY_PREFIX)))
     .then((keys) => AsyncStorage.multiRemove(keys))
