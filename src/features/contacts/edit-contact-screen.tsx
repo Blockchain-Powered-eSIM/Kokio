@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react'
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { KeyboardScreen, useKeyboardVisible } from '@/components/keyboard-screen';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router , useNavigation, useLocalSearchParams } from 'expo-router';
 import {
@@ -16,7 +15,8 @@ import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
-import { normalizeAddressInput, parseAddressInput } from '@/features/wallet/address';
+import { parseAddressInput } from '@/features/wallet/address';
+import { ContactAddressField } from './components/contact-address-field';
 import { logger } from '@/lib/logger';
 import { contactKey } from '@/lib/storage/keys';
 
@@ -51,18 +51,8 @@ const EditContact = () => {
         return unsubscribe;
     }, [navigation, params]);
 
-    const applyAddressInput = (text: string) => {
-        const address = normalizeAddressInput(text);
-        if (address === null) {
-            showMessage("Only Base addresses can be used", "error");
-            return;
-        }
-        setWalletAddress(address);
-    };
 
-    // Every action on this screen closes the keyboard first, so nothing it shows, such as an error, is hidden behind it.
-    const handleScan = async () => {
-        Keyboard.dismiss();
+    const handleScan = () => {
         router.push({ pathname: "/(tabs)/(wallet)/(contacts)/qr-code", params: { isEdit:"true",id:params.id } });
     };
     
@@ -175,24 +165,7 @@ const EditContact = () => {
                                 onChangeText={(text) => setAlias(text)}
                             />
                         </ThemedView>
-                        <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2  py-3 rounded-3xl '>
-                            <ThemedText lightColor="#000000" darkColor={colors.foreground} className=' ml-6'>Wallet Address</ThemedText>
-                            <TextInput
-                                value={walletAddress}
-                                placeholder='Enter wallet address or scan QR code'
-                                className='text-[15px] w-[80%] font-LexendLight mb-2 ml-6 mt-2 '
-                                style={{ color: inputTextColor }}
-                                placeholderTextColor={colors.mutedForeground}
-                                onChangeText={applyAddressInput}
-                                multiline={true}
-                                numberOfLines={2}
-                                textAlignVertical="top"
-                            />
-                            < Pressable onPress={handleScan} className='absolute right-5 bottom-5'>
-                                <Ionicons name="scan-outline" size={24} color={inputTextColor} />
-
-                            </Pressable>
-                        </ThemedView>
+                        <ContactAddressField value={walletAddress} onChange={setWalletAddress} onScan={handleScan} />
                         <Pressable
                             onPress={() => { Keyboard.dismiss(); setIsConfirmingDelete(true); }}
                             disabled={isLoading}

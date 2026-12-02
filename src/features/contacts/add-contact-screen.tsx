@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo } from 'react'
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { KeyboardScreen, useKeyboardVisible } from '@/components/keyboard-screen';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { v4 as uuidv4 } from 'uuid';
 import { router , useNavigation, useLocalSearchParams } from 'expo-router';
@@ -16,8 +15,8 @@ import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
-import { pasteAddressFromClipboard } from './clipboard-address';
-import { normalizeAddressInput, parseAddressInput } from '@/features/wallet/address';
+import { ContactAddressField } from './components/contact-address-field';
+import { parseAddressInput } from '@/features/wallet/address';
 import { logger } from '@/lib/logger';
 import { CONTACT_IDS_KEY, contactKey } from '@/lib/storage/keys';
 
@@ -49,36 +48,11 @@ const AddContactScreen = () => {
         return unsubscribe;
     }, [navigation, params]);
 
-    // Every action on this screen closes the keyboard first, so nothing it shows, such as an error, is hidden behind it.
-    const handleScan = async () => {
-        Keyboard.dismiss();
+    const handleScan = () => {
         router.push({ pathname: "/(tabs)/(wallet)/(contacts)/qr-code", params: { isEdit: "false" } });
     };
-    
-    const applyAddressInput = (text: string) => {
-        const address = normalizeAddressInput(text);
-        if (address === null) {
-            showMessage("Only Base addresses can be used", "error");
-            return;
-        }
-        setWalletAddress(address);
-    };
-    
-    const handlePasteAddress = async () => {
-        Keyboard.dismiss();
-        try {
-            const address = await pasteAddressFromClipboard();
-            if (!address) {
-                showMessage("Clipboard is empty", "error");
-                return;
-            }
-            applyAddressInput(address);
-        } catch (error) {
-            logger.error('CLIPBOARD_PASTE_FAILED', { error });
-            showMessage("Couldn't read from clipboard", "error");
-        }
-    };
 
+    // Closes the keyboard first, so an error it shows is not hidden behind it.
     const handleAdd = async () => {
         Keyboard.dismiss();
         const nameError = contactNameError(alias);
@@ -167,29 +141,7 @@ const AddContactScreen = () => {
                                 onChangeText={(text) => setAlias(text)}
                             />
                         </ThemedView>
-                        <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2  py-3 rounded-3xl '>
-                            <View className='flex-row items-center justify-between mr-5'>
-                                <ThemedText lightColor="#000000" darkColor={colors.foreground} className=' ml-6'>Wallet Address</ThemedText>
-                                <Pressable onPress={handlePasteAddress} accessibilityRole="button" accessibilityLabel="Paste address from clipboard">
-                                    <ThemedText bold style={{ color: colors.primary }}>Paste</ThemedText>
-                                </Pressable>
-                            </View>
-                            <TextInput
-                                value={walletAddress}
-                                placeholder='Enter wallet address or scan QR code'
-                                className='text-[15px] w-[80%] font-LexendLight mb-2 ml-6 mt-2 '
-                                style={{ color: inputTextColor }}
-                                placeholderTextColor={colors.mutedForeground}
-                                onChangeText={applyAddressInput}
-                                multiline={true}
-                                numberOfLines={2}
-                                textAlignVertical="top"
-                            />
-                            < Pressable onPress={handleScan} className='absolute right-5 bottom-5'>
-                                <Ionicons name="scan-outline" size={24} color={inputTextColor} />
-
-                            </Pressable>
-                        </ThemedView>
+                        <ContactAddressField value={walletAddress} onChange={setWalletAddress} onScan={handleScan} />
 
                         <View style={{ flexDirection: "row", gap: 12, marginTop: isKeyboardVisible ? 16 : 60, marginBottom: 20 }}>
                             <Pressable
