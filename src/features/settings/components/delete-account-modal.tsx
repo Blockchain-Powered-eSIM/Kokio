@@ -7,9 +7,13 @@
  *   3. Kokio wallet funds and store credit are forfeited, not recoverable.
  *   4. On-chain records are immutable and cannot be deleted by anyone.
  */
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import {
+  Keyboard,
+  KeyboardAvoidingView,
   Modal,
+  Platform,
+  ScrollView,
   View,
   TextInput,
   StyleSheet,
@@ -44,6 +48,7 @@ const createStyles = (colors: Palette) =>
       backgroundColor: colors.modalBackground,
       borderRadius: 25,
       padding: 22,
+      flexShrink: 1,
     },
     title: {
       fontSize: 22,
@@ -124,6 +129,14 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
     }
   }, [armed, onConfirm]);
 
+  // The input and buttons sit at the bottom of a long card, so bring them into view when the keyboard opens.
+  const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    if (!visible) return;
+    const sub = Keyboard.addListener('keyboardDidShow', () => scrollRef.current?.scrollToEnd({ animated: true }));
+    return () => sub.remove();
+  }, [visible]);
+
   const handleCancel = useCallback(() => {
     if (busy) return;
     setInput('');
@@ -138,8 +151,15 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
         tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterial'}
         style={StyleSheet.absoluteFill}
       />
-      <View style={styles.scrim}>
+      {/* The card shrinks to the space above the keyboard and scrolls, so the input and both buttons stay in view. */}
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.scrim}>
         <View style={styles.card}>
+          <ScrollView
+            ref={scrollRef}
+            keyboardShouldPersistTaps="handled"
+            alwaysBounceVertical={false}
+            showsVerticalScrollIndicator={false}
+          >
           <ThemedText style={styles.title}>Delete account</ThemedText>
 
           <ThemedText style={styles.body}>
@@ -191,8 +211,9 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
               Delete account
             </Button>
           </ButtonRow>
+          </ScrollView>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 };
