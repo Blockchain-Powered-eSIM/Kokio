@@ -15,7 +15,7 @@ import { ToastProvider } from './toast-context';
 import { useColors } from '@/hooks/use-colors';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY } from '@/lib/query-keys';
-import { queryClient, asyncStoragePersister } from '@/lib/api/query-client';
+import { queryClient, asyncStoragePersister, PERSIST_BUSTER, stripActivationCodes } from '@/lib/api/query-client';
 
 export { queryClient, asyncStoragePersister };
 
@@ -40,9 +40,11 @@ export const Providers = ({ children }: { children: ReactNode }) => {
             client={queryClient}
             persistOptions={{
               persister: asyncStoragePersister,
+              buster: PERSIST_BUSTER,
               dehydrateOptions: {
                 shouldDehydrateQuery: (query) =>
                   PERSISTED_KEYS.has(query.queryKey[0] as string),
+                serializeData: stripActivationCodes,
               },
             }}
           >
