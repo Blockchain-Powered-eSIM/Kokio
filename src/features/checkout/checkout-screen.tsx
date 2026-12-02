@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, View, Platform, Text, TouchableOpacity, useWindowDimensions } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
+import { useHeaderHeight } from "expo-router/react-navigation";
 import { RadioButtonProps, RadioGroup } from "react-native-radio-buttons-group";
 import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view";
 import * as WebBrowser from "expo-web-browser";
@@ -60,6 +61,7 @@ const Checkout = () => {
   const { isDark } = useTheme();
   const bg = useThemeColor({}, "background");
   const windowWidth = useWindowDimensions().width;
+  const headerHeight = useHeaderHeight();
   const { item } = useLocalSearchParams();
   // Checkout is only reachable from a plan's Buy button, which always sends a valid plan.
   const eSimItem = parseCheckoutPlan(item) as Esim;
@@ -352,7 +354,9 @@ const Checkout = () => {
       </BottomActionBar>
 
       {isCheckoutLoading && !!submit.loadingMessage && (
-        <View style={styles.loadingOverlay}>
+        // The overlay starts below the tall checkout header. Padding its bottom by the header's height
+        // puts the spinner in the middle of the whole screen rather than the middle of the area under the header.
+        <View style={[styles.loadingOverlay, { paddingBottom: headerHeight }]}>
           <ActivityIndicator size="large" color="#FFFFFF" />
           <Text style={styles.loadingText}>{submit.loadingMessage}</Text>
         </View>
