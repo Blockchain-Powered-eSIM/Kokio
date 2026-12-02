@@ -6,7 +6,7 @@ import { isAddress } from "viem";
 
 import { ThemedText } from "@/components/themed-text";
 import { useColors } from "@/hooks/use-colors";
-import { PillButton } from "@/components/ui/pill-button";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/providers/toast-context";
 import { CustomTokenError, type CustomToken } from "../hooks/use-custom-tokens";
 import { logger } from "@/lib/logger";
@@ -121,9 +121,9 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
           </ThemedText>
         )}
         <View style={{ marginTop: 24 }}>
-          <PillButton variant="solid" disabled={!isAddress(trimmed)} loading={isSubmitting} onPress={handleAdd}>
+          <Button disabled={!isAddress(trimmed)} loading={isSubmitting} onPress={handleAdd}>
             Add token
-          </PillButton>
+          </Button>
         </View>
       </BottomSheetView>
     </BottomSheet>

@@ -1,0 +1,115 @@
+import React from "react";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+
+import { useColors } from "@/hooks/use-colors";
+import type { Palette } from "@/theme/colors";
+
+export type ButtonSize = "large" | "medium" | "small";
+export type ButtonVariant = "filled" | "outlined" | "danger";
+
+// Every button is a full capsule, so the corner radius is always half the height.
+const SIZES: Record<ButtonSize, { height: number; fontSize: number; iconSize: number; paddingHorizontal: number }> = {
+  large: { height: 52, fontSize: 16, iconSize: 20, paddingHorizontal: 24 },
+  medium: { height: 40, fontSize: 14, iconSize: 16, paddingHorizontal: 18 },
+  small: { height: 32, fontSize: 13, iconSize: 14, paddingHorizontal: 14 },
+};
+
+const OUTLINE_WIDTH = 1.5;
+const DISABLED_OPACITY = 0.5;
+
+function variantColors(variant: ButtonVariant, colors: Palette) {
+  if (variant === "outlined") return { background: "transparent", border: colors.primary, content: colors.primary };
+  if (variant === "danger") return { background: colors.destructive, border: colors.destructive, content: colors.destructiveForeground };
+  return { background: colors.primary, border: colors.primary, content: colors.primaryForeground };
+}
+
+const styles = StyleSheet.create({
+  base: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderWidth: OUTLINE_WIDTH,
+  },
+  label: {
+    fontFamily: "Lexend-SemiBold",
+  },
+});
+
+interface ButtonProps {
+  children: string;
+  onPress?: () => void;
+  /** Large buttons fill the width; medium and small fit their label. Defaults to large. */
+  size?: ButtonSize;
+  /** Defaults to filled. */
+  variant?: ButtonVariant;
+  /** Shown before the label, sized and coloured to match the button. */
+  icon?: React.ComponentProps<typeof Ionicons>["name"];
+  disabled?: boolean;
+  /** Swaps the icon for a spinner and blocks presses. */
+  loading?: boolean;
+  /** For layout only, such as margins or a different width. Colours and sizes come from `size` and `variant`. */
+  style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
+}
+
+/** The one button style for the app: three sizes, three variants, always a capsule. */
+export function Button({
+  children,
+  onPress,
+  size = "large",
+  variant = "filled",
+  icon,
+  disabled,
+  loading,
+  style,
+  accessibilityLabel,
+}: ButtonProps) {
+  const colors = useColors();
+  const dims = SIZES[size];
+  const tone = variantColors(variant, colors);
+  const isInactive = disabled || loading;
+
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      disabled={isInactive}
+      activeOpacity={0.8}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? children}
+      accessibilityState={{ disabled: !!isInactive, busy: !!loading }}
+      style={[
+        styles.base,
+        {
+          height: dims.height,
+          borderRadius: dims.height / 2,
+          paddingHorizontal: dims.paddingHorizontal,
+          backgroundColor: tone.background,
+          borderColor: tone.border,
+        },
+        size === "large" ? { alignSelf: "stretch" } : { alignSelf: "center" },
+        isInactive && { opacity: DISABLED_OPACITY },
+        style,
+      ]}
+    >
+      {loading ? (
+        <ActivityIndicator size={dims.iconSize} color={tone.content} />
+      ) : icon ? (
+        <Ionicons name={icon} size={dims.iconSize} color={tone.content} />
+      ) : null}
+      <Text style={[styles.label, { fontSize: dims.fontSize, color: tone.content }]} numberOfLines={1}>
+        {children}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+export default Button;

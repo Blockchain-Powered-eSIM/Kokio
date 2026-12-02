@@ -6,7 +6,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import type { Palette } from "@/theme/colors";
 import { ContactAvatar } from "@/features/contacts/components/contact-avatar";
 import { CopyRow } from "@/components/ui/detail-rows";
-import { PillButton } from "@/components/ui/pill-button";
+import { Button } from "@/components/ui/button";
 import { shortenAddress } from "./address";
 import { openAddressInExplorer, openTxInExplorer } from "./explorer-links";
 import { useColors } from "@/hooks/use-colors";
@@ -266,9 +266,9 @@ const TransactionDetails = () => {
       </Section>
 
       {openExplorer ? (
-        <PillButton variant="outline" onPress={openExplorer}>
+        <Button variant="outlined" onPress={openExplorer}>
           View on block explorer
-        </PillButton>
+        </Button>
       ) : null}
     </ScrollView>
   );
