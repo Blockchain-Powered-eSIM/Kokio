@@ -68,6 +68,8 @@ module.exports = ({ config }) => {
             compileSdkVersion: 37,
             targetSdkVersion: 36,
             minSdkVersion: 24,
+            enableMinifyInReleaseBuilds: true,
+            enableShrinkResourcesInReleaseBuilds: true,
           },
           ios: {
             deploymentTarget: "17.0",
