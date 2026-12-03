@@ -8,7 +8,6 @@ import { KeyboardAwareScrollView } from "react-native-keyboard-aware-scroll-view
 import * as WebBrowser from "expo-web-browser";
 import { MoonpayCommerceProvider } from "@heliofi/checkout-react-native";
 
-import { useThemeColor } from "@/hooks/use-theme-color";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useKokio } from "@/hooks/use-kokio";
@@ -60,7 +59,7 @@ const Checkout = () => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const { isDark } = useTheme();
-  const bg = useThemeColor({}, "background");
+  const bg = colors.background;
   const windowWidth = useWindowDimensions().width;
   const headerHeight = useHeaderHeight();
   const { item } = useLocalSearchParams();

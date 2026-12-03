@@ -16,7 +16,6 @@ import Animated, {
 
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/button";
-import { useThemeColor } from "@/hooks/use-theme-color";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
@@ -132,7 +131,7 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   const colors = useColors();
   // Same inset as the checkout's BottomActionBar, so this button covers the Pay button exactly.
   const bottomInset = useBottomInset();
-  const textColor = useThemeColor({}, "text");
+  const textColor = colors.text;
 
   const scale = useSharedValue(0);
 

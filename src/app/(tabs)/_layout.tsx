@@ -5,7 +5,6 @@ import { Tabs, router, useSegments } from "expo-router";
 import { Theme } from "@/theme/colors";
 import { useNavBarInset } from "@/hooks/use-bottom-inset";
 import { useColors } from "@/hooks/use-colors";
-import { useThemeColor } from "@/hooks/use-theme-color";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
@@ -27,10 +26,10 @@ const createStyles = (colors: Palette) => StyleSheet.create({
 
 export default function TabLayout() {
   const navBarInset = useNavBarInset();
-  const headerBackground = useThemeColor({}, "background");
-  const headerText = useThemeColor({}, "headerText");
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
+  const headerBackground = colors.background;
+  const headerText = colors.headerText;
   const segments = useSegments();
   const tabBarVisible = getIsTabBarVisible(getRouteNameFromSegments(segments));
   return (

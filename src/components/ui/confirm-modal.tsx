@@ -1,7 +1,6 @@
 import React from "react";
 import { Modal, StyleSheet, Text, View } from "react-native";
 
-import { useThemeColor } from "@/hooks/use-theme-color";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
@@ -62,8 +61,8 @@ export function ConfirmModal({
 }: ConfirmModalProps) {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
-  const textColor = useThemeColor({}, "text");
-  const foregroundColor = useThemeColor({}, "foreground");
+  const textColor = colors.text;
+  const foregroundColor = colors.foreground;
 
   return (
     <Modal

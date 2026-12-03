@@ -8,7 +8,7 @@ import _debounce from "lodash/debounce";
 import { ThemedView } from "@/components/themed-view";
 import { Theme } from "@/theme/colors";
 import { useTheme } from "@/providers/theme-context";
-import { useThemeColor } from "@/hooks/use-theme-color";
+import { useColors } from "@/hooks/use-colors";
 import SearchInput from "@/components/search-input";
 import TabBar from "./components/tab-bar";
 import ShopFilterButton from "./components/shop-filter-button";
@@ -38,7 +38,7 @@ const renderOtherScene = SceneMap({
 
 const TabsNavigator = () => {
   const { isDark } = useTheme();
-  const bg = useThemeColor({}, "background");
+  const bg = useColors().background;
   const layout = useWindowDimensions();
   const [index, setIndex] = useState(0);
   return (

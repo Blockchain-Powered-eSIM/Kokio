@@ -13,7 +13,7 @@ import { KokioProvider } from './kokio-provider';
 import { KokioStripeProvider } from './stripe-provider';
 import { ToastProvider } from './toast-context';
 import { useColors } from '@/hooks/use-colors';
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useTheme } from './theme-context';
 import { DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY } from '@/lib/query-keys';
 import { queryClient, asyncStoragePersister, PERSIST_BUSTER, stripActivationCodes } from '@/lib/api/query-client';
 
@@ -23,14 +23,14 @@ export { queryClient, asyncStoragePersister };
 const PERSISTED_KEYS: Set<string> = new Set([DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY]);
 
 export const Providers = ({ children }: { children: ReactNode }) => {
-  const colorScheme = useColorScheme();
+  const { isDark } = useTheme();
   const { background } = useColors();
   // The navigator's own background shows wherever a screen does not reach, like behind the
   // rounded corners of the keyboard.
   const navigationTheme = useMemo(() => {
-    const base = colorScheme === 'dark' ? DarkTheme : DefaultTheme;
+    const base = isDark ? DarkTheme : DefaultTheme;
     return { ...base, colors: { ...base.colors, background } };
-  }, [colorScheme, background]);
+  }, [isDark, background]);
 
   return (
     <ThemeProvider value={navigationTheme}>

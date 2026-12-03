@@ -4,7 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Theme } from "@/theme/colors";
 import type { Palette } from "@/theme/colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
-import { useThemeColor } from "@/hooks/use-theme-color";
+import { useColors } from "@/hooks/use-colors";
 
 const ICON_SIZE = 24;
 
@@ -36,7 +36,7 @@ const ShopFilterButton = ({
   onPress: () => void;
 }) => {
   const styles = useThemedStyles(createStyles);
-  const foreground = useThemeColor({}, "foreground");
+  const foreground = useColors().foreground;
 
   return (
     <Pressable

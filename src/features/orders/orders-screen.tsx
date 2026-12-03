@@ -5,7 +5,6 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
-import { useThemeColor } from "@/hooks/use-theme-color";
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
@@ -49,7 +48,7 @@ export default function OrdersScreen() {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const { isDark } = useTheme();
-  const bg = useThemeColor({}, "background");
+  const bg = colors.background;
   const queryClient = useQueryClient();
   const { buyAgain, loadingKey } = useBuyAgain();
   const { expandOrderId } = useLocalSearchParams<{ expandOrderId?: string }>();

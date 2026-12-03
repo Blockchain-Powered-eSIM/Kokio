@@ -10,7 +10,7 @@ import {
 } from "react-native";
 
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useThemeColor } from "@/hooks/use-theme-color";
+import { useColors } from "@/hooks/use-colors";
 import { Theme } from "@/theme/colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
@@ -57,8 +57,9 @@ const SearchBar = ({
   inputStyle?: StyleProp<TextStyle>;
 }) => {
   const styles = useThemedStyles(createStyles);
-  const inputBg = useThemeColor({}, "input");
-  const foreground = useThemeColor({}, "foreground");
+  const colors = useColors();
+  const inputBg = colors.input;
+  const foreground = colors.foreground;
   const [searchText, setSearchText] = useState("");
 
   const handleTextChange = useCallback(

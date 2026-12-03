@@ -6,7 +6,8 @@ import {
 
 import type { ThemedTextProps } from "@/components/themed-text";
 import type { ThemedViewProps } from "@/components/themed-view";
-import { useThemeColor } from "@/hooks/use-theme-color";
+import { useColors } from "@/hooks/use-colors";
+import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 
@@ -45,10 +46,9 @@ const createCardStyle = (colors: Palette) => StyleSheet.create({
 function Card(props: ThemedViewProps) {
   const { style, lightColor, darkColor, children, ...otherProps } = props;
   const cardStyle = useThemedStyles(createCardStyle);
-  const backgroundColor = useThemeColor(
-    { light: lightColor, dark: darkColor },
-    "card"
-  );
+  const { isDark } = useTheme();
+  const colors = useColors();
+  const backgroundColor = (isDark ? darkColor : lightColor) ?? colors.card;
   return (
     <DefaultView
       style={[cardStyle.card, { backgroundColor }, style]}
@@ -70,10 +70,9 @@ function CardHeader(props: ThemedViewProps) {
 
 function CardTitle(props: ThemedTextProps) {
   const { style, lightColor, darkColor, ...otherProps } = props;
-  const color = useThemeColor(
-    { light: lightColor, dark: darkColor },
-    "cardForeground"
-  );
+  const { isDark } = useTheme();
+  const colors = useColors();
+  const color = (isDark ? darkColor : lightColor) ?? colors.cardForeground;
 
   return (
     <DefaultText style={[{ color }, staticStyles.cardTitle, style]} {...otherProps} />

@@ -1,5 +1,6 @@
 import { Text, type TextProps } from 'react-native';
-import { useThemeColor } from '@/hooks/use-theme-color';
+import { useColors } from '@/hooks/use-colors';
+import { useTheme } from '@/providers/theme-context';
 import { cn } from "./../lib/cn";
 
 export type ThemedTextProps = TextProps & {
@@ -23,7 +24,9 @@ export function ThemedText({
   darkColor,
   ...rest
 }: ThemedTextProps) {
-  const color = useThemeColor({ light: lightColor, dark: darkColor }, 'text');
+  const { isDark } = useTheme();
+  const colors = useColors();
+  const color = (isDark ? darkColor : lightColor) ?? colors.text;
 
   return (
     <Text

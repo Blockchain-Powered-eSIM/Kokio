@@ -4,7 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ThemedText } from "@/components/themed-text";
 
-import { useThemeColor } from "@/hooks/use-theme-color";
+import { useColors } from "@/hooks/use-colors";
 import { Theme } from "@/theme/colors";
 
 interface HeaderProps {
@@ -24,8 +24,9 @@ const Header = ({
   rightElement,
   leftElement,
 }: HeaderProps) => {
-  const headerTextColor = useThemeColor({}, "headerText");
-  const backgroundColor = useThemeColor({}, "background");
+  const colors = useColors();
+  const headerTextColor = colors.headerText;
+  const backgroundColor = colors.background;
 
   const SIDE_WIDTH = 40;
 
@@ -71,7 +72,7 @@ const Header = ({
 
 /** Header for screens drawn edge to edge: also fills the notch area with the header background. */
 export function TopHeader(props: HeaderProps) {
-  const backgroundColor = useThemeColor({}, "background");
+  const backgroundColor = useColors().background;
   return (
     <SafeAreaView edges={["top"]} style={{ backgroundColor }}>
       <Header {...props} />

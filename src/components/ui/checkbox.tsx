@@ -2,7 +2,7 @@ import React, { useCallback } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
-import { useThemeColor } from "@/hooks/use-theme-color";
+import { useColors } from "@/hooks/use-colors";
 
 interface CheckboxProps {
   checked: boolean;
@@ -15,7 +15,7 @@ interface CheckboxProps {
 const CHECKBOX_BACKGROUND = "#FFFFFF";
 
 const Checkbox = ({ checked, onChange, disabled = false }: CheckboxProps) => {
-  const border = useThemeColor({}, "mutedForeground");
+  const border = useColors().mutedForeground;
 
   const handleCheckboxChange = useCallback(() => {
     if (disabled) return;

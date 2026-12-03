@@ -7,7 +7,6 @@ import { useQueryClient } from "@tanstack/react-query";
 import ActiveESIMsScroll from "./components/active-esim-scroll";import Wallet from "./components/wallet-card";
 import Hero from "./components/hero";
 import { useKokio } from "@/hooks/use-kokio";
-import { useThemeColor } from "@/hooks/use-theme-color";
 import { useWalletTokens } from "@/features/wallet/hooks/use-wallet-tokens";
 import { useColors } from "@/hooks/use-colors";
 import { useCooldownRefresh } from "@/hooks/use-cooldown-refresh";
@@ -15,8 +14,8 @@ import { DEVICE_ESIMS_KEY, ESIM_USAGE_ALL_KEY } from "@/lib/query-keys";
 
 export default function HomeScreen() {
   const { kokio, setupKokio } = useKokio();
-  const bg = useThemeColor({}, "background");
   const colors = useColors();
+  const bg = colors.background;
   const router = useRouter();
   const queryClient = useQueryClient();
   const { totalUsd: balance, isFetching: isBalanceLoading, refetch: refetchBalance } = useWalletTokens(kokio.deviceWalletAddress);

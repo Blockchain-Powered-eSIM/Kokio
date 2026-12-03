@@ -4,7 +4,7 @@ import type { NativeStackNavigationOptions } from "expo-router/native-stack";
 import { Pressable, type ColorValue } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
-import { useThemeColor } from "@/hooks/use-theme-color";
+import { useColors } from "@/hooks/use-colors";
 
 type HeaderLeftProps = Parameters<NonNullable<NativeStackNavigationOptions["headerLeft"]>>[0];
 
@@ -15,7 +15,7 @@ interface HeaderBackControlProps {
 
 // Single back control for the app: chevron only, no label, themed by the navigation header tint.
 export function HeaderBackControl({ onPress, tintColor }: HeaderBackControlProps) {
-  const headerText = useThemeColor({}, "headerText");
+  const headerText = useColors().headerText;
   return (
     <HeaderBackButton
       displayMode="minimal"
@@ -35,7 +35,7 @@ interface HeaderIconButtonProps {
 
 // Square, so the glass that iOS puts around header items comes out round.
 export function HeaderIconButton({ icon, onPress, accessibilityLabel, disabled }: HeaderIconButtonProps) {
-  const headerText = useThemeColor({}, "headerText");
+  const headerText = useColors().headerText;
   return (
     <Pressable
       onPress={onPress}
@@ -59,8 +59,9 @@ export const stackScreenOptions: NativeStackNavigationOptions = {
 
 // Native headers match the custom Header component: same background, text colour and Lexend title.
 export function useStackHeaderOptions(): NativeStackNavigationOptions {
-  const background = useThemeColor({}, "background");
-  const headerText = useThemeColor({}, "headerText");
+  const colors = useColors();
+  const background = colors.background;
+  const headerText = colors.headerText;
   return {
     ...stackScreenOptions,
     headerTitleAlign: "center",

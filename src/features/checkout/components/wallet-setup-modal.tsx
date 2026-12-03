@@ -12,7 +12,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Updates from "expo-updates";
 import { ThemedText } from "@/components/themed-text";
 import { Button, ButtonRow } from "@/components/ui/button";
-import { useThemeColor } from "@/hooks/use-theme-color";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
@@ -111,8 +110,8 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
   // const modalRef = React.useRef<Modal>(null);
   const { deployDeviceWallet } = useWalletDeployment();
   const { showMessage } = useToast();
-  const textColor = useThemeColor({}, "text");
-  const foregroundColor = useThemeColor({}, "foreground");
+  const textColor = colors.text;
+  const foregroundColor = colors.foreground;
 
   const handleContinue = useCallback(async () => {
     setIsLoading(true);

@@ -11,7 +11,7 @@ import { useRouter } from "expo-router";
 import { WebView } from "react-native-webview";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
-import { useThemeColor } from "@/hooks/use-theme-color";
+import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { logger } from "@/lib/logger";
@@ -56,8 +56,9 @@ const createStyles = (colors: Palette) =>
 
 export default function PrivacyPolicyModal() {
   const styles = useThemedStyles(createStyles);
-  const bg = useThemeColor({}, "background");
-  const textColor = useThemeColor({}, "text");
+  const colors = useColors();
+  const bg = colors.background;
+  const textColor = colors.text;
   const router = useRouter();
 
   const [loading, setLoading] = useState(true);

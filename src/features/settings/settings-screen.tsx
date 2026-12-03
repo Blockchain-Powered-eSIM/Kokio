@@ -4,7 +4,6 @@ import { useFocusEffect, useLocalSearchParams, useRouter, useNavigation } from "
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { ThemedView } from "@/components/themed-view";
-import { useThemeColor } from "@/hooks/use-theme-color";
 import { useKokio } from "@/hooks/use-kokio";
 import { useAuthRelay } from "@/hooks/use-auth-relayer";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -35,8 +34,8 @@ export default function MenuScreen() {
   const [showContact, setShowContact] = useState(false);
   const [showDeleteAccount, setShowDeleteAccount] = useState(false);
   const styles = useThemedStyles(createStyles);
-  const bg = useThemeColor({}, "background");
   const colors = useColors();
+  const bg = colors.background;
 
   // Resets to the main menu whenever the Settings tab icon is pressed —
   // including re-tapping while already here — instead of leaving whatever
