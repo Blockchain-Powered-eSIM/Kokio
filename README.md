@@ -1,45 +1,69 @@
-# Welcome to your Expo app
+# Kokio
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Travel eSIMs you can buy with a card or with stablecoins from a wallet that lives on your phone. Learn more at [kokio.app](https://kokio.app).
 
-## Get started
+This is the mobile app, built with [Expo](https://expo.dev) and React Native.
 
-1. Install dependencies
+## Getting started
 
-   ```bash
-   npm install
-   ```
-2. Development Build 
+### Prerequisites
 
-   ```bash
-   npx expo run:android //for adnroid
-   npx expo run:ios //for ios
-   ```
-3. Start the app
+- Node 24 and npm 11.16 or newer
+- For Android: [Android Studio](https://developer.android.com/studio) and JDK 17
+- For iOS (macOS only): Xcode and CocoaPods
 
-   ```bash
-    npx expo start
-   ```
+### Install
 
-In the output, you'll find options to open the app in a
+```bash
+git clone git@github.com:Blockchain-Powered-eSIM/Kokio.git
+cd Kokio
+npm ci
+```
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+### Add your `.env`
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+Add the `.env` file in the project root. The app won't start without it.
 
-## Learn more
+### Run the app
 
-To learn more about developing your project with Expo, look at the following resources:
+```bash
+npm run android
+npm run ios
+```
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+This builds a development build, installs it on your emulator, simulator or device, and starts Metro. After the first build, `npm start` is enough to reconnect.
 
-## Join the community
+Development builds only list test plans and add a test token to the wallet.
 
-Join our community of developers creating universal apps.
+## Finding your way around
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+```
+src/
+  app/          Screens as Expo Router sees them. Each file only re-exports a screen from features/.
+  features/     One folder per part of the app: shop, checkout, orders, esim, wallet, contacts, ...
+  components/   UI shared by several features, such as the Button in components/ui/
+  hooks/        Hooks shared by several features
+  providers/    App-wide state: auth, wallet, Stripe, theme, toasts
+  lib/          Plain TypeScript with no React: BFF client, auth, chain, constants, storage keys
+  theme/        Colours for light and dark mode
+android/, ios/  The native projects, committed to the repo
+scripts/        Helpers used by npm scripts and CI
+```
+
+Some starting points:
+
+- **A screen:** find its route in `src/app/`, then open the screen it points to in `src/features/`.
+- **A call to the backend:** `src/lib/api/bff/`, one file per area (orders, eSIMs, coupons, ...).
+- **Sign-in and passkeys:** `src/lib/auth/`.
+- **Anything that makes the wallet sign:** `src/lib/chain/send-user-operation.ts`, the only file allowed to.
+- **Colours:** `src/theme/colors.ts`, read in components through `useColors()`.
+
+## Before you open a PR
+
+```bash
+npx tsc --noEmit
+npm run lint
+npx jest --ci
+```
+
+CI runs these and a few more checks on every pull request. [CONTRIBUTING.md](CONTRIBUTING.md) explains each check, how changes are made here, and the standards the code follows.
