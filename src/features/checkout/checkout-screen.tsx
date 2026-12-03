@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, View, Platform, Text, TouchableOpacity, useWindowDimensions } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
@@ -11,6 +11,7 @@ import { MoonpayCommerceProvider } from "@heliofi/checkout-react-native";
 import { useThemeColor } from "@/hooks/use-theme-color";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { useKokio } from "@/hooks/use-kokio";
 import { useTheme } from "@/providers/theme-context";
 import { useCreditBalance, heldCreditCents } from "@/features/referral/hooks/use-credit-history";
 import { ThemedText } from "@/components/themed-text";
@@ -136,6 +137,14 @@ const Checkout = () => {
       refreshPreview();
     });
   }, [previewRequest, refetchCredit, refreshPreview]);
+
+  // The backend refuses orders while the wallet is being set up, so price again once it's ready.
+  const { kokio } = useKokio();
+  const wasWalletDeploying = useRef(kokio.isWalletDeploying);
+  useEffect(() => {
+    if (wasWalletDeploying.current && !kokio.isWalletDeploying) refreshPreview();
+    wasWalletDeploying.current = kokio.isWalletDeploying;
+  }, [kokio.isWalletDeploying, refreshPreview]);
 
   const quoteInPlay = isPreviewInPlay ? quote : undefined;
   const shownPriceCents = isPreviewInPlay
