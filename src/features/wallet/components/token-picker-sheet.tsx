@@ -1,7 +1,7 @@
 import React, { forwardRef, useMemo } from "react";
 import { Pressable, View } from "react-native";
 import BottomSheet, { BottomSheetBackdrop, BottomSheetFlatList } from "@gorhom/bottom-sheet";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { RadioButton } from "react-native-radio-buttons-group";
 
 import { ThemedText } from "@/components/themed-text";
 import { TokenIcon } from "./token-icon";
@@ -43,6 +43,16 @@ export const TokenPickerSheet = forwardRef<BottomSheet, TokenPickerSheetProps>(
             borderColor: colors.primary,
           }}
         >
+          {/* A radio on every row, like the payment method list, so the balances line up. */}
+          <RadioButton
+            id={tokenId(item)}
+            selected={isSelected}
+            onPress={() => onSelect(item)}
+            borderColor={colors.mutedForeground}
+            color={colors.secondary}
+            containerStyle={{ marginHorizontal: 0, marginRight: 12 }}
+            accessibilityLabel={`Send ${item.symbol}`}
+          />
           <TokenIcon symbol={item.symbol} icon={item.icon} size={36} />
           <View style={{ flex: 1, marginLeft: 12 }}>
             <ThemedText lightColor="#000000" darkColor={colors.foreground} bold>{item.symbol}</ThemedText>
@@ -56,11 +66,6 @@ export const TokenPickerSheet = forwardRef<BottomSheet, TokenPickerSheetProps>(
               <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} variant="sm">{`$${item.usd}`}</ThemedText>
             )}
           </View>
-          {isSelected && (
-            <View style={{ marginLeft: 10 }}>
-              <Ionicons name="checkmark-circle" size={22} color={colors.primary} />
-            </View>
-          )}
         </Pressable>
       );
     };
