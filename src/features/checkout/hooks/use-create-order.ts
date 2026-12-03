@@ -202,9 +202,9 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
       }
 
       /**
-       * DEVICE_WALLET — userOperations present (an array of ordered calls,
-       * despite the generated type modeling it as a single {to, data} object -
-       * cast past the stale type and validate at runtime instead). Caller must
+       * DEVICE_WALLET — userOperations present (an array of ordered calls; the
+       * BFF's OpenAPI spec wrongly declares a single {to, data} object, so the
+       * generated type is cast past and each call checked at runtime). Caller must
        * sign and submit it (sendUserOperation) before any polling starts;
        * unlike FIAT/CRYPTO, payment has not happened yet at this point, so
        * returning here rather than polling is deliberate.

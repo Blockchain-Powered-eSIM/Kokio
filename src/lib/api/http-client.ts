@@ -13,12 +13,10 @@ import { StepUpCancelledError } from '@/lib/auth/errors';
 import { markAccountDeleted } from '@/lib/auth/account-deleted';
 import { purgeAccountLocalState } from '@/lib/auth/purge-account-local-state';
 
-// Allow callers to opt out of auth header injection for public endpoints,
-// or to override the htu claim for routes with path parameters.
+// Allow callers to opt out of auth header injection for public endpoints.
 declare module 'axios' {
   interface AxiosRequestConfig {
     skipAuth?: boolean;
-    dpopHtu?: string;
   }
 }
 
@@ -132,12 +130,11 @@ instance.interceptors.request.use(async (config: InternalAxiosRequestConfig) => 
     catch { /* fall through — 401 handler will retry refresh reactively */ }
   }
 
-  // htu = full URL without query / fragment (RFC 9449 §4.2).
-  // dpopHtu overrides the computed value for routes where path params must
-  // be stripped (e.g. /coupon/:code → htu is /coupon).
+  // htu = full URL without query / fragment (RFC 9449 §4.2). Path parameters stay in,
+  // e.g. /coupon/ABC123, because the BFF checks the full path.
   const base   = (config.baseURL ?? '').replace(/\/$/, '');
   const path   = config.url ?? '';
-  const htu    = config.dpopHtu ?? buildHtu(base, path);
+  const htu    = buildHtu(base, path);
   const htm    = (config.method ?? 'get').toUpperCase();
   const origin = htu ? safeOrigin(htu) : null;
   const nonce  = origin ? _bffNonceCache.get(origin) : undefined;
