@@ -47,7 +47,8 @@ export function LockedCode({
       <BlurView
         intensity={40}
         tint={isDark ? "dark" : "light"}
-        blurMethod="dimezisBlurViewSdk31Plus"
+        // Android gets a tint, like every other blur in the app: a real blur needs a BlurTargetView behind it.
+        blurMethod="none"
         style={styles.overlay}
       >
         <Ionicons name="eye-off-outline" size={32} color={colors.text} />
