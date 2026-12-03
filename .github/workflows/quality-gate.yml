@@ -50,5 +50,8 @@ jobs:
       - name: Test
         run: npx jest --ci && npx tsc --noEmit -p tsconfig.test.json
 
+      - name: Bundle size
+        run: npm run check:bundle-size
+
       - name: Audit
         run: npm run audit
