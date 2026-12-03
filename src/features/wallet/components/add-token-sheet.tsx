@@ -51,9 +51,9 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
       enableDynamicSizing
       enablePanDownToClose
       // The sheet rides up with the keyboard so the address box and Add button stay visible.
+      // No adjustResize on Android: edge-to-edge stops the window resizing, so the sheet must lift itself.
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
-      android_keyboardInputMode="adjustResize"
       // When closing starts, not when it ends, so the keyboard leaves with the sheet rather than after it.
       onAnimate={(_from, to) => {
         if (to === -1) Keyboard.dismiss();
