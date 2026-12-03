@@ -2377,7 +2377,13 @@ export interface components {
              */
             serviceRegionCode: string;
             /**
-             * @description Human-readable display name of the service region.
+             * @description Display name of this plan's coverage. Use it as the plan's label.
+             *     - **LOCAL:** the country name.
+             *     - **REGIONAL, GLOBAL, CUSTOM_REGIONAL:** the name of the vendor's offering, which can be
+             *       more specific than `serviceRegionCode` (e.g. "Middle East & North Africa" under
+             *       `MIDDLE_EAST`, "Global Max" under `GLOBAL`, "South East Asia" under `CUSTOM_REGIONAL`).
+             *     Plans sharing a `serviceRegionCode` can cover different countries; `coverageCountries` is the
+             *     exact list.
              * @example United Kingdom
              */
             serviceRegionName?: string | null;
