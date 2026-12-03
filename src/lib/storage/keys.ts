@@ -12,12 +12,10 @@ export const DEVICE_WALLET_ADDRESS_KEY = 'deviceWalletAddress';
 export const DPOP_PRIVATE_KEY_KEY = 'kokio.dpop.privateKey';
 export const DPOP_PUBLIC_KEY_KEY = 'kokio.dpop.publicKey';
 export const ESIM_ID_KEY = 'esimId';
-export const LOCAL_DATA_VERSION_KEY = 'kokioLocalDataVersion';
 export const PUBLIC_KEY_X_KEY = 'publicKeyX';
 export const PUBLIC_KEY_Y_KEY = 'publicKeyY';
 export const RAW_SALT_KEY = 'rawSalt';
 export const USED_TXN_HASHES_KEY = 'usedTxnHashes';
-export const WELCOME_BACK_SEEN_KEY = 'kokioWelcomeBackSeen';
 
 /**
  * For what proves the sign-in belongs to this phone (the DPoP key and the tokens bound to it).

@@ -3,7 +3,7 @@ import "react-native-get-random-values";
 import "@/lib/native-runtime-setup";
 
 import { useFonts } from "expo-font";
-import { Stack, router, usePathname } from "expo-router";
+import { Stack, router } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { View } from "react-native";
 import { useEffect, useState } from "react";
@@ -13,7 +13,6 @@ import "react-native-reanimated";
 import "../../global.css";
 
 import useBootstrap from "@/lib/bootstrap/use-bootstrap";
-import { ROUTE_NAMES } from "@/lib/constants/routes";
 import { Providers } from "@/providers";
 import FullScreenLoader from "@/components/ui/full-screen-loader";
 import { AuthenticationModal } from "@/features/auth/components/authentication-modal";
@@ -21,7 +20,6 @@ import { StepUpPromptModal } from "@/features/auth/components/step-up-prompt-mod
 import { ServiceStatusBanner } from "@/components/service-status-banner";
 import { setUnauthenticatedHandler } from "@/lib/api/http-client";
 import { useAuthStore } from "@/lib/auth/auth-store";
-import { isReturningDevice, runMainnetCutoverIfNeeded } from "@/lib/auth/mainnet-cutover-reset";
 import { ThemeModeProvider } from "@/providers/theme-context";
 import { useConnectivity, useOfflineRedirect } from "@/features/offline/hooks/use-offline-redirect";
 
@@ -29,10 +27,7 @@ import { useConnectivity, useOfflineRedirect } from "@/features/offline/hooks/us
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const pathname = usePathname();
-
   const [bootstrapDismissed, setBootstrapDismissed] = useState(false);
-  const [resetReady, setResetReady] = useState(false);
   const [loaded] = useFonts({
     "Lexend-Light": require("@/assets/fonts/Lexend-Light.ttf"),
     Lexend: require("@/assets/fonts/Lexend-Regular.ttf"),
@@ -46,21 +41,12 @@ export default function RootLayout() {
 
   const { confirmedOffline, pathnameRef } = useConnectivity();
 
-  // Runs once before anything else touches SecureStore: on a device upgrading from
-  // a testnet build, wipes the now-meaningless local identity/wallet state.
-  useEffect(() => {
-    isReturningDevice()
-      .then((returningDevice) => runMainnetCutoverIfNeeded(returningDevice))
-      .finally(() => setResetReady(true));
-  }, []);
-
   // Rehydrate persisted tokens from SecureStore and wire the unauthenticated
   // redirect handler so httpService can navigate on refresh failure.
   useEffect(() => {
-    if (!resetReady) return;
     useAuthStore.getState().loadPersistedTokens();
     setUnauthenticatedHandler(() => router.replace("/"));
-  }, [resetReady]);
+  }, []);
 
   // Hide splash screen after fonts and bootstrap complete
   useEffect(() => {
@@ -69,7 +55,7 @@ export default function RootLayout() {
     }
   }, [loaded, isLoading]);
 
-  const showLoader = !bootstrapDismissed && (!resetReady || !loaded || isLoading || !!bootstrapError);
+  const showLoader = !bootstrapDismissed && (!loaded || isLoading || !!bootstrapError);
 
   useOfflineRedirect(confirmedOffline, showLoader, pathnameRef);
 
@@ -88,13 +74,12 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="+not-found" />
           <Stack.Screen name="offline"options={{ headerShown: false, gestureEnabled: false }} />
-          <Stack.Screen name="welcome-back" options={{ headerShown: false, gestureEnabled: false }} />
           <Stack.Screen name="moonpay-return" options={{ headerShown: false }} />
           <Stack.Screen name="privacy-policy" options={{ headerShown: false, presentation: "modal" }} />
           <Stack.Screen name="refer-and-earn" options={{ headerShown: false, presentation: "modal" }} />
         </Stack>
       </View>
-      {pathname !== `/${ROUTE_NAMES.WELCOME_BACK}` && <AuthenticationModal />}
+      <AuthenticationModal />
       <StepUpPromptModal />
     </Providers>
     );

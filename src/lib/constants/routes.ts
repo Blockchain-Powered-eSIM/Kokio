@@ -27,7 +27,6 @@ export const ROUTE_NAMES = {
   TOKENS:                 "tokens",
   TRANSACTIONS:           "transactions",
   TRANSACTION_DETAILS:    "transaction-details",
-  WELCOME_BACK:           "welcome-back",
 } as const;
 
 export type RouteName = (typeof ROUTE_NAMES)[keyof typeof ROUTE_NAMES];

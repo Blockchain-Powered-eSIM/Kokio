@@ -10,10 +10,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import Header from '@/components/header';
 import { HeaderBackControl } from '@/components/navigation/stack-header';
 import { purgeAccountLocalState } from '@/lib/auth/purge-account-local-state';
-import * as SecureStore from 'expo-secure-store';
-import { LOCAL_DATA_VERSION_KEY } from '@/lib/storage/keys';
-import { clearWelcomeBackSeen } from '@/lib/auth/returning-user-probe';
-import { useToast } from '@/providers/toast-context';
 import { CONTACT_SUPPORT_VIEW } from "@/lib/constants/routes";
 import type { TabPressNavigation } from "@/lib/navigation";
 import { createStyles } from "./settings-styles";
@@ -26,7 +22,6 @@ import { DeleteAccountModal } from './components/delete-account-modal';
 export default function MenuScreen() {
   const { logout, deleteAccount } = useAuthRelay();
   const { clearKokioUser } = useKokio();
-  const { showMessage } = useToast();
   const router = useRouter();
   const navigation = useNavigation<TabPressNavigation>();
 
@@ -113,19 +108,6 @@ export default function MenuScreen() {
         await clearKokioUser();
         await purgeAccountLocalState();
         await logout();
-      },
-    }] : []),
-    ...(__DEV__ ? [{
-      id: "10",
-      title: "Reset Cutover Test State",
-      iconLeft: "refresh-outline",
-      iconRight: "chevron-forward-outline",
-      action: async () => {
-        // await SecureStore.deleteItemAsync(LOCAL_DATA_VERSION_KEY);
-        // Simulates a device coming from an old build
-        await SecureStore.setItemAsync(LOCAL_DATA_VERSION_KEY, '2');
-        await clearWelcomeBackSeen();
-        showMessage('Cutover test state cleared. Relaunch the app to see it again.', 'info');
       },
     }] : []),
   ];
