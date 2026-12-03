@@ -28,11 +28,11 @@ const STEPS = Platform.select({
     'Find the entry for kokio.app and delete it.',
   ],
   android: [
-    'Open Google Password Manager (or your password manager app).',
+    'Open Google Password Manager, or the password manager app in use.',
     'Find the passkey for kokio.app.',
     'Delete the passkey.',
   ],
-  default: ['Open your password manager and delete the passkey for kokio.app.'],
+  default: ['Open the password manager and delete the passkey for kokio.app.'],
 }) as string[];
 
 const createStyles = (colors: Palette) =>
@@ -97,17 +97,17 @@ export const PasskeyRemovalModal: React.FC<Props> = ({ visible, onDismiss }) => 
       />
       <View style={styles.scrim}>
         <View style={styles.card}>
-          <ThemedText style={styles.title}>Your account is deleted</ThemedText>
+          <ThemedText style={styles.title}>Account deleted</ThemedText>
 
           <ThemedText style={styles.body}>
-            Your account and its credentials have been removed from our servers. To completely delete everything 
-            from your device, uninstall the Kokio app and delete the associated passkey.
+            The account and its credentials have been removed from our servers. To delete everything
+            from this device too, uninstall the Kokio app and delete the associated passkey.
           </ThemedText>
 
           <ThemedText style={styles.body}>
-            Until you remove it, your device will still hold a passkey for Kokio. It no
-            longer grants access to anything, the account behind it is gone but it will
-            keep appearing in your password manager.
+            Until it&apos;s removed, this device still holds a passkey for Kokio. It no
+            longer grants access to anything, since the account behind it is gone, but it
+            keeps appearing in the password manager.
           </ThemedText>
 
           <View style={styles.steps}>
@@ -119,7 +119,7 @@ export const PasskeyRemovalModal: React.FC<Props> = ({ visible, onDismiss }) => 
           </View>
 
           <ThemedText style={styles.note}>
-            Any eSIM you already paid for KEEPS working until it expires. To use Kokio
+            Any eSIM already paid for KEEPS working until it expires. To use Kokio
             again, create a new account which generates a new passkey and a new wallet.
             The deleted account cannot be restored.
           </ThemedText>

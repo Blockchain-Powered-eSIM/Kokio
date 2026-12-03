@@ -63,7 +63,7 @@ const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
             Couldn&apos;t start the app
           </ThemedText>
           <ThemedText style={[styles.errorDescription, { color: isDark ? colors.foreground : colors.text }]}>
-            Check your connection and try again.
+            Check the internet connection and try again.
           </ThemedText>
           {onRetry && (
             <Button onPress={onRetry} style={styles.retryButton}>Retry</Button>

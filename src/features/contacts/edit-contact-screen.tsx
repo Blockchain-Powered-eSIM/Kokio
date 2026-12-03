@@ -82,11 +82,11 @@ const EditContact = () => {
 
         const conflict = findContactConflict(contacts, { alias, walletAddress: parsed.address, excludeId: params.id as string });
         if (conflict === 'alias') {
-          showMessage("You already have a contact with this alias", "error");
+          showMessage("A contact with this alias already exists", "error");
           return;
         }
         if (conflict === 'address') {
-          showMessage("You already have a contact with this wallet address", "error");
+          showMessage("A contact with this wallet address already exists", "error");
           return;
         }
 

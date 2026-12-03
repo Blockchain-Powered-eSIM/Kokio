@@ -18,7 +18,7 @@ import { AuthError } from "@/lib/auth/errors";
 import { logger } from "@/lib/logger";
 
 const BENEFITS: { icon: keyof typeof Ionicons.glyphMap; title: string; description: string }[] = [
-  { icon: "shield-checkmark-outline", title: "Own it", description: "Kokio can never move your funds" },
+  { icon: "shield-checkmark-outline", title: "Own it", description: "Kokio can never move the funds in it" },
   { icon: "card-outline", title: "Card still works", description: "Nothing changes" },
   { icon: "layers-outline", title: "Every eSIM gets a wallet", description: "Top-ups without re-entering card details" },
 ];
@@ -71,7 +71,7 @@ export default function CreateWalletScreen() {
       const result = await deployDeviceWallet();
       showMessage(
         result.status === 'already_deployed'
-          ? 'Your wallet is ready.'
+          ? 'The Kokio wallet is ready.'
           : 'Wallet request submitted. This can take a few minutes, feel free to keep browsing.',
         'info',
       );
@@ -134,7 +134,7 @@ export default function CreateWalletScreen() {
 
         {errorMessage === "retry" && (
           <ThemedText style={{ color: colors.destructive, marginTop: 18 }}>
-            There was an error creating your wallet. Please try again.
+            Wallet creation failed. Please try again.
           </ThemedText>
         )}
       </ScrollView>

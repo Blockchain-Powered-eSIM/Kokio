@@ -411,7 +411,7 @@ const Checkout = () => {
 
       <ApplyTopupConfirmModal
         visible={topup.showTopupConfirm}
-        esimLabel={compatibleTopUpEsimRef ? buildTopupEsimLabel(compatibleTopUpEsimRef) : "your eSIM"}
+        esimLabel={compatibleTopUpEsimRef ? buildTopupEsimLabel(compatibleTopUpEsimRef) : "the eSIM"}
         onConfirm={confirmTopupAndCheckout}
         onBuyNew={buyNewInsteadOfTopup}
       />

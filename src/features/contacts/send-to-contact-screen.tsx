@@ -238,7 +238,7 @@ const SendToContact = () => {
     }
 
     if (parsedAmount > parseFloat(balance as string)) {
-      showMessage("Amount exceeds your available balance", "error");
+      showMessage("Amount exceeds the available balance", "error");
       return;
     }
 

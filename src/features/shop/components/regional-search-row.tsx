@@ -24,7 +24,7 @@ export default function RegionalSearchRow({ name, onPress }: RegionalSearchRowPr
       <View style={styles.text}>
         <ThemedText bold>{name}</ThemedText>
         <ThemedText style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          Best fit if you&apos;ll visit more countries
+          Best fit for visiting several countries
         </ThemedText>
       </View>
       <Ionicons name="chevron-forward" size={18} color={colors.text} />

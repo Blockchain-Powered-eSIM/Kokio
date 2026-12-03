@@ -30,7 +30,7 @@ export const PriceBreakdown = ({
         <View style={{ flexDirection: "row", alignItems: "center" }}>
           <ActivityIndicator size="small" color={colors.foreground} />
           <ThemedText style={{ marginLeft: 8, color: colors.mutedForeground, fontSize: 14 }}>
-            Calculating your total…
+            Calculating total…
           </ThemedText>
         </View>
       )}

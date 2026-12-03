@@ -124,7 +124,7 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
         return;
       }
       logger.error('ACCOUNT_DELETE_FAILED', { err });
-      setError('Deletion failed. Your account has not been changed. Please try again.');
+      setError('Deletion failed. The account has not been changed. Please try again.');
       setBusy(false);
     }
   }, [armed, onConfirm]);
@@ -166,29 +166,29 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
           <ThemedText style={styles.title}>Delete account</ThemedText>
 
           <ThemedText style={styles.body}>
-            This permanently deletes your account. It cannot be undone, not by you, and
-            not by us. There is no recovery.
+            This permanently deletes the account. It cannot be undone by anyone, Kokio
+            included. There is no recovery.
           </ThemedText>
 
           <View style={styles.bullets}>
             <ThemedText style={styles.bullet}>
-              • Your eSIMs keep working. Any plan you have already paid for stays active on
-              your device until it expires. Deleting your account does not cancel or refund it.
+              • eSIMs keep working. Any plan already paid for stays active on this
+              device until it expires. Deleting the account does not cancel or refund it.
             </ThemedText>
             <ThemedText style={styles.bullet}>
-              • You lose any funds in your Kokio wallet and any store credit on your account.
+              • Any funds in the Kokio wallet and any store credit on the account are lost.
               Move or spend them first. They cannot be recovered after deletion.
             </ThemedText>
             <ThemedText style={styles.bullet}>
-              • You lose access to your order history, eSIM details, and wallet in this app.
+              • Order history, eSIM details and the wallet are no longer available in this app.
             </ThemedText>
             <ThemedText style={styles.bullet}>
               • On-chain records are permanent. Transactions already published to the
               blockchain cannot be deleted by anyone.
             </ThemedText>
             <ThemedText style={styles.bullet}>
-              • You will need to remove your passkey yourself. We will show you how in the
-              next step.
+              • The passkey has to be removed by hand from the password manager. The next
+              step shows how.
             </ThemedText>
           </View>
 

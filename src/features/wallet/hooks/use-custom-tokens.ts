@@ -59,7 +59,7 @@ export function useCustomTokens() {
 
     const existing = await readStoredTokens();
     if (existing.some((t) => t.address.toLowerCase() === address.toLowerCase())) {
-      throw new CustomTokenError("You've already added this token");
+      throw new CustomTokenError("This token is already added");
     }
 
     const client = kokio.sdk?.smartAccountClient;

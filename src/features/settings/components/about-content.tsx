@@ -24,7 +24,7 @@ export const AboutContent = () => {
         showsVerticalScrollIndicator={false}
       >
         <ThemedText style={styles.aboutText}>
-          You are using official Kokio mobile app.
+          This is the official Kokio mobile app.
         </ThemedText>
         <ThemedText style={styles.aboutText}>
           A mobile app to purchase eSIM data plans and subscriptions using

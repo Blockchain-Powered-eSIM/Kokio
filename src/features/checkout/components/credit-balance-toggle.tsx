@@ -107,7 +107,7 @@ export default function UseCreditBalanceToggle({
             )}
           </View>
           <Text style={[styles.subtitle, !isDark && { color: colors.text }]}>
-            {loading ? "Checking your balance..." : `Available: ${formatCents(availableCents)}`}
+            {loading ? "Checking balance..." : `Available: ${formatCents(availableCents)}`}
           </Text>
         </View>
         <Switch

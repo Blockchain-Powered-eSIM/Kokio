@@ -57,7 +57,7 @@ export default function MultiCountryPlans() {
 
   const summary =
     selected.length === 0
-      ? "Pick the countries you'll travel to."
+      ? "Pick the countries on the trip."
       : isLoading
         ? "Finding plans…"
         : fullMatches.length > 0

@@ -41,7 +41,7 @@ export const SendReview = ({
         </View>
         {showSeparateFeeNote && (
           <ThemedText style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>
-            Paid from your ETH balance, separately from this transfer.
+            Paid from the ETH balance, separately from this transfer.
           </ThemedText>
         )}
         <View className='flex-row mt-2 justify-between'>

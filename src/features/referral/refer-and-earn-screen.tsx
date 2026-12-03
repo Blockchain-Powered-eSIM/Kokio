@@ -162,7 +162,7 @@ export default function ReferAndEarnModal() {
       ) : referral.isError || !referral.data ? (
         <View style={styles.centerFill}>
           <Ionicons name="alert-circle-outline" size={32} color={colors.destructive} />
-          <ThemedText style={[styles.creditSubtitle, !isDark && { color: colors.text }]}>Could not load your referral details.</ThemedText>
+          <ThemedText style={[styles.creditSubtitle, !isDark && { color: colors.text }]}>Could not load referral details.</ThemedText>
           <Button size="medium" onPress={() => referral.refetch()} style={styles.retryButton}>Retry</Button>
         </View>
       ) : (
@@ -180,7 +180,7 @@ export default function ReferAndEarnModal() {
               <View style={styles.iconChip}>
                 <Ionicons name="gift-outline" size={24} color={colors.primary} />
               </View>
-              <ThemedText style={styles.heroLabel}>Your referral code</ThemedText>
+              <ThemedText style={styles.heroLabel}>My referral code</ThemedText>
               <ThemedText selectable style={styles.code}>{referral.data.referralCode}</ThemedText>
               <View style={styles.heroActionsRow}>
                 <Button
@@ -245,8 +245,8 @@ export default function ReferAndEarnModal() {
           <View style={styles.infoCard}>
             <Ionicons name="information-circle-outline" size={18} color={colors.mutedForeground} />
             <ThemedText style={styles.infoText}>
-              Friends get 15% off their first order, up to $25. You earn 10% of their first order value or $2.50 (whichever is higher) as
-              store credit once their order completes.
+              Friends get 15% off their first order, up to $25. Each referral earns 10% of the friend&apos;s first order value or $2.50
+              (whichever is higher) as store credit once their order completes.
             </ThemedText>
           </View>
         </ScrollView>

@@ -29,7 +29,7 @@ export const ExternalWalletCheckout = ({
       successFiredRef.current = true;
       logger.debug('HELIO_ONSUCCESS', { transactionSignature: result.transactionSignature });
       setIsCheckoutLoading(true);
-      setLoadingMessage('Processing your order...');
+      setLoadingMessage('Processing order...');
       const finalOrder = correlationId
         ? await pollOrderStatus(correlationId, {
             onUpdate: (update) =>

@@ -38,8 +38,8 @@ export function CancelOrderConfirmModal({
       title={isConfirm ? "Cancel this order?" : "This order can't be cancelled"}
       body={
         isConfirm
-          ? "This can't be undone. If you've already paid or are still paying for this order, keep it. A payment that completes after you cancel won't be refunded and no eSIM will be issued."
-          : `${notCancellableMessage ?? ""}\n\nIf you paid, your payment is still being processed. Contact support with your order reference if it doesn't finish.`
+          ? "This can't be undone. If this order is already paid or payment is still in progress, keep it. A payment that completes after cancelling won't be refunded and no eSIM will be issued."
+          : `${notCancellableMessage ?? ""}\n\nIf it was paid, the payment is still being processed. Contact support with the order reference if it doesn't finish.`
       }
       secondaryLabel="Keep order"
       primaryLabel={isConfirm ? "Cancel order" : "Hide from list"}

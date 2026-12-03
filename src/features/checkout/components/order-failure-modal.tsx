@@ -24,13 +24,13 @@ const REASON_LABELS: Record<string, string> = {
   ESIM_DELIVERY_FAILED:      'eSIM delivery or wallet deployment failed.',
   WALLET_REGISTRATION_FAILED:'Kokio wallet registration failed.',
   STRIPE_AMOUNT_MISMATCH:    'The card payment settled for less than the order amount.',
-  MOONPAY_STRIPE_DISCREPANCY:'MoonPay confirmed your payment, but the matching invoice was not marked as paid.',
-  DEPLOYMENT_STALLED:        'Your Kokio wallet deployment stalled.',
-  LAZY_HISTORY_DISAGREEMENT: 'Your purchase history was still updating when the order completed.',
+  MOONPAY_STRIPE_DISCREPANCY:'MoonPay confirmed the payment, but the matching invoice was not marked as paid.',
+  DEPLOYMENT_STALLED:        'Kokio wallet setup stalled.',
+  LAZY_HISTORY_DISAGREEMENT: 'Purchase history was still updating when the order completed.',
   WEBHOOK_INTENT_MISMATCH:   'A confirmed on-chain payment did not match this order.',
-  PAID_ON_CHAIN_VENDOR_FAILED:'Your Kokio wallet payment settled, but the eSIM vendor rejected the order.',
-  INVOICE_MARKING_FAILED:    'Your eSIM was delivered, but marking the Kokio wallet invoice as paid failed.',
-  PROMOTION_CAPTURE_FAILED:  'Your payment was verified, but applying your code or credit failed. Your order is still being fulfilled.',
+  PAID_ON_CHAIN_VENDOR_FAILED:'The Kokio wallet payment settled, but the eSIM vendor rejected the order.',
+  INVOICE_MARKING_FAILED:    'The eSIM was delivered, but marking the Kokio wallet invoice as paid failed.',
+  PROMOTION_CAPTURE_FAILED:  'Payment was verified, but applying the code or credit failed. The order is still being fulfilled.',
 };
 
 const UNKNOWN_REASON_LABEL = 'This order needs a manual review.';
@@ -75,9 +75,9 @@ const OrderFailureModal: React.FC<OrderFailureModalProps> = ({
       visible={visible}
       title="Order Under Review"
       body={
-        `Your payment was processed but we encountered an issue completing your order.`
+        `Payment was processed, but there was a problem completing the order.`
         + (reasonText ? `\n\n${reasonText}` : '')
-        + `\n\nOur team has been notified and will resolve this. Please contact support with your reference ID below.`
+        + `\n\nOur team has been notified and will resolve this. Please contact support with the reference ID below.`
       }
       secondaryLabel="Dismiss"
       primaryLabel="Support"

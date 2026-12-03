@@ -83,7 +83,7 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
         >
           <Ionicons name="warning-outline" size={20} color={colors.warning} />
           <ThemedText lightColor="#000000" darkColor={colors.foreground} style={{ flex: 1 }}>
-            Only add tokens you have verified. Scam tokens can look identical to real ones.
+            Only add verified tokens. Scam tokens can look identical to real ones.
           </ThemedText>
         </View>
 

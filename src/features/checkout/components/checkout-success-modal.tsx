@@ -107,12 +107,12 @@ const CHECKOUT_POPUP_TEXT: Record<Variant, { title: string; message?: string; bu
   topup:      { title: "Top-up Successful", button: "Done" },
   processing: {
     title:   "Payment Received",
-    message: "Your eSIM is still being prepared and will appear in Orders shortly.",
+    message: "The eSIM is still being prepared and will appear in Orders shortly.",
     button:  "Go to Orders",
   },
   confirming: {
     title:   "Confirming Payment",
-    message: "We're still confirming your payment. Check Orders for the result.",
+    message: "Payment is still being confirmed. Check Orders for the result.",
     button:  "Go to Orders",
   },
 };
@@ -161,7 +161,7 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
   const loadingContent = (
     <View style={styles.loadingContainer}>
       <ActivityIndicator size={90} color={colors.highlight} />
-      <ThemedText style={styles.loadingText}>Placing your order.</ThemedText>
+      <ThemedText style={styles.loadingText}>Placing the order.</ThemedText>
       <ThemedText style={styles.loadingSubText}>
         Do not go back or close the app while loading...
       </ThemedText>
@@ -189,17 +189,17 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
         <ThemedText style={[styles.subtitle, { color: textColor }]}>{popup.message}</ThemedText>
       ) : variant === "topup" ? (
         <ThemedText style={[styles.subtitle, { color: textColor }]}>
-          {`Top-up of ${topupFromLabel ?? "your new plan"} is applied to ${topupToLabel ?? "your eSIM"}.`}
+          {`Top-up of ${topupFromLabel ?? "the new plan"} is applied to ${topupToLabel ?? "the eSIM"}.`}
         </ThemedText>
       ) : (
         <>
           <ThemedText style={[styles.subtitle, { color: textColor }]}>
-            It&#39;s now time to install your newly purchased eSIM.
+            Time to install the new eSIM.
           </ThemedText>
 
           <ThemedText style={styles.description}>
-            If you are not abroad yet, no worries, the eSIM will only activate
-            once connected to your destination network.
+            Not abroad yet? No problem: the eSIM only activates once it connects
+            to a network at the destination.
           </ThemedText>
         </>
       )}

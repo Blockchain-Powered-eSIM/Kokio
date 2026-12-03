@@ -141,7 +141,7 @@ const WalletPage = () => {
               />
               <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold variant='xl'>
                 {kokio.isWalletDeploying
-                  ? 'Setting up your wallet'
+                  ? 'Setting up the Kokio wallet'
                   : kokio.walletDeploymentError
                     ? "Wallet setup didn't finish"
                     : 'Add a Kokio wallet'}

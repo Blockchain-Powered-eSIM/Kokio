@@ -171,7 +171,7 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
       </ThemedText>
 
       <Text style={[styles.description, { color: foregroundColor }]}>
-        Press &quot;Continue&quot; to set up your Kokio wallet.
+        Press &quot;Continue&quot; to set up the Kokio wallet.
       </Text>
 
       <ButtonRow style={styles.buttonContainer}>
@@ -185,7 +185,7 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
     <View style={styles.loadingContainer}>
       <ActivityIndicator size={90} color={colors.primary} />
       <Text style={[styles.loadingText, { color: foregroundColor }]}>
-        Requesting your wallet...
+        Requesting wallet...
       </Text>
     </View>
   );
@@ -203,7 +203,7 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
           Wallet Creation Failed
         </ThemedText>
         <Text style={[styles.errorDescription, { color: foregroundColor }]}>
-          There was an error creating your wallet. Please try again.
+          Wallet creation failed. Please try again.
         </Text>
       </View>
 
@@ -231,7 +231,7 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
         Wallet request submitted
       </ThemedText>
       <Text style={[styles.errorDescription, { color: foregroundColor }]}>
-        This can take a few minutes to complete on-chain. Feel free to keep browsing, we will let you know once it is ready.
+        This can take a few minutes to complete on-chain. Feel free to keep browsing in the meantime.
       </Text>
       <ButtonRow style={[styles.buttonContainer, { marginTop: 20 }]}>
         <Button size="medium" onPress={handleSubmittedDone}>Got it</Button>

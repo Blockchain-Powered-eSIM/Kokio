@@ -227,8 +227,8 @@ export function AuthenticationModal() {
         {accountDeleted ? (
           <>
             <ThemedText style={[styles.deletedBody, { color: colors.foreground }]}>
-              This account has been deleted and cannot be restored. If your Kokio passkey
-              is still on this device, remove it from your password manager as it no longer
+              This account has been deleted and cannot be restored. If the Kokio passkey
+              is still on this device, remove it from the password manager: it no longer
               grants access to anything.
             </ThemedText>
             <ThemedText style={[styles.deletedBody, { color: colors.foreground }]}>
@@ -251,7 +251,7 @@ export function AuthenticationModal() {
           <>
             <ThemedText style={[styles.authSubtext, { color: colors.foreground }]}>
               {mode === "authenticating"
-                ? "Verifying your identity…"
+                ? "Verifying identity…"
                 : isReturningUser === null
                 ? "Checking this device…"
                 : isReturningUser

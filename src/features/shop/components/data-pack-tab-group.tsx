@@ -36,7 +36,7 @@ const EmptyListComponent = ({
 
   return (
     <ThemedView style={styles.emptyFilteredContainer}>
-      <ThemedText style={styles.emptyText}>No plans match your filters</ThemedText>
+      <ThemedText style={styles.emptyText}>No plans match these filters</ThemedText>
       {!!onClearFilters && (
         <Button size="medium" variant="outlined" onPress={onClearFilters} style={styles.clearFiltersButton}>
           Clear filters

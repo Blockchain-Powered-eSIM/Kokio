@@ -73,7 +73,7 @@ const OfflineScreen: React.FC = () => {
     if (isOnline) {
       leaveOfflineScreen(router);
     } else {
-      showMessage("Still offline. Please check your internet connection.", "error");
+      showMessage("Still offline. Please check the internet connection.", "error");
     }
   }, [router, showMessage]);
 
@@ -90,13 +90,13 @@ const OfflineScreen: React.FC = () => {
       />
 
       <ThemedText style={styles.heading} bold>
-        You’re Offline!
+        No internet connection
       </ThemedText>
 
       <ThemedText style={styles.description} variant="sm">
         A connection is needed to purchase and install an eSIM or make
-        wallet transactions, but you can still use the app with limited
-        functionalities.
+        wallet transactions. The rest of the app still works, with limited
+        features.
       </ThemedText>
 
       <Image

@@ -68,7 +68,7 @@ export function deleteContactsText(count: number) {
   const contacts = count === 1 ? "contact" : `${count} contacts`;
   return {
     title: `Delete ${contacts}?`,
-    body: `This removes the saved ${count === 1 ? "name and address" : "names and addresses"} from this phone. Your transactions stay.`,
+    body: `This removes the saved ${count === 1 ? "name and address" : "names and addresses"} from this phone. Transactions stay.`,
     done: count === 1 ? "Contact deleted" : `${count} contacts deleted`,
     failed: `Couldn't delete the ${count === 1 ? "contact" : "contacts"}`,
   };

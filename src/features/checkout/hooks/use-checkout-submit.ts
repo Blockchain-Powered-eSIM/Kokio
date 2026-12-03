@@ -17,7 +17,7 @@ import {
   ESIM_USAGE_KEY, PENDING_ORDERS_KEY,
 } from "@/lib/query-keys";
 import { removePendingOrder } from "@/features/orders/hooks/use-pending-orders";
-import { RADIO_KEYS } from "@/lib/constants/app";
+import { PASSKEY_LABEL, RADIO_KEYS } from "@/lib/constants/app";
 import { logger } from "@/lib/logger";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { pollingLabel, isUserActionableManualReview } from "@/features/orders/order-status";
@@ -136,7 +136,7 @@ export function useCheckoutSubmit({
       setTopupSuccessInfo(
         topupSelection.applyAsTopup && topupSelection.compatibleTopUpEsimRef
           ? {
-              fromLabel: formatPlanLabel(eSimItem) ?? 'your new plan',
+              fromLabel: formatPlanLabel(eSimItem) ?? 'the new plan',
               toLabel:   buildTopupEsimLabel(topupSelection.compatibleTopUpEsimRef),
             }
           : null,
@@ -281,7 +281,7 @@ export function useCheckoutSubmit({
     const request = buildOrderRequest(topupSelection);
 
     setIsCheckoutLoading(true);
-    setLoadingMessage(needsIdentityCheck() ? "Confirm it's you..." : 'Preparing your payment...');
+    setLoadingMessage(needsIdentityCheck() ? `Confirm with ${PASSKEY_LABEL}...` : 'Preparing payment...');
     orderCorrelationRef.current = null;
 
     try {
@@ -359,7 +359,7 @@ export function useCheckoutSubmit({
       ) {
         // By design, every payment method, including fiat, is blocked while this device's wallet is DEPLOYING to avoid a race between order fulfilment and deployment completing.
         showMessage(
-          "Your wallet is still being set up. This can take a few minutes, please try again shortly.",
+          "The Kokio wallet is still being set up. This can take a few minutes, please try again shortly.",
           'info',
         );
       } else {

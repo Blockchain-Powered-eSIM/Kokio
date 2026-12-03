@@ -2,8 +2,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   // Registration
   CREDENTIAL_ALREADY_EXISTS: 'A passkey is already set up on this device. Try signing in.',
   CREDENTIAL_EXISTS:         'A passkey is already set up on this device. Try signing in.',
-  DEVICE_WALLET_DERIVATION_FAILED: "We couldn't set up your wallet. Please try again.",
-  DERIVATION_FAILED:         "We couldn't set up your wallet. Please try again.",
+  DEVICE_WALLET_DERIVATION_FAILED: 'Wallet setup failed. Please try again.',
+  DERIVATION_FAILED:         'Wallet setup failed. Please try again.',
   REGISTRATION_FAILED:       'Passkey setup failed. Please try again.',
   INVALID_ATTESTATION:       'Passkey setup failed. Please try again.',
   RATE_LIMIT_EXCEEDED:       'Too many attempts. Please wait a minute.',
@@ -20,12 +20,12 @@ const ERROR_MESSAGES: Record<string, string> = {
   STEP_UP_FAILED:              'Biometric confirmation failed. Please try again.',
   // Network / server
   SERVER_ERROR:                'Something went wrong. Please try again.',
-  NETWORK_ERROR:               'Network error. Check your connection and try again.',
+  NETWORK_ERROR:               'Network error. Check the internet connection and try again.',
 };
 
 const HTTP_MESSAGES: Record<number, string> = {
   429: 'Too many attempts. Please wait a minute.',
-  502: "We couldn't set up your wallet. Please try again.",
+  502: 'Wallet setup failed. Please try again.',
   503: 'Service temporarily unavailable. Please try again.',
 };
 

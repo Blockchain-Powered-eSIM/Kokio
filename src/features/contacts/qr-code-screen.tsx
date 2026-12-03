@@ -198,7 +198,7 @@ function CameraPermissionPopup({
           <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
             {permanentlyDenied
               ? 'Camera access was turned off for Kokio. Enable it in Settings to scan a QR code.'
-              : 'To scan a QR, we need your permission to show the camera, WE PREFER you select "Only This Time" for one-time access.'}
+              : 'Scanning a QR code needs camera access. "Only This Time" is recommended, so access lasts for this scan only.'}
           </ThemedText>
           <Button
             icon={permanentlyDenied ? 'settings-outline' : 'camera-outline'}

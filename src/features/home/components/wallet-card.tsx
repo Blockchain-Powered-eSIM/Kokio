@@ -140,7 +140,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
                   lightColor={LIGHT_TOKENS.cardForeground}
                   darkColor={DARK_TOKENS.cardForeground}
                 >
-                  Setting up your wallet
+                  Setting up the Kokio wallet
                 </ThemedText>
               </View>
               <TouchableOpacity

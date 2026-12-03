@@ -221,7 +221,7 @@ const SearchResult = ({ searchText }: { searchText: string }) => {
           <View style={styles.multiCountryText}>
             <ThemedText bold>Plans for several countries</ThemedText>
             <ThemedText style={{ color: colors.mutedForeground, fontSize: 13 }}>
-              Find one plan that covers your whole trip
+              One plan for the whole trip
             </ThemedText>
           </View>
           <Ionicons name="chevron-forward" size={18} color={colors.text} />
