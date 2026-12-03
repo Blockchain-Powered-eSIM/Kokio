@@ -18,18 +18,23 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  // The label wraps when space runs short, so the logos beside it never spill out of the row.
   textContent: {
     color: colors.foreground,
+    flexShrink: 1,
   },
   creditCards: {
     width: 140,
     height: 24,
     objectFit: "contain",
+    flexShrink: 0,
+    marginLeft: 8,
   },
   logoImage: {
     width: 24,
     height: 24,
     objectFit: "contain",
+    flexShrink: 0,
   },
   selectedToken: {
     flexDirection: "row",
