@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { previewOrder } from '@/lib/api/bff/order';
 import type { CreateOrderRequest, OrderPricing } from '@/lib/api/bff/order';
+import { logger } from '@/lib/logger';
 
 const PREVIEW_DEBOUNCE_MS = 500;
 
@@ -19,7 +20,10 @@ export function useOrderPreview(request: CreateOrderRequest | null) {
     const timer = setTimeout(() => {
       previewOrder(JSON.parse(key) as CreateOrderRequest)
         .then((pricing) => { if (!cancelled) setResult({ id, pricing }); })
-        .catch((error) => { if (!cancelled) setResult({ id, error }); });
+        .catch((error) => {
+          logger.warn('ORDER_PREVIEW_FAILED', { error });
+          if (!cancelled) setResult({ id, error });
+        });
     }, PREVIEW_DEBOUNCE_MS);
     return () => {
       cancelled = true;
