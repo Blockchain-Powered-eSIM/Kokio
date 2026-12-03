@@ -9,7 +9,9 @@ import { buildDpopProof } from './dpop-proof';
 import { parseIdToken } from './token-store';
 import { AuthError } from './errors';
 import { useAuthStore } from './auth-store';
+import { tagAuthChallenge } from './challenge-tag';
 import { Config } from '@/lib/config';
+import { PASSKEY_CONFIG } from '@/lib/constants/auth';
 import { logger } from '@/lib/logger';
 
 // ─── Shared types ────────────────────────────────────────────────────────────
@@ -117,8 +119,8 @@ async function performLoginCeremony(credentialIdHint?: string, deviceWalletAddre
       : Passkey.get.bind(Passkey);
 
     assertion = await getAssertion({
-      challenge:        beginData.challenge,
-      rpId:             beginData.rpId,
+      challenge:        tagAuthChallenge(beginData.challenge),
+      rpId:             PASSKEY_CONFIG.RP_ID,
       timeout:          beginData.timeout,
       // @ts-expect-error react-native-passkey does not export matched type PublicKeyCredentialDescriptor[]
       allowCredentials: allowCredentials,
@@ -236,8 +238,8 @@ export async function discoverAndLoginWithPasskey(): Promise<DiscoverLoginResult
   );
 
   const assertion = await Passkey.get({
-    challenge:        beginData.challenge,
-    rpId:             beginData.rpId,
+    challenge:        tagAuthChallenge(beginData.challenge),
+    rpId:             PASSKEY_CONFIG.RP_ID,
     timeout:          beginData.timeout,
     allowCredentials: [],
     userVerification: beginData.userVerification,

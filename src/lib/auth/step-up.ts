@@ -4,6 +4,8 @@ import { buildDpopProof } from './dpop-proof';
 import { parseIdToken } from './token-store';
 import { AuthError } from './errors';
 import { useAuthStore } from './auth-store';
+import { tagAuthChallenge } from './challenge-tag';
+import { PASSKEY_CONFIG } from '@/lib/constants/auth';
 import { logger } from '@/lib/logger';
 
 // ─── Response envelope helper (mirrors passkeyLogin.ts) ──────────────────────
@@ -50,8 +52,8 @@ export async function performStepUp(): Promise<void> {
 
     // 2. Native biometric prompt — throws on user cancellation or timeout.
     const assertion = await Passkey.get({
-      challenge:        opts.challenge,
-      rpId:             opts.rpId,
+      challenge:        tagAuthChallenge(opts.challenge),
+      rpId:             PASSKEY_CONFIG.RP_ID,
       timeout:          opts.timeout,
       // @ts-expect-error react-native-passkey does not export matched type PublicKeyCredentialDescriptor[]
       allowCredentials: opts.allowCredentials,
