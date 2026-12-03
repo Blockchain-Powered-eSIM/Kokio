@@ -115,6 +115,30 @@ export function sortTokensByBalance(tokens: WalletToken[]): WalletToken[] {
   });
 }
 
+const BUILT_IN_GRID_SYMBOLS = new Set(['USDC', 'USDT', 'DAI', 'ETH']);
+
+/**
+ * The wallet grid's tokens: the four built-ins, with the lowest swapped for the largest
+ * custom token when that holds more. Matched by contract address, since a custom token
+ * can reuse a built-in's symbol.
+ */
+export function selectGridTokens(tokens: WalletToken[], customAddresses: ReadonlySet<string>): WalletToken[] {
+  const isCustom = (token: WalletToken) => !!token.address && customAddresses.has(token.address.toLowerCase());
+  const builtIns = tokens.filter((token) => BUILT_IN_GRID_SYMBOLS.has(token.symbol) && !isCustom(token));
+  const bestCustom = sortTokensByBalance(tokens.filter(isCustom))[0];
+  const lowestBuiltIn = sortTokensByBalance(builtIns)[builtIns.length - 1];
+  const bestCustomAmount = bestCustom ? parsedAmount(bestCustom) : undefined;
+  const lowestBuiltInAmount = lowestBuiltIn ? parsedAmount(lowestBuiltIn) : undefined;
+  const shouldSwap =
+    bestCustom && lowestBuiltIn && bestCustomAmount !== undefined && lowestBuiltInAmount !== undefined &&
+    bestCustomAmount > lowestBuiltInAmount;
+  return sortTokensByBalance(
+    shouldSwap
+      ? builtIns.filter((token) => tokenId(token) !== tokenId(lowestBuiltIn)).concat(bestCustom)
+      : builtIns,
+  );
+}
+
 export function useWalletTokens(address?: string, customTokens: CustomToken[] = []) {
   const { kokio } = useKokio();
   const isActive = useIsAppActive();

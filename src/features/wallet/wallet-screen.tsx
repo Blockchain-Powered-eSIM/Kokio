@@ -17,7 +17,7 @@ import { TokenGrid } from './components/token-grid';
 import { DepositSheet } from './components/deposit-sheet';
 import { useKokio } from '@/hooks/use-kokio';
 import { useEsims } from '@/features/esim/hooks/use-esims';
-import { parsedAmount, sortTokensByBalance, useWalletTokens } from './hooks/use-wallet-tokens';
+import { selectGridTokens, useWalletTokens } from './hooks/use-wallet-tokens';
 import { useCustomTokens } from './hooks/use-custom-tokens';
 import { sortContactsByRecentUse, useContacts } from '@/features/contacts/hooks/use-contacts';
 import { useWalletActivityFeed } from './hooks/use-wallet-activity-feed';
@@ -30,8 +30,6 @@ import { setPreferredCheckoutPaymentMethod } from '@/features/checkout/checkout-
 import { RADIO_KEYS } from '@/lib/constants/app';
 
 const HIDDEN_COST_BLOG_URL = 'https://kokio.app/blogs/where-your-sim-data-goes';
-
-const BUILT_IN_GRID_SYMBOLS = new Set(['USDC', 'USDT', 'DAI', 'ETH']);
 
 
 // Count of most recent wallet-activity entries the compact preview card shows before "See all" is needed
@@ -66,28 +64,7 @@ const WalletPage = () => {
     [refetchDeviceBalance, refetchActivity],
   );
   const { refreshing, onRefresh } = useCooldownRefresh(refreshWallet);
-  const customTokenAddresses = new Set(customTokens.map((t) => t.address.toLowerCase()));
-  // The grid always shows all four built-ins, zero balance or not. A custom
-  // token only earns a spot by bumping out whichever built-in currently has
-  // the lowest balance - it never shrinks or grows the grid beyond 4 cells.
-  const builtInTokens = (() => {
-    const builtIns = tokens.filter((token) => BUILT_IN_GRID_SYMBOLS.has(token.symbol));
-    const customEntries = tokens.filter(
-      (token) => token.address && customTokenAddresses.has(token.address.toLowerCase()),
-    );
-    const bestCustom = sortTokensByBalance(customEntries)[0];
-    const lowestBuiltIn = sortTokensByBalance(builtIns)[builtIns.length - 1];
-    const bestCustomAmount = bestCustom ? parsedAmount(bestCustom) : undefined;
-    const lowestBuiltInAmount = lowestBuiltIn ? parsedAmount(lowestBuiltIn) : undefined;
-    const shouldSwap =
-      bestCustom && lowestBuiltIn && bestCustomAmount !== undefined && lowestBuiltInAmount !== undefined &&
-      bestCustomAmount > lowestBuiltInAmount;
-    return sortTokensByBalance(
-      shouldSwap
-        ? builtIns.filter((token) => token.symbol !== lowestBuiltIn.symbol).concat(bestCustom)
-        : builtIns,
-    );
-  })();
+  const gridTokens = selectGridTokens(tokens, new Set(customTokens.map((t) => t.address.toLowerCase())));
 
   const receiveSheetRef = useRef<BottomSheet>(null);
   const depositSheetRef = useRef<BottomSheet>(null);
@@ -271,7 +248,7 @@ const WalletPage = () => {
               {tokens.length > 0 &&
                 <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' mr-5'>See all</ThemedText>}
             </View>
-            <TokenGrid tokens={builtInTokens} onAddToken={() => addTokenSheetRef.current?.snapToIndex(0)} />
+            <TokenGrid tokens={gridTokens} onAddToken={() => addTokenSheetRef.current?.snapToIndex(0)} />
           </ThemedView>
         </Pressable>
         <Pressable className='flex-1' onPress={()=>router.push('/(tabs)/(wallet)/transactions')}>
