@@ -1,6 +1,7 @@
 import { useCallback } from "react";
-import { RefreshControl, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { RefreshControl, ScrollView, View } from "react-native";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 
@@ -16,6 +17,7 @@ export default function HomeScreen() {
   const { kokio, setupKokio } = useKokio();
   const colors = useColors();
   const bg = colors.background;
+  const insets = useSafeAreaInsets();
   const router = useRouter();
   const queryClient = useQueryClient();
   const { totalUsd: balance, isFetching: isBalanceLoading, refetch: refetchBalance } = useWalletTokens(kokio.deviceWalletAddress);
@@ -61,6 +63,10 @@ export default function HomeScreen() {
           onOpenWallet={handleOpenWallet}
         />
       </ScrollView>
+      {/* Home has no header, so the badge sits over the hero image, which has nothing to tap. */}
+      <View style={{ position: "absolute", top: insets.top + 8, right: 16 }}>
+        <ServiceStatusBadge />
+      </View>
     </SafeAreaView>
   );
 }

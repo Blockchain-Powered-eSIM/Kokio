@@ -11,6 +11,7 @@ import { ROUTE_NAMES } from "@/lib/constants/routes";
 import { getRouteNameFromSegments, getIsTabBarVisible } from "@/lib/navigation";
 import { TabBarIcon } from "@/components/navigation/tab-bar-icon";
 import { HeaderBackControl } from "@/components/navigation/stack-header";
+import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   tabBar: {
@@ -136,6 +137,7 @@ export default function TabLayout() {
               onPress={() => router.navigate("/(tabs)/orders")}
             />
           ),
+          headerRight: () => <ServiceStatusBadge />,
         }}
       />
     </Tabs>

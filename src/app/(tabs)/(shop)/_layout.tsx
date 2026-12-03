@@ -1,9 +1,11 @@
 import { Stack, router } from "expo-router";
+import { View } from "react-native";
 
 import _get from "lodash/get";
 
 import { HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
 import { TopHeader } from "@/components/header";
+import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
 import CheckoutHeader from "@/features/checkout/components/checkout-header";
 import { getServiceRegionsSnapshot } from "@/lib/bootstrap/app-bootstrap";
@@ -32,7 +34,12 @@ function ShopStackNavigator() {
 
 function ShopFilterHeaderButton() {
   const { isActive, openFilterSheet } = useShopFilters();
-  return <ShopFilterButton isActive={isActive} onPress={openFilterSheet} />;
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center" }}>
+      <ShopFilterButton isActive={isActive} onPress={openFilterSheet} />
+      <ServiceStatusBadge />
+    </View>
+  );
 }
 
 function StackContent() {

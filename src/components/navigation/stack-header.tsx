@@ -5,6 +5,7 @@ import { Pressable, type ColorValue } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { useColors } from "@/hooks/use-colors";
+import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 
 type HeaderLeftProps = Parameters<NonNullable<NativeStackNavigationOptions["headerLeft"]>>[0];
 
@@ -51,10 +52,12 @@ export function HeaderIconButton({ icon, onPress, accessibilityLabel, disabled }
 }
 
 // A headerLeft function replaces the default back button, so the chevron must be rendered here whenever there is a previous screen.
+// A screen that sets its own headerRight must render ServiceStatusBadge itself.
 export const stackScreenOptions: NativeStackNavigationOptions = {
   headerBackTitle: "",
   headerLeft: ({ canGoBack, tintColor }: HeaderLeftProps) =>
     canGoBack ? <HeaderBackControl tintColor={tintColor} /> : null,
+  headerRight: () => <ServiceStatusBadge />,
 };
 
 // Native headers match the custom Header component: same background, text colour and Lexend title.

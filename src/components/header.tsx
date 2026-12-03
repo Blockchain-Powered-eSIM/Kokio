@@ -3,6 +3,7 @@ import { View, ViewStyle, TextStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ThemedText } from "@/components/themed-text";
+import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 
 import { useColors } from "@/hooks/use-colors";
 import { Theme } from "@/theme/colors";
@@ -56,15 +57,10 @@ const Header = ({
         </ThemedText>
       </View>
 
-      {/* right — custom element or empty spacer keeps title centred */}
-      <View
-        style={
-          rightElement
-            ? { minWidth: SIDE_WIDTH, alignItems: "flex-end" }
-            : { width: SIDE_WIDTH }
-        }
-      >
+      {/* right — custom element plus the service badge; min width keeps the title centred */}
+      <View style={{ minWidth: SIDE_WIDTH, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
         {rightElement}
+        <ServiceStatusBadge />
       </View>
     </View>
   );

@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { FlatList } from 'react-native';
+import { FlatList, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { HeaderBackControl, HeaderIconButton } from '@/components/navigation/stack-header';
+import { ServiceStatusBadge } from '@/components/service-status/service-status-badge';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
@@ -56,20 +57,24 @@ const ContactsScreen = () => {
           headerLeft: () => isSelecting
             ? <HeaderIconButton icon="close" accessibilityLabel="Stop selecting" onPress={clear} />
             : <HeaderBackControl />,
-          headerRight: () => isSelecting
-            ? (
-              <HeaderIconButton
-                icon="trash-outline"
-                accessibilityLabel="Delete selected contacts"
-                onPress={confirmDelete}
-              />
-            ) : (
-              <HeaderIconButton
-                icon="add"
-                accessibilityLabel="Add contact"
-                onPress={() => router.push('/(tabs)/(wallet)/(contacts)/add-contact')}
-              />
-            ),
+          headerRight: () => (
+            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+              {isSelecting ? (
+                <HeaderIconButton
+                  icon="trash-outline"
+                  accessibilityLabel="Delete selected contacts"
+                  onPress={confirmDelete}
+                />
+              ) : (
+                <HeaderIconButton
+                  icon="add"
+                  accessibilityLabel="Add contact"
+                  onPress={() => router.push('/(tabs)/(wallet)/(contacts)/add-contact')}
+                />
+              )}
+              <ServiceStatusBadge />
+            </View>
+          ),
         }}
       />
       <FlatList

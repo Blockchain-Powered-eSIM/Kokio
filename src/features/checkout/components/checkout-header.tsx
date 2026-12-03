@@ -20,6 +20,7 @@ import type { Palette } from "@/theme/colors";
 import { ESIM_EXTRA_DETAILS } from "@/lib/constants/checkout";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
 import { HeaderBackControl } from "@/components/navigation/stack-header";
+import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 
 import DetailItem from "@/components/ui/detail-item";
 import type { Esim } from "@/components/ui/esim-item";
@@ -286,6 +287,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
           c.countryCode ? [c.countryCode] : []
         )}
       />
+      <ServiceStatusBadge />
     </View>
   );
 

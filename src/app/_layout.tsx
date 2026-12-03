@@ -17,7 +17,7 @@ import { Providers } from "@/providers";
 import FullScreenLoader from "@/components/ui/full-screen-loader";
 import { AuthenticationModal } from "@/features/auth/components/authentication-modal";
 import { StepUpPromptModal } from "@/features/auth/components/step-up-prompt-modal";
-import { ServiceStatusBanner } from "@/components/service-status-banner";
+import { ServiceStatusPill } from "@/components/service-status/service-status-pill";
 import { setUnauthenticatedHandler } from "@/lib/api/http-client";
 import { useAuthStore } from "@/lib/auth/auth-store";
 import { ThemeModeProvider } from "@/providers/theme-context";
@@ -68,7 +68,6 @@ export default function RootLayout() {
       />
     ) : (
       <Providers>
-      <ServiceStatusBanner />
       <View style={{ flex: 1 }}>
         <Stack>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -79,6 +78,7 @@ export default function RootLayout() {
           <Stack.Screen name="refer-and-earn" options={{ headerShown: false, presentation: "modal" }} />
         </Stack>
       </View>
+      <ServiceStatusPill />
       <AuthenticationModal />
       <StepUpPromptModal />
     </Providers>
