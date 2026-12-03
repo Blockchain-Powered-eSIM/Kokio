@@ -57,17 +57,6 @@ export function clearNonceCache(): void {
   _nonceCache.clear();
 }
 
-// ─── Interceptor slots (AUTH-301 / AUTH-302) ─────────────────────────────────
-
-type RequestInterceptor  = (init: RequestInit, url: string) => Promise<RequestInit>;
-type ResponseInterceptor = (res: Response, init: RequestInit, url: string) => Promise<Response>;
-
-let _onRequest:  RequestInterceptor  | null = null;
-let _onResponse: ResponseInterceptor | null = null;
-
-export function setRequestInterceptor(fn: RequestInterceptor)   { _onRequest  = fn; }
-export function setResponseInterceptor(fn: ResponseInterceptor) { _onResponse = fn; }
-
 // ─── Internal fetch helper ────────────────────────────────────────────────────
 
 type Method = 'GET' | 'POST';
@@ -123,7 +112,7 @@ async function authFetch<T>(
       headers['DPoP'] = await buildProof(_nonceCache.get(origin), htu);
     }
 
-    let init: RequestInit = {
+    const init: RequestInit = {
       method,
       headers,
       body: body === undefined
@@ -133,9 +122,7 @@ async function authFetch<T>(
           : JSON.stringify(body),
     };
 
-    if (_onRequest) init = await _onRequest(init, url);
-
-    let res = await fetch(url, init);
+    const res = await fetch(url, init);
 
     // Proactively cache any nonce the server supplies (RFC 9449 §8).
     // We do this before the nonce-challenge check so that on retry the
@@ -156,8 +143,6 @@ async function authFetch<T>(
         continue;
       }
     }
-
-    if (_onResponse) res = await _onResponse(res, init, url);
 
     // Read the body as text first so we can inspect it regardless of Content-Type.
     // Some error paths return plain text or HTML — calling res.json() directly on
