@@ -238,11 +238,6 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
     }
   };
   
-  const tapGesture = Gesture.Tap().onEnd(() => {
-    "worklet";
-    toggleExpanded();
-  });
-  
   const panGesture = Gesture.Pan().onEnd((event) => {
     "worklet";
     const dy = event.translationY;
@@ -254,8 +249,6 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
       }
     }
   });
-
-  const combinedGesture = Gesture.Simultaneous(tapGesture, panGesture);
 
   const handleBack = useCallback(() => {
     if (navigation.canGoBack()) {
@@ -345,7 +338,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
   }));
 
   return (
-    <GestureDetector gesture={combinedGesture}>
+    <GestureDetector gesture={panGesture}>
       <Animated.View
         style={[
           styles.header,
@@ -354,6 +347,8 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
           animatedHeaderStyle,
         ]}
       >
+        {/* A plain Pressable, not a gesture-handler tap, so buttons inside (back, service badge, network) keep their taps to themselves. */}
+        <Pressable onPress={toggleExpanded} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel="Show or hide plan details">
         <View style={{ marginBottom: 8 }}>
           {countryAndFlagWithGoBack}
           <View style={styles.detailsRow}>
@@ -380,6 +375,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
             }}
           />
         </Animated.View>
+        </Pressable>
       </Animated.View>
     </GestureDetector>
   );
