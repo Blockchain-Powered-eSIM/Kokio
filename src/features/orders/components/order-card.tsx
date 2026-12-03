@@ -1,6 +1,5 @@
 import React from "react";
 import { useRouter } from "expo-router";
-import { Platform } from "react-native";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useTheme } from "@/providers/theme-context";
@@ -8,11 +7,9 @@ import { openContactSupport } from "@/lib/navigation";
 import { useEsimUsage } from "@/features/esim/hooks/use-esim-usage";
 import type { ESimDocument } from "@/lib/api/bff/esim";
 import type { Esim } from "@/components/ui/esim-item";
-import { CopyRow } from "@/components/ui/detail-rows";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import { UsageBar } from "@/features/esim/components/usage-bar";
 import { buildLpa } from "@/features/esim/esim-install";
-import { confirmUser } from "@/lib/auth/confirm-user";
 import type { PurchasedPlan } from "@/features/esim/hooks/use-buy-again";
 import {
   esimDisplayName, esimDocToDisplayItem, hasNothingLeft, planForOrder, remainingData,
@@ -128,16 +125,6 @@ export const OrderCard = ({
             valueColor={flagged ? reviewColor : ESIM_STATUS_COLOR[order.esim.activationStatus]}
           />
         </>
-      ) : null}
-      {lpa && showInstall && Platform.OS === "android" ? (
-        <CopyRow
-          label="LPA String"
-          value={lpa}
-          displayValue="Install using this Code in SIM settings"
-          valueColor={colors.cardForeground}
-          variant="inline"
-          confirm={confirmUser}
-        />
       ) : null}
     </>
   );
