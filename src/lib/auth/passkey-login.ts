@@ -34,42 +34,14 @@ function assertData<T>(raw: unknown, fallbackCode: string): T {
 // ─── OAuth redirect via universal link ───────────────────────────────────────
 const REDIRECT_URI = AuthSession.makeRedirectUri({ native: Config.REDIRECT_URI });
 
-/* Authorization-code capture (cross-platform)
- * `/authorize` returns the code only in the 302 Location.
- * No single mechanism reads it on both platforms:
- *    iOS       — ASWebAuthenticationSession (via promptAsync) can't match an https
- *                universal-link callback and hangs. A headless fetch is used instead
- *                that follows the redirect exposes the final URL via response.url.
- *    Android   — fetch doesn't surface the redirect target in response.url, but
- *                promptAsync + verified App Links capture the https redirect.
- *
- * Both branches return { code, codeVerifier } or throw an AuthError whose `code`
- * is the server/flow error code (e.g. AUTH_TIME_RECENCY_VIOLATION) so callers can retry on it.
- */
+// `/authorize` returns the code only in its redirect, so fetch it and read the final URL.
+// A browser tab can't catch the https callback: iOS hangs and Android Chrome keeps the page.
+// Throws AuthError with the server's code (e.g. AUTH_TIME_RECENCY_VIOLATION) so callers can retry.
 async function captureAuthorizationCode(
   request: AuthSession.AuthRequest,
   authorizationEndpoint: string,
   correlationId: string,
 ): Promise<{ code: string; codeVerifier: string }> {
-  if (Platform.OS === 'android') {
-    const result = await request.promptAsync(
-      { authorizationEndpoint },
-      { preferUniversalLinks: true },
-    );
-    logger.debug('AUTHORIZE_ANDROID_RESULT', { type: result.type});
-
-    if (result.type === 'success') {
-      const { code } = result.params;
-      if (!code) throw new AuthError('AUTHORIZE_FAILED', undefined, 'No code in redirect');
-      return { code, codeVerifier: request.codeVerifier! };
-    }
-    if (result.type === 'error') {
-      throw new AuthError(result.params.error ?? 'AUTHORIZE_FAILED', undefined, result.params.error_description);
-    }
-    throw new AuthError('AUTHORIZE_FAILED', undefined, 'Authorization was dismissed');
-  }
-
-  // iOS (and any non-Android): headless follow → response.url
   const authUrl = await request.makeAuthUrlAsync({ authorizationEndpoint });
   const response = await fetch(authUrl, {
     method: 'GET',
@@ -77,7 +49,7 @@ async function captureAuthorizationCode(
     redirect: 'follow',
   });
   const returnUrl = (response as unknown as { url?: string }).url ?? '';
-  logger.debug('AUTHORIZE_IOS_RESULT', { status: response.status, responseUrl: returnUrl });
+  logger.debug('AUTHORIZE_RESULT',{ status: response.status, responseUrl: returnUrl });
 
   if (returnUrl && /[?&](code|error)=/.test(returnUrl)) {
     const result = request.parseReturnUrl(returnUrl);
@@ -100,8 +72,7 @@ async function captureAuthorizationCode(
 // Steps: login/begin → Passkey.get → login/complete → authorize → { code, codeVerifier }
 //
 // AuthRequest owns the PKCE pair (usePKCE: true). codeVerifier is read from the
-// request instance after promptAsync resolves and passed back to the caller for
-// the token exchange.
+// request instance once the code is captured and passed back for the token exchange.
 async function performLoginCeremony(credentialIdHint?: string, deviceWalletAddressOverride?: string): Promise<{ code: string; codeVerifier: string }> {
   const base = Config.AUTH_SERVER_BASE_URL;
   if (!base) throw new Error('AUTH_SERVER_BASE_URL is not configured');
