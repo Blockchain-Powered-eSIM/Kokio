@@ -57,6 +57,7 @@ const BFF_ERROR_MESSAGES: Record<string, string> = {
   FIAT_MINIMUM_NOT_MET:       'The amount to pay by card must be $1.00 or more.',
   STORE_CREDIT_INSUFFICIENT:  'Your available credit changed. Please review your order and try again.',
   FIRST_ORDER_IN_PROGRESS:    'You already have an order in progress using a first-order code. Complete or cancel it from Orders, or remove the code.',
+  WALLET_DEPLOYMENT_IN_PROGRESS: 'The Kokio wallet is still being set up. Purchases open again once it finishes, usually within a few minutes.',
   // Vendor
   VENDOR_ORDER_FAILED: 'Order could not be completed. Please try again.',
   VENDOR_PLANS_FAILED: 'Could not load plans. Please try again.',

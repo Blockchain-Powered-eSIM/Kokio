@@ -27,6 +27,10 @@ describe('resolveBffErrorMessage', () => {
     expect(resolveBffErrorMessage('NO_ACTIVE_ESIMS_FOR_DEVICE')).toBe('No active eSIMs found.');
   });
 
+  it('explains that orders wait for the wallet setup to finish', () => {
+    expect(resolveBffErrorMessage('WALLET_DEPLOYMENT_IN_PROGRESS', 409)).toMatch(/still being set up/);
+  });
+
   it('falls back to HTTP status message when code is unknown but status matches', () => {
     expect(resolveBffErrorMessage('UNKNOWN_CODE', 429)).toBe('Too many attempts. Please wait a minute.');
     expect(resolveBffErrorMessage('UNKNOWN_CODE', 503)).toBe('Service temporarily unavailable. Please try again.');
