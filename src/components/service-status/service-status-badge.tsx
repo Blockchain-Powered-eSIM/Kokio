@@ -15,7 +15,8 @@ import { useColors } from '@/hooks/use-colors';
 import { useBffHealth } from '@/hooks/use-bff-health';
 import { useServiceStatusStore } from './service-status-store';
 
-const BADGE_SIZE = 24;
+/** Diameter of the orange circle. */
+export const BADGE_SIZE = 24;
 const STROKE = 2.5;
 export const MORPH_MS = 220;
 /** Tap area around the badge circle; the pill's X uses the same size so it lands exactly on the badge. */

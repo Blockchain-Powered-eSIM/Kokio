@@ -16,7 +16,7 @@ import { ThemedText } from '@/components/themed-text';
 import { useBffHealth } from '@/hooks/use-bff-health';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
 import type { Palette } from '@/theme/colors';
-import { BADGE_BUTTON_SIZE, BADGE_HIT_SLOP, MORPH_MS, StatusIcon } from './service-status-badge';
+import { BADGE_BUTTON_SIZE, BADGE_HIT_SLOP, BADGE_SIZE, MORPH_MS, StatusIcon } from './service-status-badge';
 import { useServiceStatusStore, type BadgeAnchor } from './service-status-store';
 
 const MESSAGE = 'Service experiencing issues. Some features may be unavailable.';
@@ -25,6 +25,7 @@ const GROW_MS = 250;
 const SWIPE_UP_TO_CLOSE = -20;
 const EDGE = 12;
 const PAD = 4;
+const RADIUS = 16;
 
 /**
  * Floating message shown when the server reports a problem. It grows out of the header
@@ -69,25 +70,36 @@ export function ServiceStatusPill() {
     y: insets.top + PAD,
     size: BADGE_BUTTON_SIZE,
   };
-  const pillRight = windowWidth - (at.x + at.size) - PAD;
-  const bodyWidth = windowWidth - EDGE - pillRight;
-  // The badge's centre inside the pill, so the pill stretches out from the badge in every direction.
-  const originX = bodyWidth - PAD - at.size / 2;
-  const originY = PAD + at.size / 2;
+  const bodyWidth = at.x + at.size + PAD - EDGE;
+  // Closed, the popup is exactly the badge's orange circle; open, it is the full rounded rectangle.
+  const closedLeft = at.x + (at.size - BADGE_SIZE) / 2;
+  const closedTop = at.y + (at.size - BADGE_SIZE) / 2;
+  const openTop = at.y - PAD;
 
-  // Starts at the badge's size and stretches to full size; the text fades in once there is room for it.
-  const bodyStyle = useAnimatedStyle(() => {
+  // Real size and corner rounding are animated (not a scale), so the corners stay round throughout.
+  const shapeStyle = useAnimatedStyle(() => {
     const p = progress.value;
-    const startX = at.size / bodyWidth;
-    const startY = at.size / bodyHeight.value;
     return {
       opacity: p > 0.01 ? 1 : 0,
-      transform: [{ scaleX: startX + (1 - startX) * p }, { scaleY: startY + (1 - startY) * p }],
+      left: interpolate(p, [0, 1], [closedLeft, EDGE]),
+      top: interpolate(p, [0, 1], [closedTop, openTop]),
+      width: interpolate(p, [0, 1], [BADGE_SIZE, bodyWidth]),
+      height: interpolate(p, [0, 1], [BADGE_SIZE, bodyHeight.value]),
+      borderRadius: interpolate(p, [0, 1], [BADGE_SIZE / 2, RADIUS]),
     };
   });
-  const textStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(progress.value, [0.6, 1], [0, 1], Extrapolation.CLAMP),
+  const clipStyle = useAnimatedStyle(() => ({
+    borderRadius: interpolate(progress.value, [0, 1], [BADGE_SIZE / 2, RADIUS]),
   }));
+  // The text keeps its final place on screen while the shape grows around it, and fades in once there is room.
+  const textStyle = useAnimatedStyle(() => {
+    const p = progress.value;
+    return {
+      left: EDGE - interpolate(p, [0, 1], [closedLeft, EDGE]),
+      top: openTop - interpolate(p, [0, 1], [closedTop, openTop]),
+      opacity: interpolate(p, [0.6, 1], [0, 1], Extrapolation.CLAMP),
+    };
+  });
   const iconStyle = useAnimatedStyle(() => ({ opacity: iconOpacity.value }));
 
   const swipeUp = Gesture.Pan()
@@ -103,22 +115,20 @@ export function ServiceStatusPill() {
       <GestureDetector gesture={swipeUp}>
         <Animated.View
           pointerEvents={visible ? 'auto' : 'none'}
-          onLayout={(e) => { bodyHeight.value = e.nativeEvent.layout.height; }}
-          style={[
-            styles.body,
-            {
-              top: at.y - PAD,
-              right: pillRight,
-              minHeight: at.size + PAD * 2,
-              paddingRight: at.size + PAD * 2,
-              transformOrigin: `${originX}px ${originY}px`,
-            },
-            bodyStyle,
-          ]}
+          style={[styles.shape, shapeStyle]}
           accessibilityLiveRegion="polite"
         >
-          <Animated.View style={textStyle}>
-            <ThemedText style={styles.text}>{MESSAGE}</ThemedText>
+          <Animated.View style={[styles.clip, clipStyle]}>
+            <Animated.View
+              onLayout={(e) => bodyHeight.set(e.nativeEvent.layout.height)}
+              style={[
+                styles.content,
+                { width: bodyWidth, minHeight: at.size + PAD * 2, paddingRight: at.size + PAD * 2 },
+                textStyle,
+              ]}
+            >
+              <ThemedText style={styles.text}>{MESSAGE}</ThemedText>
+            </Animated.View>
           </Animated.View>
         </Animated.View>
       </GestureDetector>
@@ -141,18 +151,24 @@ export function ServiceStatusPill() {
 }
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  body: {
+  shape: {
     position: 'absolute',
-    left: EDGE,
-    justifyContent: 'center',
-    paddingLeft: 16,
-    borderRadius: 16,
     backgroundColor: colors.warning,
     shadowColor: '#000',
     shadowOpacity: 0.15,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 6,
+  },
+  // Separate from `shape` because clipping on iOS would also cut off the shadow.
+  clip: {
+    ...StyleSheet.absoluteFill,
+    overflow: 'hidden',
+  },
+  content: {
+    position: 'absolute',
+    justifyContent: 'center',
+    paddingLeft: 16,
   },
   text: {
     paddingVertical: 8,
