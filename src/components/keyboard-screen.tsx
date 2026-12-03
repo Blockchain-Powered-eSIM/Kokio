@@ -35,8 +35,8 @@ export const KeyboardScreen = forwardRef<ComponentRef<typeof ScrollView>, Keyboa
     const colors = useColors();
     return (
       <KeyboardAvoidingView
-        // Android resizes the window for the keyboard on its own.
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+        // Edge-to-edge stops Android from resizing the window for the keyboard, so pad on both platforms.
+        behavior="padding"
         keyboardVerticalOffset={headerHeight}
         style={[styles.fill, { backgroundColor: colors.background }]}
       >
