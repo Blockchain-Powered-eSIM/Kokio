@@ -138,7 +138,13 @@ export function Button({
       ) : icon ? (
         <Ionicons name={icon} size={dims.iconSize} color={tone.content} />
       ) : null}
-      <Text style={[styles.label, { fontSize: dims.fontSize, color: tone.content }]} numberOfLines={1}>
+      {/* Shrinks instead of cutting the label when it won't fit, such as with a large system font. */}
+      <Text
+        style={[styles.label, { fontSize: dims.fontSize, color: tone.content }]}
+        numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.75}
+      >
         {children}
       </Text>
     </TouchableOpacity>
