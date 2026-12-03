@@ -75,8 +75,9 @@ export default function CreateWalletScreen() {
           : 'Wallet request submitted. This can take a few minutes, feel free to keep browsing.',
         'info',
       );
-      if (router.canDismiss()) router.dismissAll();
-      router.navigate("/(tabs)/(wallet)");
+      // Opened from Home, this is the only screen in the wallet stack; replace it so
+      // the Wallet tab and back gesture don't land here again.
+      router.dismissTo("/(tabs)/(wallet)");
     } catch (err: unknown) {
       if (err instanceof MissingSignupDataError) {
         setErrorMessage("signup");
