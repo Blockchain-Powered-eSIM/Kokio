@@ -89,12 +89,13 @@ export default function EsimWalletScreen() {
             <View
               key={k}
               style={{
-                flexDirection: "row", justifyContent: "space-between", paddingVertical: 14,
+                flexDirection: "row", justifyContent: "space-between", paddingVertical: 14, gap: 12,
                 borderBottomWidth: i < meta.length - 1 ? 1 : 0, borderBottomColor: colors.border,
               }}
             >
               <ThemedText style={{ color: colors.cardForeground, fontSize: 14 }}>{k}</ThemedText>
-              <ThemedText bold style={{ fontSize: 14, color: colors.cardForeground }}>{v}</ThemedText>
+              {/* A long value, such as the plan and country, wraps inside the card. */}
+              <ThemedText bold style={{ fontSize: 14, color: colors.cardForeground, flexShrink: 1, textAlign: "right" }}>{v}</ThemedText>
             </View>
           ))}
         </ThemedView>
