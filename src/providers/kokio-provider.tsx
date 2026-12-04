@@ -111,32 +111,37 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
     dispatch({ type: "SET_USER_WALLET", payload: wallet });
   }, []);
 
+  // GET /account needs a recent step-up, so the HTTP client may ask for biometrics first. Throws on failure.
+  // userWallet is not set here: initSdkAndDeriveWallet reads the wallet state once the SDK is ready.
+  const restoreAccountProfile = async (credentialId: string) => {
+    const account = await getAccount();
+    await saveJson(DEVICE_UID_KEY, account.deviceUniqueIdentifier);
+    await SecureStore.setItemAsync(PUBLIC_KEY_X_KEY, account.pubKeyX);
+    await SecureStore.setItemAsync(PUBLIC_KEY_Y_KEY, account.pubKeyY);
+    await SecureStore.setItemAsync(RAW_SALT_KEY,    account.salt);
+
+    dispatch({ type: 'SET_DEVICE_UID',    payload: account.deviceUniqueIdentifier });
+    dispatch({ type: 'SET_RAW_SALT',      payload: account.salt });
+    dispatch({
+      type: 'SET_KOKIO_PASSKEY',
+      payload: { credentialId, x: account.pubKeyX as Hex, y: account.pubKeyY as Hex },
+    });
+  };
+
   const setupKokioRecovery = async (deviceWalletAddress: string, credentialId: string) => {
     await SecureStore.setItemAsync(DEVICE_WALLET_ADDRESS_KEY, deviceWalletAddress);
     await SecureStore.setItemAsync(CREDENTIAL_ID_KEY, credentialId);
     dispatch({ type: 'SET_DEVICE_WALLET_ADDRESS', payload: deviceWalletAddress });
 
     try {
-      const account = await getAccount();
-      await saveJson(DEVICE_UID_KEY, account.deviceUniqueIdentifier);
-      await SecureStore.setItemAsync(PUBLIC_KEY_X_KEY, account.pubKeyX);
-      await SecureStore.setItemAsync(PUBLIC_KEY_Y_KEY, account.pubKeyY);
-      await SecureStore.setItemAsync(RAW_SALT_KEY,    account.salt);
-  
-      dispatch({ type: 'SET_DEVICE_UID',    payload: account.deviceUniqueIdentifier });
-      dispatch({ type: 'SET_RAW_SALT',      payload: account.salt });
-      dispatch({
-        type: 'SET_KOKIO_PASSKEY',
-        payload: { credentialId, x: account.pubKeyX as Hex, y: account.pubKeyY as Hex },
-      });
-      // userWallet is intentionally NOT set here.
-      // The initSdkAndDeriveWallet useEffect reads GET /account/wallet's walletState once the SDK is ready.
+      await restoreAccountProfile(credentialId);
     } catch (err) {
-      if ( isAccountDeletedError(err) ) {
-        // Terminal
+      if (isAccountDeletedError(err)) {
         logger.debug('RECOVERY_ABORTED_ACCOUNT_DELETED');
         throw err;
       }
+      // Sign-in still stands; creating the wallet fetches the details again when it finds them missing.
+      logger.error('RECOVERY_PROFILE_FETCH_FAILED', { err });
     }
   };
 
@@ -149,10 +154,13 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
    * Called right after a deploy request is submitted, and again from the auto-derive effect below on app boot if one was already in flight.
    */
   const walletDeploymentWatchInFlight = useRef(false);
+  // Set when a deployment was requested before the SDK was ready (just after the wallet details were restored),
+  // so the auto-derive effect starts the watch once it is.
+  const walletDeploymentWatchPending = useRef(false);
 
   const beginWalletDeploymentWatch = useCallback(() => {
+    if (walletDeploymentWatchInFlight.current) return;
     if (
-      walletDeploymentWatchInFlight.current ||
       !kokio.sdk ||
       !kokio.deviceUID ||
       !kokio.userPasskey?.x ||
@@ -160,9 +168,11 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
       !kokio.rawSalt ||
       !kokio.deviceWalletAddress
     ) {
+      walletDeploymentWatchPending.current = true;
       return;
     }
 
+    walletDeploymentWatchPending.current = false;
     walletDeploymentWatchInFlight.current = true;
     dispatch({ type: "SET_WALLET_DEPLOYING", payload: true });
     dispatch({ type: "SET_WALLET_DEPLOYMENT_ERROR", payload: null });
@@ -357,6 +367,10 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
         kokio.deviceWalletAddress &&
         !kokio.userWallet
       ) {
+        if (walletDeploymentWatchPending.current) {
+          beginWalletDeploymentWatch();
+          return;
+        }
         try {
           const { walletState } = await getWalletState();
 
@@ -504,6 +518,7 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
         setupKokioUserWallet,
         setupKokioRegistration,
         setupKokioRecovery,
+        restoreAccountProfile,
         beginWalletDeploymentWatch,
         ensureSmartAccountUpgraded,
         clearKokio,

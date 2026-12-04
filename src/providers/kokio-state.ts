@@ -124,6 +124,8 @@ export interface KokioProviderType {
     rawSalt: string,
   ) => Promise<void>;
   setupKokioRecovery: (deviceWalletAddress: string, credentialId: string) => Promise<void>;
+  /** Fetches the passkey key and wallet salt from the backend and stores them, as after a reinstall. Throws on failure. */
+  restoreAccountProfile: (credentialId: string) => Promise<void>;
   beginWalletDeploymentWatch: () => void;
   ensureSmartAccountUpgraded: () => Promise<Kokio | null>;
   clearKokio: () => void;
@@ -138,6 +140,7 @@ export const KokioContext = createContext<KokioProviderType>({
   setupKokioUserWallet: async () => Promise.resolve(),
   setupKokioRegistration: async (_a, _b, _c, _d, _e, _f) => Promise.resolve(),
   setupKokioRecovery: async (_a, _b) => Promise.resolve(),
+  restoreAccountProfile: async (_a) => Promise.resolve(),
   beginWalletDeploymentWatch: () => {},
   ensureSmartAccountUpgraded: async () => Promise.resolve(null),
   clearKokio: () => {},
