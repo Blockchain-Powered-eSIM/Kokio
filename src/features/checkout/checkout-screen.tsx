@@ -414,6 +414,7 @@ const Checkout = () => {
         esimLabel={compatibleTopUpEsimRef ? buildTopupEsimLabel(compatibleTopUpEsimRef) : "the eSIM"}
         onConfirm={confirmTopupAndCheckout}
         onBuyNew={buyNewInsteadOfTopup}
+        onCancel={() => setShowTopupConfirm(false)}
       />
 
       {submit.helioChargeToken && (

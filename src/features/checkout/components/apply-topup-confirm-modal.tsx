@@ -7,9 +7,11 @@ interface ApplyTopupConfirmModalProps {
   esimLabel: string;
   onConfirm: () => void;
   onBuyNew: () => void;
+  /** Back, or a tap outside the popup: closes it without paying for anything. */
+  onCancel: () => void;
 }
 
-export function ApplyTopupConfirmModal({ visible, esimLabel, onConfirm, onBuyNew }: ApplyTopupConfirmModalProps) {
+export function ApplyTopupConfirmModal({ visible, esimLabel, onConfirm, onBuyNew, onCancel }: ApplyTopupConfirmModalProps) {
   return (
     <ConfirmModal
       visible={visible}
@@ -19,7 +21,7 @@ export function ApplyTopupConfirmModal({ visible, esimLabel, onConfirm, onBuyNew
       primaryLabel="Confirm"
       onSecondary={onBuyNew}
       onPrimary={onConfirm}
-      onRequestClose={onBuyNew}
+      onRequestClose={onCancel}
     />
   );
 }
