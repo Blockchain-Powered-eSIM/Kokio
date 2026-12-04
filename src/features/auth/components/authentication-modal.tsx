@@ -16,6 +16,7 @@ import BottomSheet, {
 } from "@gorhom/bottom-sheet";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
 import { useContentWidth } from "@/hooks/use-content-width";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { isAccountDeletedCached, subscribeAccountDeleted } from '@/lib/auth/account-deleted';
 import { useAuthRelay } from "@/hooks/use-auth-relayer";
 import { useIsReturningUser } from "../hooks/use-is-returning-user";
@@ -39,6 +40,8 @@ export function AuthenticationModal() {
   const bottomInset = useBottomInset(20);
   // Mounted at the root, outside the tabs' width cap, so the sheet narrows itself to the same width.
   const sideInset = (useWindowDimensions().width - useContentWidth()) / 2;
+  // On a short screen, such as a flip phone's cover screen, the sheet grows to the top; keep it below the status bar.
+  const topInset = useSafeAreaInsets().top;
 
   const [mode, setMode] = useState<AuthMode>("choice");
   const [accountDeleted, setAccountDeleted] = useState(isAccountDeletedCached());
@@ -212,6 +215,7 @@ export function AuthenticationModal() {
     <BottomSheet
       ref={sheetRef}
       enableDynamicSizing
+      topInset={topInset}
       backdropComponent={renderBackdrop}
       handleComponent={null}
       enablePanDownToClose={false}
