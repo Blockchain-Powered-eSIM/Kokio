@@ -5,4 +5,7 @@ export const BASE_MAINNET_EXPLORER_TX = "https://basescan.org/tx";
 
 export const MAX_CONTACT_NAME_LENGTH = 24;
 
+/** Size of every round icon on the wallet screen: Send / Receive / Deposit, tokens, transactions and contacts. */
+export const WALLET_ICON_SIZE = 44;
+
 export const WALLET_NOT_READY_MESSAGE = "Wallet isn't ready yet - try again in a moment";

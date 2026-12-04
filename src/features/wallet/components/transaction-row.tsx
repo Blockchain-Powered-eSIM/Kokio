@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
+import { WALLET_ICON_SIZE } from '@/lib/constants/wallet';
 import { shortenAddress } from '../address';
 import type { WalletActivityDisplayItem } from '../wallet-activity-display';
 
@@ -20,8 +21,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   icon: {
-    height: 48,
-    width: 48,
+    height: WALLET_ICON_SIZE,
+    width: WALLET_ICON_SIZE,
   },
   partyText: {
     flex: 1,
@@ -41,8 +42,11 @@ export const TransactionRow = ({
   detailColor = color,
   sentColor = detailColor,
   onPress,
+  inset,
 }: {
   item: WalletActivityDisplayItem;
+  /** Side margin of the row; defaults to the list spacing. */
+  inset?: number;
   color: string;
   /** For the smaller line under the name and the amount. */
   detailColor?: string;
@@ -53,7 +57,8 @@ export const TransactionRow = ({
   const content = (
     <>
       <View style={styles.party}>
-        <Image source={item.icon} style={styles.icon} />
+        {/* contain: the unfinished-transfer icon is not square and would be cropped. */}
+        <Image source={item.icon} style={styles.icon} resizeMode="contain" />
         <View style={styles.partyText}>
           <ThemedText variant="xl" numberOfLines={1} ellipsizeMode={item.name ? 'tail' : 'middle'} style={{ color }}>
             {item.name ?? shortenAddress(item.walletId)}
@@ -70,10 +75,11 @@ export const TransactionRow = ({
     </>
   );
 
+  const rowStyle = inset === undefined ? styles.row : [styles.row, { marginHorizontal: inset }];
   // Without its own action the row stays a plain view, so a tappable card around it gets the tap.
-  if (!onPress) return <View style={styles.row}>{content}</View>;
+  if (!onPress) return <View style={rowStyle}>{content}</View>;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={styles.row}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={rowStyle}>
       {content}
     </Pressable>
   );

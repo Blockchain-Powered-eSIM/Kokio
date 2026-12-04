@@ -1,22 +1,36 @@
 import React from "react";
-import { View, Pressable } from "react-native";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
 import { useColors } from "@/hooks/use-colors";
 import { TokenIcon } from "./token-icon";
 import type { WalletToken } from "../hooks/use-wallet-tokens";
 
-interface TokenGridProps {
-  tokens: WalletToken[];
-  onAddToken: () => void;
+// The four built-in tokens; empty slots keep every token in the same place whatever the count.
+const TOKEN_SLOTS = 4;
+
+/**
+ * Side padding for a row of equal slots with an icon centred in each, so the first icon starts
+ * `iconInset` from the row's left edge and the last one ends the same distance from the right.
+ */
+export function slotRowPadding(rowWidth: number, iconInset: number, iconSize: number, slots: number): number {
+  return (slots / (slots - 1)) * (iconInset + iconSize / 2 - rowWidth / (2 * slots));
 }
 
-function TokenCell({ token }: { token: WalletToken }) {
+interface TokenGridProps {
+  tokens: WalletToken[];
+  /** Width of the card the grid fills. */
+  width: number;
+  /** Distance from the card's left edge to the first token icon. */
+  iconInset: number;
+  iconSize: number;
+}
+
+function TokenCell({ token, iconSize }: { token: WalletToken; iconSize: number }) {
   const colors = useColors();
   return (
     <View style={{ flex: 1, alignItems: "center" }}>
-      <TokenIcon symbol={token.symbol} icon={token.icon} size={40} />
+      <TokenIcon symbol={token.symbol} icon={token.icon} size={iconSize} />
       <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold numberOfLines={1} style={{ marginTop: 8 }}>
         {token.symbol}
       </ThemedText>
@@ -27,45 +41,21 @@ function TokenCell({ token }: { token: WalletToken }) {
   );
 }
 
-function AddTokenButton({ onPress }: { onPress: () => void }) {
-  const colors = useColors();
-  const tint = colors.cardForeground;
+export function TokenGrid({ tokens, width, iconInset, iconSize }: TokenGridProps) {
+  const shown = tokens.slice(0, TOKEN_SLOTS);
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel="Add a token"
-      style={{ alignItems: "center" }}
+    <View
+      style={{
+        marginTop: 20,
+        marginBottom: 12,
+        paddingHorizontal: slotRowPadding(width, iconInset, iconSize, TOKEN_SLOTS),
+        flexDirection: "row",
+      }}
     >
-      <View
-        style={{
-          width: 40,
-          height: 40,
-          borderRadius: 999,
-          borderWidth: 1.5,
-          borderColor: tint,
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <Ionicons name="add" size={22} color={tint} />
-      </View>
-      <ThemedText lightColor={tint} darkColor={tint} variant="sm" style={{ marginTop: 8 }}>
-        Add token
-      </ThemedText>
-    </Pressable>
-  );
-}
-
-export function TokenGrid({ tokens, onAddToken }: TokenGridProps) {
-  return (
-    <View style={{ marginTop: 20, marginBottom: 12, paddingHorizontal: 12, flexDirection: "row" }}>
-      {tokens.map((token) => (
-        <TokenCell key={token.symbol} token={token} />
+      {shown.map((token) => (
+        <TokenCell key={token.symbol} token={token} iconSize={iconSize} />
       ))}
-      <View style={{ flex: 1, alignItems: "center" }}>
-        <AddTokenButton onPress={onAddToken} />
-      </View>
+      {Array.from({ length: TOKEN_SLOTS - shown.length }, (_, i) => <View key={i} style={{ flex: 1 }} />)}
     </View>
   );
 }

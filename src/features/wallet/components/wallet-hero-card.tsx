@@ -37,7 +37,11 @@ interface WalletHeroCardProps {
   footerContent?: React.ReactNode;
   showBalance?: boolean;
   showCopy?: boolean;
+  /** Distance from the card's left edge to the balance, so it can line up with content outside the card. */
+  balanceInset?: number;
 }
+
+const HERO_PADDING = 24;
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   shadowContainer: {
@@ -59,7 +63,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   gradient: {
     borderRadius: 21,
-    padding: 24,
+    padding: HERO_PADDING,
     overflow: "hidden",
   },
   gradientCompact: {
@@ -156,6 +160,7 @@ export function WalletHeroCard({
   footerContent,
   showBalance = true,
   showCopy = true,
+  balanceInset,
 }: WalletHeroCardProps) {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
@@ -196,7 +201,12 @@ export function WalletHeroCard({
           )}
 
           {showBalance && (
-            <ThemedView style={compact ? styles.balanceContainerCompact : styles.balanceContainer}>
+            <ThemedView
+              style={[
+                compact ? styles.balanceContainerCompact : styles.balanceContainer,
+                balanceInset !== undefined && { paddingLeft: balanceInset - HERO_PADDING },
+              ]}
+            >
               <ThemedText
                 variant="sm"
                 lightColor={LIGHT_TOKENS.text}
