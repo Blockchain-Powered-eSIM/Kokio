@@ -282,9 +282,9 @@ export const AuthRelayProvider: React.FC<AuthRelayProviderProps> = ({
     dispatch({ type: "REAUTHENTICATE" });
   };
 
-  // React Compiler is off for the project, useCallback is a functional requirement here
-  // eslint-disable-next-line react-hooks/preserve-manual-memoization
-  const logout = useCallback(async () => {
+  // Plain functions here and in deleteAccount: React Compiler memoizes them. A manual useCallback on logout
+  // could not be preserved, which made the compiler skip this whole provider.
+  const logout = async () => {
     // Revoke the refresh token server-side (RFC 7009).
     // Server always returns 200; clear locally regardless of network errors.
     const tokens = useAuthStore.getState().tokens;
@@ -304,7 +304,7 @@ export const AuthRelayProvider: React.FC<AuthRelayProviderProps> = ({
     await clearUsedHashes();
     dispatch({ type: "REAUTHENTICATE" });
     router.replace("/");
-  }, [router]);
+  };
 
   const clearError = useCallback(() => {
     dispatch({ type: "CLEAR_ERROR" });
@@ -339,16 +339,16 @@ export const AuthRelayProvider: React.FC<AuthRelayProviderProps> = ({
     setStepUpError('');
   }, []);
 
-  const deleteAccount = useCallback(async () => {
+  const deleteAccount = async () => {
     await bffDeleteAccount();
-  
+
     // Flag before teardown — logout() navigates.
     await markAccountDeleted();
     await purgeAccountLocalState();
     await logout();
-  
+
     setPasskeyRemovalVisible(true);
-  }, [logout]);
+  };
 
   return (
     <AuthRelayContext.Provider
