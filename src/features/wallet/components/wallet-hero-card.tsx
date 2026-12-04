@@ -23,7 +23,10 @@ interface WalletHeroCardProps {
   address: string;
   balance?: string;
   isBalanceLoading?: boolean;
-  /** Shrinks padding/typography for use as a sub-wallet card (e.g. an eSIM wallet), instead of the full-size device wallet hero. */
+  /**
+   * For a card without a balance (an eSIM wallet): no outer margin, content starts at the card's padding,
+   * and the address, being the main detail, is shown larger.
+   */
   compact?: boolean;
   balanceLabel?: string;
   /** Replaces the default BASE badge + logo row, e.g. with an eSIM's flag/name identity. */
@@ -57,7 +60,6 @@ export const WALLET_CARD_TEXT_MUTED = "rgba(255, 255, 255, 0.75)";
 
 const styles = StyleSheet.create({
   shadowContainer: {
-    marginHorizontal: 8,
     borderRadius: 21,
     backgroundColor: NAVY_BOTTOM_LIGHT,
     ...Platform.select({
@@ -76,11 +78,6 @@ const styles = StyleSheet.create({
   gradient: {
     borderRadius: 21,
     padding: HERO_PADDING,
-    overflow: "hidden",
-  },
-  gradientCompact: {
-    borderRadius: 21,
-    padding: 16,
     overflow: "hidden",
   },
   withTrailing: {
@@ -182,7 +179,7 @@ export function WalletHeroCard({
           colors={[NAVY_TOP, isDark ? NAVY_BOTTOM_DARK : NAVY_BOTTOM_LIGHT]}
           start={{ x: 0, y: 0 }}
           end={{ x: 0.6, y: 1 }}
-          style={[compact ? styles.gradientCompact : styles.gradient, trailingContent ? styles.withTrailing : null]}
+          style={[styles.gradient, trailingContent ? styles.withTrailing : null]}
         >
           <View style={styles.body}>
           {headerContent ?? (
@@ -231,7 +228,7 @@ export function WalletHeroCard({
               accessibilityRole={showCopy ? "button" : "text"}
               accessibilityLabel={showCopy ? `Copy wallet address ${shownAddress}` : shownAddress}
             >
-              <ThemedText variant="sm" style={{ color: WALLET_CARD_TEXT }}>
+              <ThemedText variant={compact ? "normal" : "sm"} style={{ color: WALLET_CARD_TEXT }}>
                 {copied ? "✓ Copied" : shownAddress}
               </ThemedText>
             </Pressable>

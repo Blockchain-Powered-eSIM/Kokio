@@ -56,10 +56,10 @@ export default function EsimWalletScreen() {
           address={doc.esimId}
           compact
           showBalance={false}
-          headerContent={<EsimLabelEditor doc={doc} color={WALLET_CARD_TEXT} textStyle={{ fontSize: 15.5 }} />}
+          headerContent={<EsimLabelEditor doc={doc} color={WALLET_CARD_TEXT} />}
           trailingContent={
             <CountryFlag
-              size={56}
+              size={64}
               style={{ borderRadius: 6 }}
               flagUrl={display.serviceRegionFlag ?? ""}
               coverageType={display.coverageType as CoverageType}
@@ -68,8 +68,8 @@ export default function EsimWalletScreen() {
           }
           footerContent={
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 12 }}>
-              <Ionicons name="link-outline" size={12} color={WALLET_CARD_TEXT_MUTED} />
-              <ThemedText style={{ fontSize: 11.5, color: WALLET_CARD_TEXT_MUTED }}>
+              <Ionicons name="link-outline" size={14} color={WALLET_CARD_TEXT_MUTED} />
+              <ThemedText style={{ fontSize: 13, color: WALLET_CARD_TEXT_MUTED }}>
                 Linked to this Kokio wallet
               </ThemedText>
             </View>

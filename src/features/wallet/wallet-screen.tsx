@@ -187,7 +187,7 @@ const WalletPage = () => {
         contentContainerStyle={{ paddingBottom: SECTION_GAP }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} />}
       >
-        <View className='flex-1  mb-2'>
+        <View className='flex-1 mx-2 mb-2'>
           <WalletHeroCard
             address={kokio.deviceWalletAddress}
             balance={deviceBalance}
