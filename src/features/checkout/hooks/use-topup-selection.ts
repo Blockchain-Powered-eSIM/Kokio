@@ -66,7 +66,7 @@ export function useTopupSelection(planId: string | undefined, orderCompleted: bo
     : undefined;
 
   // Defaults to the most recently purchased compatible eSIM, once, the first
-  // time a compatible match shows up - a manual pick or "Buy a new eSIM"
+  // time a compatible match shows up - a manual pick or "New eSIM"
   // afterwards must stick, not get overridden by a later recompute.
   const hasAppliedDefaultTopupRef = useRef(false);
   useEffect(() => {

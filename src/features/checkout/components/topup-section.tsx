@@ -80,7 +80,7 @@ export const TopupSection = ({
               ]}
               numberOfLines={1}
             >
-              {applyAsTopup && compatibleTopUpEsimRef ? buildTopupEsimLabel(compatibleTopUpEsimRef) : "Buy a new eSIM"}
+              {applyAsTopup && compatibleTopUpEsimRef ? buildTopupEsimLabel(compatibleTopUpEsimRef) : "New eSIM"}
             </ThemedText>
             <Ionicons
               name="chevron-down"

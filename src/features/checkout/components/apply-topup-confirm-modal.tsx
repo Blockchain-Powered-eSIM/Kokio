@@ -15,7 +15,7 @@ export function ApplyTopupConfirmModal({ visible, esimLabel, onConfirm, onBuyNew
       visible={visible}
       title="Apply as Top Up"
       body={`Confirm to apply this plan as a top up on ${esimLabel}.`}
-      secondaryLabel="Buy a new eSIM"
+      secondaryLabel="New eSIM"
       primaryLabel="Confirm"
       onSecondary={onBuyNew}
       onPrimary={onConfirm}

@@ -107,7 +107,7 @@ export const EsimTopupPickerSheet = forwardRef<BottomSheet, EsimTopupPickerSheet
               accessibilityLabel="Buy a new eSIM instead of topping up"
               style={{ marginTop: 4 }}
             >
-              Buy a new eSIM
+              New eSIM
             </Button>
           }
           contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 8, paddingBottom: bottomInset + 16 }}
