@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { useToast } from "@/providers/toast-context";
+import { useBottomInset } from "@/hooks/use-bottom-inset";
 import { leaveOfflineScreen, setSkipNextOfflineRedirect } from "./offline-redirect";
 
 const createStyles = (colors: Palette) => StyleSheet.create({
@@ -61,6 +62,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
 
 const OfflineScreen: React.FC = () => {
   const styles = useThemedStyles(createStyles);
+  const bottomInset = useBottomInset();
   const router = useRouter();
   const { showMessage } = useToast();
 
@@ -87,7 +89,7 @@ const OfflineScreen: React.FC = () => {
   }, [router]);
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={[styles.container, { paddingBottom: bottomInset }]}>
       <Image
         source={require("@/assets/images/kokio.png")}
         style={styles.logo}
