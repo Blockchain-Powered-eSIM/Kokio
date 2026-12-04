@@ -346,7 +346,7 @@ const WalletPage = () => {
           <View className='mx-2 mt-5'>
             <ThemedView lightColor={colors.card} darkColor={colors.card} className='py-3 px-6 rounded-3xl'>
               <View className='flex-row justify-between items-center'>
-                <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold>eSIM wallets</ThemedText>
+                <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground}>eSIM wallets</ThemedText>
                 {esimWallets.length > ESIM_WALLETS_PREVIEW_COUNT && (
                   <Pressable onPress={() => router.push('/(tabs)/(wallet)/esim-wallets')} hitSlop={10} accessibilityRole="button">
                     <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground}>See all</ThemedText>
