@@ -4,8 +4,7 @@ import type { ColorValue } from "react-native";
 
 import { ROUTE_NAMES, TRANSACTION_FROM_CONTACT, TRANSACTION_FROM_SEND } from "@/lib/constants/routes";
 
-import { TopHeader } from "@/components/header";
-import { WalletMenuButton } from "@/features/wallet/components/wallet-menu-sheet";
+import { WalletHeader } from "@/features/wallet/components/wallet-menu-sheet";
 import { HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
 
 
@@ -17,7 +16,7 @@ export default function WalletStack() {
       <Stack.Screen
         name={ROUTE_NAMES.HOME}
         options={{
-          header: () => <TopHeader title="Wallet" style={{ justifyContent: "center" }} rightElement={<WalletMenuButton />} />,
+          header: () => <WalletHeader />,
         }}
       />
       <Stack.Screen

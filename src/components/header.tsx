@@ -1,14 +1,46 @@
 import type { ReactNode } from "react";
-import { View, ViewStyle, TextStyle } from "react-native";
+import { Platform, View, ViewStyle, TextStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { GlassView, isLiquidGlassAvailable } from "expo-glass-effect";
 
 import { ThemedText } from "@/components/themed-text";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
+import { HEADER_BUTTON_SIZE } from "@/components/navigation/stack-header";
 
+import { useBffHealth } from "@/hooks/use-bff-health";
 import { useColors } from "@/hooks/use-colors";
+import { useTheme } from "@/providers/theme-context";
 import { Theme } from "@/theme/colors";
 
 const HEADER_HEIGHT = 40;
+const USE_GLASS = Platform.OS === "ios" && isLiquidGlassAvailable();
+// Native headers draw a 44pt glass circle around their 36pt buttons.
+const GLASS_SIZE = 44;
+
+// iOS draws Liquid Glass around native header buttons: a circle for one, a capsule for a group.
+// This header is drawn in JS, so it adds the same glass itself. Render it only when something shows,
+// or an empty glass circle appears.
+function HeaderGlass({ children }: { children: ReactNode }) {
+  const { isDark } = useTheme();
+  if (!USE_GLASS) return <>{children}</>;
+  return (
+    <GlassView
+      // Follow the app's own theme, as the native bar does, not the phone's setting.
+      colorScheme={isDark ? "dark" : "light"}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "center",
+        height: GLASS_SIZE,
+        minWidth: GLASS_SIZE,
+        paddingHorizontal: (GLASS_SIZE - HEADER_BUTTON_SIZE) / 2,
+        borderRadius: GLASS_SIZE / 2,
+      }}
+    >
+      {children}
+    </GlassView>
+  );
+}
 
 interface HeaderProps {
   title: string;
@@ -28,6 +60,7 @@ const Header = ({
   leftElement,
 }: HeaderProps) => {
   const colors = useColors();
+  const { isHealthy } = useBffHealth();
   const headerTextColor = colors.headerText;
   const backgroundColor = colors.background;
 
@@ -47,7 +80,7 @@ const Header = ({
     >
       {/* left slot keeps the title centred when empty */}
       <View style={leftElement ? { minWidth: SIDE_WIDTH, alignItems: "flex-start" } : { width: SIDE_WIDTH }}>
-        {leftElement}
+        {leftElement && <HeaderGlass>{leftElement}</HeaderGlass>}
       </View>
 
       {/* centre — title */}
@@ -62,8 +95,12 @@ const Header = ({
 
       {/* right — custom element plus the service badge; min width keeps the title centred */}
       <View style={{ minWidth: SIDE_WIDTH, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
-        {rightElement}
-        <ServiceStatusBadge />
+        {(rightElement || !isHealthy) && (
+          <HeaderGlass>
+            {rightElement}
+            <ServiceStatusBadge />
+          </HeaderGlass>
+        )}
       </View>
     </View>
   );

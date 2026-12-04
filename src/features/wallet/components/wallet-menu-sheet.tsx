@@ -5,19 +5,27 @@ import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from '@gorhom/botto
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { ThemedText } from '@/components/themed-text';
+import { TopHeader } from '@/components/header';
 import { HeaderIconButton } from '@/components/navigation/stack-header';
 import { useColors } from '@/hooks/use-colors';
 import { useKokio } from '@/hooks/use-kokio';
 import { useWalletViewMode } from '../hooks/use-wallet-view-mode';
 
-/**
- * In basic mode, three dots open the menu; in advanced mode the button switches straight back to basic.
- * Shows nothing before the wallet exists, when the page has only the setup cards.
- */
-export function WalletMenuButton() {
-  const { mode, setMode, openMenu } = useWalletViewMode();
+// In basic mode, three dots open the menu; in advanced mode the button switches straight back to basic.
+/** The Wallet tab's header. The menu button is passed only once there is a wallet, so the header never draws empty glass. */
+export function WalletHeader() {
   const { kokio } = useKokio();
-  if (!kokio.userWallet) return null;
+  return (
+    <TopHeader
+      title='Wallet'
+      style={{ justifyContent: 'center' }}
+      rightElement={kokio.userWallet ? <WalletMenuButton /> : undefined}
+    />
+  );
+}
+
+function WalletMenuButton() {
+  const { mode, setMode, openMenu } = useWalletViewMode();
   return mode === 'basic' ? (
     <HeaderIconButton icon='ellipsis-horizontal' onPress={openMenu} accessibilityLabel='More wallet options' />
   ) : (
