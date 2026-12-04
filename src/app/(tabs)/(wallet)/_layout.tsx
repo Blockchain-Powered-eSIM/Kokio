@@ -4,7 +4,7 @@ import type { ColorValue } from "react-native";
 
 import { ROUTE_NAMES, TRANSACTION_FROM_CONTACT, TRANSACTION_FROM_SEND } from "@/lib/constants/routes";
 
-import { TopHeader } from "@/components/header";
+import { WalletMenuButton } from "@/features/wallet/components/wallet-menu-sheet";
 import { HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
 
 
@@ -12,12 +12,10 @@ export default function WalletStack() {
   const headerOptions = useStackHeaderOptions();
   return (
     <Stack screenOptions={headerOptions}>
+      {/* The native bar, not TopHeader, so iOS draws its glass around the menu button and the service badge. */}
       <Stack.Screen
         name={ROUTE_NAMES.HOME}
-        options={{
-            header: () => <TopHeader title="Wallet" style={{ justifyContent: "center" }} />,
-          }}
-        
+        options={{ title: "Wallet", headerRight: () => <WalletMenuButton /> }}
       />
       <Stack.Screen
         name={ROUTE_NAMES.CREATE_WALLET}

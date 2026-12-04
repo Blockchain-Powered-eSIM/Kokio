@@ -15,6 +15,8 @@ import { TokensCard } from './components/tokens-card';
 import { TransactionsCard } from './components/transactions-card';
 import { CONTACT_SLOTS, ContactsCard } from './components/contacts-card';
 import { EsimWalletsCard } from './components/esim-wallets-card';
+import { WalletMenuSheet } from './components/wallet-menu-sheet';
+import { useWalletViewMode } from './hooks/use-wallet-view-mode';
 import { ReceiveSheet } from './components/receive-sheet';
 import { DepositSheet } from './components/deposit-sheet';
 import { useKokio } from '@/hooks/use-kokio';
@@ -85,6 +87,7 @@ const WalletPage = () => {
 
   const recentContacts = sortContactsByRecentUse(contacts, walletActivityEntries).slice(0, CONTACT_SLOTS - 1);
   const esimWallets = selectEsimWallets(esims);
+  const isAdvanced = useWalletViewMode().mode === 'advanced';
 
   if (acct === 'fiat') {
     return (
@@ -220,14 +223,14 @@ const WalletPage = () => {
         </Pressable>
 
 
-        <TokensCard gridTokens={gridTokens} hasTokens={tokens.length > 0} cardWidth={cardWidth} inset={inset} />
+        {isAdvanced && <TokensCard gridTokens={gridTokens} hasTokens={tokens.length > 0} cardWidth={cardWidth} inset={inset} />}
         <TransactionsCard transactions={transactions} inset={inset} />
-        <ContactsCard hasContacts={contacts.length > 0} recentContacts={recentContacts} cardWidth={cardWidth} inset={inset} />
-        {acct === 'esim' && <EsimWalletsCard esimWallets={esimWallets} inset={inset} />}
-
+        {isAdvanced && <ContactsCard hasContacts={contacts.length > 0} recentContacts={recentContacts} cardWidth={cardWidth} inset={inset} />}
+        {isAdvanced && acct === 'esim' && <EsimWalletsCard esimWallets={esimWallets} inset={inset} />}
       </ScrollView>
       <ReceiveSheet ref={receiveSheetRef} address={kokio.deviceWalletAddress ?? ''} />
       <DepositSheet ref={depositSheetRef} address={kokio.deviceWalletAddress ?? ''} />
+      <WalletMenuSheet hasEsimWallets={esimWallets.length > 0} />
     </ThemedView>
   );
 };
