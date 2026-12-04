@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from "react";
+import React, { useState, useCallback, type ReactNode } from "react";
 import {
   View,
   TextInput,
@@ -22,7 +22,8 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderRadius: Theme.spacing.sm,
-    paddingVertical: 2,
+    // Same height as the Shop tab bar and a 44 pt icon button, so a right element fits without growing the bar.
+    minHeight: 44,
     paddingHorizontal: 12,
     alignSelf: "center",
     shadowColor: colors.background,
@@ -41,6 +42,10 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   clearButton: {
     padding: Theme.spacing.xs,
   },
+  // Pulls a 44 pt button toward the edge so its icon sits as far from the right as the search icon does from the left.
+  rightElement: {
+    marginRight: -Theme.spacing.sm,
+  },
 });
 
 const SearchBar = ({
@@ -49,12 +54,15 @@ const SearchBar = ({
   onClear,
   containerStyle,
   inputStyle,
+  rightElement,
 }: {
   placeholder?: string;
   onSearch: (text: string) => void;
   onClear: (text: string) => void;
   containerStyle?: StyleProp<ViewStyle>;
   inputStyle?: StyleProp<TextStyle>;
+  /** Drawn inside the bar at its right end, after the clear button. */
+  rightElement?: ReactNode;
 }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
@@ -103,6 +111,7 @@ const SearchBar = ({
           <Ionicons name="close" size={ICON_SIZE} color={foreground} />
         </TouchableOpacity>
       )}
+      {rightElement && <View style={styles.rightElement}>{rightElement}</View>}
     </View>
   );
 };

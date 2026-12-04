@@ -86,21 +86,16 @@ const Shop = () => {
 
   return (
     <ThemedView style={styles.shopContainer}>
-      <ThemedView style={styles.searchRow}>
-        <SearchInput
-          key={searchResetKey}
-          onSearch={debouncedOnSearch}
-          onClear={setSearchText}
-          containerStyle={styles.searchInput}
-        />
-        {/* The sheet itself is mounted at the Shop stack's _layout.tsx level,
-            not here — see ShopFilterSheet's comment for why: this screen's
-            MaterialTopTabNavigator (Countries/Regions/Global/Special) below
-            re-layouts on every top-tab switch, which previously desynced the
-            sheet and left it stuck mid-open. openFilterSheet() reaches that
-            higher-mounted instance through ShopFiltersContext. */}
-        <ShopFilterButton isActive={filtersActive} onPress={openFilterSheet} />
-      </ThemedView>
+      {/* The filter sheet is mounted in the Shop stack's _layout.tsx, not here: the top tabs below
+          re-layout on every switch, which used to leave the sheet stuck mid-open.
+          openFilterSheet() reaches it through ShopFiltersContext. */}
+      <SearchInput
+        key={searchResetKey}
+        onSearch={debouncedOnSearch}
+        onClear={setSearchText}
+        containerStyle={styles.searchInput}
+        rightElement={<ShopFilterButton isActive={filtersActive} onPress={openFilterSheet} />}
+      />
       <ThemedView style={styles.container}>
         {searchText ? (
           <SearchResult searchText={searchText} />
@@ -119,13 +114,9 @@ const styles = StyleSheet.create({
     paddingLeft: Theme.spacing.sm,
     flex: 1,
   },
-  searchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Theme.spacing.sm,
-  },
+  // Full width, so it lines up with the Countries / Regions / Global / Special bar below.
   searchInput: {
-    flex: 1,
+    alignSelf: "stretch",
   },
 });
 
