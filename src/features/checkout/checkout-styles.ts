@@ -3,11 +3,13 @@ import type { Palette } from "@/theme/colors";
 
 /** A payment row is the window width less this. Set where the window size is read, so it follows a resize. */
 export const PAYMENT_ROW_INSET = 24;
+const SCROLL_SIDE_PADDING = 12;
 
 export const createStyles = (colors: Palette) => StyleSheet.create({
   container:              { flex: 1 },
-  scrollContent:          { flex: 1, paddingHorizontal: 12 },
+  scrollContent:          { flex: 1, paddingHorizontal: SCROLL_SIDE_PADDING },
   scrollContentContainer: { paddingBottom: 20 },
+  inlineActionBar:        { marginHorizontal: -SCROLL_SIDE_PADDING },
   logoImage:          { width: 24, height: 24, objectFit: "contain" },
   containerStyle:     { flex: 1, alignItems: "flex-start" },
   buttonStyle: {

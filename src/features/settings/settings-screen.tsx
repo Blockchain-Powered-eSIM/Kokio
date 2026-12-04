@@ -5,6 +5,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { ThemedView } from "@/components/themed-view";
 import { useKokio } from "@/hooks/use-kokio";
+import { useIsShortWindow } from "@/hooks/use-is-short-window";
 import { useAuthRelay } from "@/hooks/use-auth-relayer";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from '@/components/header';
@@ -31,6 +32,7 @@ export default function MenuScreen() {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const bg = colors.background;
+  const isShortWindow = useIsShortWindow();
 
   // Resets to the main menu whenever the Settings tab icon is pressed —
   // including re-tapping while already here — instead of leaving whatever
@@ -144,6 +146,7 @@ export default function MenuScreen() {
               )}
               keyExtractor={(item) => item.id}
               style={styles.list}
+              ListFooterComponent={isShortWindow ? <ThemeModePicker /> : undefined}
             />
             <DeleteAccountModal
               visible={showDeleteAccount}
@@ -153,7 +156,7 @@ export default function MenuScreen() {
                 setShowDeleteAccount(false);
               }}
             />
-            <ThemeModePicker />
+            {!isShortWindow && <ThemeModePicker />}
           </>
         )}
       </ThemedView>

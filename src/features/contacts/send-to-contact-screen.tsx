@@ -17,6 +17,7 @@ import { gasEstimateQuery, useGasEstimate, formatFeeEth } from '@/features/walle
 import { useSendRecipient } from './hooks/use-send-recipient';
 import { buildTransferCall } from '@/features/wallet/wallet-transfer-call';
 import { useKokio } from '@/hooks/use-kokio';
+import { useIsShortWindow } from '@/hooks/use-is-short-window';
 import { logger } from '@/lib/logger';
 import { isUserCancelledPasskeyError } from '@/lib/chain/format-on-chain-error';
 import { sendAndConfirmUserOperation } from '@/lib/chain/send-user-operation';
@@ -48,6 +49,7 @@ const SendToContact = () => {
   const [pickedId, setPickedId] = useState<string | undefined>();
   const tokenSheetRef = useRef<BottomSheet>(null);
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const isShortWindow = useIsShortWindow();
   const { showMessage } = useToast();
 
   const { tokens: customTokens } = useCustomTokens();
@@ -337,25 +339,29 @@ const SendToContact = () => {
     }
   };
 
+  const actionBar = (
+    <BottomActionBar>
+      <SendReview
+        recipientLabel={to.recipientLabel}
+        amountLabel={`${trimmedAmount || '0'} ${selectedSymbol}`}
+        networkFeeLabel={networkFeeLabel}
+        showSeparateFeeNote={!!gasEstimate && !gasEstimate.isSponsored && !isEthSelected}
+        totalLabel={totalLabel}
+        insufficientForGas={insufficientForGas}
+      />
+      <Button variant="commit" onPress={handleSend} disabled={!canSend} loading={isLoading}>
+        {`Confirm & Send ${amount} ${selectedSymbol}`}
+      </Button>
+    </BottomActionBar>
+  );
+
   return (
     <KeyboardScreen
       ref={scrollRef}
       contentContainerStyle={{ paddingBottom: 24 }}
       footer={
         <>
-          <BottomActionBar>
-            <SendReview
-              recipientLabel={to.recipientLabel}
-              amountLabel={`${trimmedAmount || '0'} ${selectedSymbol}`}
-              networkFeeLabel={networkFeeLabel}
-              showSeparateFeeNote={!!gasEstimate && !gasEstimate.isSponsored && !isEthSelected}
-              totalLabel={totalLabel}
-              insufficientForGas={insufficientForGas}
-            />
-            <Button variant="commit" onPress={handleSend} disabled={!canSend} loading={isLoading}>
-              {`Confirm & Send ${amount} ${selectedSymbol}`}
-            </Button>
-          </BottomActionBar>
+          {!isShortWindow && actionBar}
 
           <TokenPickerSheet
             ref={tokenSheetRef}
@@ -397,6 +403,7 @@ const SendToContact = () => {
             isBalanceKnown={isBalanceKnown}
             balance={balance}
           />
+          {isShortWindow && actionBar}
     </KeyboardScreen>
   )
 }

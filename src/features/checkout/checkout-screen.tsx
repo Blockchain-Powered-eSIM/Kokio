@@ -11,6 +11,7 @@ import { MoonpayCommerceProvider } from "@heliofi/checkout-react-native";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useKokio } from "@/hooks/use-kokio";
+import { useIsShortWindow } from "@/hooks/use-is-short-window";
 import { useTheme } from "@/providers/theme-context";
 import { useCreditBalance, heldCreditCents } from "@/features/referral/hooks/use-credit-history";
 import { ThemedText } from "@/components/themed-text";
@@ -61,6 +62,7 @@ const Checkout = () => {
   const { isDark } = useTheme();
   const bg = colors.background;
   const windowWidth = useWindowDimensions().width;
+  const isShortWindow = useIsShortWindow();
   const headerHeight = useHeaderHeight();
   const { item } = useLocalSearchParams();
   // Checkout is only reachable from a plan's Buy button, which always sends a valid plan.
@@ -230,6 +232,45 @@ const Checkout = () => {
     handleCheckout({ applyAsTopup: false });
   }, [handleCheckout, setShowTopupConfirm, clearSelection]);
 
+  const actionBar = (
+    // In the scroll, the bar cancels the scroll's own side padding so it lines up as when pinned.
+    <BottomActionBar style={isShortWindow && styles.inlineActionBar}>
+      <UseCreditBalanceToggle
+        value={storeCreditActive}
+        onValueChange={setUseStoreCredit}
+        availableCents={availableCreditCents}
+        heldCents={heldCreditCentsValue}
+        loading={isCreditLoading}
+      />
+      <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 12 }}>
+        <Checkbox onChange={setIsESimEnabled} checked={isESimEnabled} />
+        <Text style={{ color: isDark ? colors.foreground : colors.text, marginLeft: 8, flex: 1 }}>
+          I confirm my device is eSIM compatible and network-enabled.
+        </Text>
+        <TouchableOpacity
+          onPress={async () => {
+            try {
+              await WebBrowser.openBrowserAsync(
+                "https://kokio.app/blogs/esim-guide-for-travellers-2026#does-your-phone-support-esim",
+              );
+            } catch (error) {
+              logger.error('BROWSER_OPEN_FAILED', { error });
+            }
+          }}
+          hitSlop={8}
+          style={{ marginLeft: 8 }}
+          accessibilityRole="button"
+          accessibilityLabel="Learn more about eSIM compatibility"
+        >
+          <Ionicons name="bulb-outline" size={19} color={colors.primary} />
+        </TouchableOpacity>
+      </View>
+      <Button variant="commit" onPress={handleCheckoutPress} disabled={!canCheckout}>
+        {`Pay ${payLabel} USD`}
+      </Button>
+    </BottomActionBar>
+  );
+
   return (
     <View style={[styles.container, { backgroundColor: bg }]}>
       <KeyboardAwareScrollView
@@ -323,43 +364,10 @@ const Checkout = () => {
           selectedTopupDoc={topup.selectedTopupDoc}
           onOpenPicker={topup.openPicker}
         />
+        {isShortWindow && actionBar}
       </KeyboardAwareScrollView>
 
-      <BottomActionBar>
-        <UseCreditBalanceToggle
-          value={storeCreditActive}
-          onValueChange={setUseStoreCredit}
-          availableCents={availableCreditCents}
-          heldCents={heldCreditCentsValue}
-          loading={isCreditLoading}
-        />
-        <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 12 }}>
-          <Checkbox onChange={setIsESimEnabled} checked={isESimEnabled} />
-          <Text style={{ color: isDark ? colors.foreground : colors.text, marginLeft: 8, flex: 1 }}>
-            I confirm my device is eSIM compatible and network-enabled.
-          </Text>
-          <TouchableOpacity
-            onPress={async () => {
-              try {
-                await WebBrowser.openBrowserAsync(
-                  "https://kokio.app/blogs/esim-guide-for-travellers-2026#does-your-phone-support-esim",
-                );
-              } catch (error) {
-                logger.error('BROWSER_OPEN_FAILED', { error });
-              }
-            }}
-            hitSlop={8}
-            style={{ marginLeft: 8 }}
-            accessibilityRole="button"
-            accessibilityLabel="Learn more about eSIM compatibility"
-          >
-            <Ionicons name="bulb-outline" size={19} color={colors.primary} />
-          </TouchableOpacity>
-        </View>
-        <Button variant="commit" onPress={handleCheckoutPress} disabled={!canCheckout}>
-          {`Pay ${payLabel} USD`}
-        </Button>
-      </BottomActionBar>
+      {!isShortWindow && actionBar}
 
       {isCheckoutLoading && !!submit.loadingMessage && (
         // The overlay starts below the tall checkout header. Padding its bottom by the header's height
