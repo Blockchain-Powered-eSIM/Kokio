@@ -43,13 +43,26 @@ export function AuthenticationModal() {
   const frame = useContentFrame();
   const sideMargins = { marginLeft: frame.left, marginRight: useWindowDimensions().width - frame.left - frame.width };
 
-  const [mode, setMode] = useState<AuthMode>("choice");
+  const [chosenMode, setMode] = useState<AuthMode>("choice");
   const [accountDeleted, setAccountDeleted] = useState(isAccountDeletedCached());
   const [localError, setLocalError] = useState("");
   const sheetRef = useRef<BottomSheet>(null);
 
   const { state, loginWithPasskey, signUpWithPasskey, recoverWithPasskey, clearError } =
     useAuthRelay();
+  // An error from the auth provider always shows, whatever this sheet was doing.
+  const mode: AuthMode = state.error ? "error" : chosenMode;
+
+  // The sheet stays mounted for the app's lifetime, so the mode left by the last attempt (say "authenticating")
+  // would show again when it reopens on logout. Reset it when the user is signed out.
+  const [wasAuthenticated, setWasAuthenticated] = useState(state.authenticated);
+  if (wasAuthenticated !== state.authenticated) {
+    setWasAuthenticated(state.authenticated);
+    if (!state.authenticated) {
+      setMode("choice");
+      setLocalError("");
+    }
+  }
   const { kokio, setupKokioRegistration, setupKokioRecovery, clearKokioUser } =
     useKokio();
   
@@ -178,23 +191,10 @@ export function AuthenticationModal() {
     if (state.authenticated) {
       sheetRef.current?.close({ duration: 250, easing: Easing.out(Easing.quad) });
     } else {
-      // This component stays mounted for the app's lifetime — the sheet is only
-      // expanded/closed, never unmounted — so `mode` from a prior attempt
-      // (e.g. left at "authenticating" after a successful login) would
-      // otherwise leak into the next time the modal reopens (e.g. on logout).
-      // TODO: Fix this lint error
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      resetErrors();
-      setMode("choice");
+      clearError();
       sheetRef.current?.expand({ duration: 250, easing: Easing.in(Easing.quad) });
     }
-  }, [state.authenticated, resetErrors]);
-
-  useEffect(() => {
-    // TODO: Fix this lint error
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (state.error) setMode("error");
-  }, [state.error]);
+  }, [state.authenticated, clearError]);
 
   const loadingContent = (
     <View style={styles.loadingContainer}>
