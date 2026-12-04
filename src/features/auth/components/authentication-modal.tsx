@@ -38,10 +38,11 @@ export function AuthenticationModal() {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const bottomInset = useBottomInset(20);
-  // Mounted at the root, outside the tabs' width cap, so the sheet narrows itself to the same width.
-  const sideInset = (useWindowDimensions().width - useContentWidth()) / 2;
-  // On a short screen, such as a flip phone's cover screen, the sheet grows to the top; keep it below the status bar.
-  const topInset = useSafeAreaInsets().top;
+  // Mounted at the root, outside the tabs' width cap and safe-area padding, so the sheet lines up with the page itself.
+  const safeArea = useSafeAreaInsets();
+  const contentWidth = useContentWidth();
+  const centringGap = (useWindowDimensions().width - safeArea.left - safeArea.right - contentWidth) / 2;
+  const sideMargins = { marginLeft: safeArea.left + centringGap, marginRight: safeArea.right + centringGap };
 
   const [mode, setMode] = useState<AuthMode>("choice");
   const [accountDeleted, setAccountDeleted] = useState(isAccountDeletedCached());
@@ -215,12 +216,13 @@ export function AuthenticationModal() {
     <BottomSheet
       ref={sheetRef}
       enableDynamicSizing
-      topInset={topInset}
+      // On a short screen, such as a flip phone's cover screen, the sheet grows to the top; keep it below the status bar.
+      topInset={safeArea.top}
       backdropComponent={renderBackdrop}
       handleComponent={null}
       enablePanDownToClose={false}
       animateOnMount={true}
-      style={{ borderRadius: 25, flex: 1, marginHorizontal: sideInset }}
+      style={[{ borderRadius: 25, flex: 1 }, sideMargins]}
       backgroundStyle={{ backgroundColor: colors.modalBackground }}
     >
       <BottomSheetView style={{ alignItems: "center", flex: 1, paddingTop: 20, paddingHorizontal: 20, paddingBottom: bottomInset }}>

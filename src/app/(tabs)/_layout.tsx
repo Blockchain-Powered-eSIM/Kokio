@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Platform } from "react-native";
 import { Tabs, router, useSegments } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Theme } from "@/theme/colors";
 import { useNavBarInset } from "@/hooks/use-bottom-inset";
@@ -25,10 +26,8 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   tabBarIcon: {
     marginTop: Theme.spacing.xs,
   },
-  // Screens stop at MAX_CONTENT_WIDTH and sit centred; the tab bar stays full width.
   scene: {
     width: "100%",
-    maxWidth: MAX_CONTENT_WIDTH,
     alignSelf: "center",
   },
 });
@@ -42,6 +41,13 @@ export default function TabLayout() {
   const headerText = colors.headerText;
   const segments = useSegments();
   const tabBarVisible = getIsTabBarVisible(getRouteNameFromSegments(segments));
+  // Screens stay inside the side safe areas (iPhone Duo's outer screen has its camera and clock on the right),
+  // then stop at MAX_CONTENT_WIDTH and sit centred, matching useContentWidth. The tab bar stays full width.
+  const { left, right } = useSafeAreaInsets();
+  const sceneStyle = [
+    styles.scene,
+    { maxWidth: MAX_CONTENT_WIDTH + left + right, paddingLeft: left, paddingRight: right },
+  ];
   return (
     <Tabs
       screenOptions={() => {
@@ -61,7 +67,7 @@ export default function TabLayout() {
           : { display: "none" },
           tabBarShowLabel: false,
           headerShown: false,
-          sceneStyle: styles.scene,
+          sceneStyle,
         };
       }}
     >
