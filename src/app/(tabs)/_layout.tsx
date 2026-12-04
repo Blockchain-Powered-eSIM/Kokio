@@ -12,6 +12,7 @@ import { getRouteNameFromSegments, getIsTabBarVisible } from "@/lib/navigation";
 import { TabBarIcon } from "@/components/navigation/tab-bar-icon";
 import { HeaderBackControl } from "@/components/navigation/stack-header";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
+import { useBffHealth } from "@/hooks/use-bff-health";
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   tabBar: {
@@ -27,6 +28,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
 
 export default function TabLayout() {
   const navBarInset = useNavBarInset();
+  const { isHealthy } = useBffHealth();
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const headerBackground = colors.background;
@@ -137,7 +139,8 @@ export default function TabLayout() {
               onPress={() => router.navigate("/(tabs)/orders")}
             />
           ),
-          headerRight: () => <ServiceStatusBadge />,
+          // Only while there is an issue: iOS draws an empty glass circle for any headerRight.
+          headerRight: isHealthy ? undefined : () => <ServiceStatusBadge />,
         }}
       />
     </Tabs>
