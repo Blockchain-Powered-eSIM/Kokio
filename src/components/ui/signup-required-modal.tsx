@@ -5,6 +5,7 @@ import { ThemedText } from "@/components/themed-text";
 import { Button } from "./button";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
+import { MAX_POPUP_WIDTH } from "@/lib/constants/layout";
 
 interface SignupRequiredModalProps {
   visible: boolean;
@@ -26,6 +27,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   contentContainer: {
     width: "80%",
+    maxWidth: MAX_POPUP_WIDTH,
     borderRadius: 20,
     paddingTop: 32,
     backgroundColor: colors.popover,

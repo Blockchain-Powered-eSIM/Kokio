@@ -26,6 +26,7 @@ import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
 import { StepUpCancelledError } from '@/lib/auth/errors';
 import { logger } from '@/lib/logger';
+import { MAX_POPUP_WIDTH } from '@/lib/constants/layout';
 
 const CONFIRM_WORD = 'DELETE';
 const SCRIM_PADDING = 20;
@@ -45,6 +46,9 @@ const createStyles = (colors: Palette) =>
       backgroundColor: 'rgba(0,0,0,0.40)',
     },
     card: {
+      width: '100%',
+      maxWidth: MAX_POPUP_WIDTH,
+      alignSelf: 'center',
       backgroundColor: colors.modalBackground,
       borderRadius: 25,
       padding: 22,

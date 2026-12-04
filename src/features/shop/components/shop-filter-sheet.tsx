@@ -8,6 +8,7 @@ import type { Palette } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
+import { MAX_CONTENT_WIDTH } from "@/lib/constants/layout";
 import { useShopFilters } from "../shop-filters-context";
 import {
   DATA_FILTER_OPTIONS,
@@ -33,6 +34,9 @@ const createStyles = (colors: Palette) =>
       justifyContent: "flex-end",
     },
     sheet: {
+      width: "100%",
+      maxWidth: MAX_CONTENT_WIDTH,
+      alignSelf: "center",
       backgroundColor: colors.modalBackground,
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,

@@ -5,6 +5,7 @@ import {
   Pressable,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import { DEVICE_WALLET_ADDRESS_KEY } from "@/lib/storage/keys";
@@ -14,6 +15,7 @@ import BottomSheet, {
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
+import { useContentWidth } from "@/hooks/use-content-width";
 import { isAccountDeletedCached, subscribeAccountDeleted } from '@/lib/auth/account-deleted';
 import { useAuthRelay } from "@/hooks/use-auth-relayer";
 import { useIsReturningUser } from "../hooks/use-is-returning-user";
@@ -35,6 +37,8 @@ export function AuthenticationModal() {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const bottomInset = useBottomInset(20);
+  // Mounted at the root, outside the tabs' width cap, so the sheet narrows itself to the same width.
+  const sideInset = (useWindowDimensions().width - useContentWidth()) / 2;
 
   const [mode, setMode] = useState<AuthMode>("choice");
   const [accountDeleted, setAccountDeleted] = useState(isAccountDeletedCached());
@@ -212,7 +216,7 @@ export function AuthenticationModal() {
       handleComponent={null}
       enablePanDownToClose={false}
       animateOnMount={true}
-      style={{ borderRadius: 25, flex: 1 }}
+      style={{ borderRadius: 25, flex: 1, marginHorizontal: sideInset }}
       backgroundStyle={{ backgroundColor: colors.modalBackground }}
     >
       <BottomSheetView style={{ alignItems: "center", flex: 1, paddingTop: 20, paddingHorizontal: 20, paddingBottom: bottomInset }}>

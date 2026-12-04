@@ -20,6 +20,7 @@ import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
 import type { Palette } from "@/theme/colors";
+import { MAX_POPUP_WIDTH } from "@/lib/constants/layout";
 
 interface CheckoutSuccessModalProps {
   visible: boolean;
@@ -54,6 +55,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   contentContainer: {
     width: "80%",
+    maxWidth: MAX_POPUP_WIDTH,
     borderRadius: 20,
     padding: 24,
     paddingTop: 32,

@@ -15,6 +15,7 @@ import { useTheme } from '@/providers/theme-context';
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { openAppSettings } from '../open-app-settings';
+import { MAX_POPUP_WIDTH } from '@/lib/constants/layout';
 
 interface Props {
   visible: boolean;
@@ -44,6 +45,9 @@ const createStyles = (colors: Palette) =>
       backgroundColor: 'rgba(0,0,0,0.40)',
     },
     card: {
+      width: '100%',
+      maxWidth: MAX_POPUP_WIDTH,
+      alignSelf: 'center',
       backgroundColor: colors.modalBackground,
       borderRadius: 25,
       padding: 22,

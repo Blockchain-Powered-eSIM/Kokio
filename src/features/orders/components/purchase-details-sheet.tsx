@@ -23,6 +23,7 @@ import type { PlanHistoryEntry } from "@/lib/api/bff/esim";
 import { CopyRow, InfoRow, LinkRow, TitleRow } from "@/components/ui/detail-rows";
 import { logger } from "@/lib/logger";
 import type { EnrichedOrder } from "../enriched-order";
+import { MAX_CONTENT_WIDTH } from "@/lib/constants/layout";
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
@@ -32,6 +33,9 @@ const createStyles = (colors: Palette) =>
       backgroundColor: colors.overlayMedium,
     },
     sheet: {
+      width: "100%",
+      maxWidth: MAX_CONTENT_WIDTH,
+      alignSelf: "center",
       backgroundColor: colors.background,
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,

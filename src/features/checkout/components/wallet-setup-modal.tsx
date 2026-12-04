@@ -20,6 +20,7 @@ import { AuthError } from "@/lib/auth/errors";
 import { useWalletDeployment, MissingSignupDataError } from "@/features/wallet/hooks/use-wallet-deployment";
 import { logger } from '@/lib/logger';
 import SignupRequiredModal from "@/components/ui/signup-required-modal";
+import { MAX_POPUP_WIDTH } from "@/lib/constants/layout";
 
 interface WalletSetupModalProps {
   visible: boolean;
@@ -44,6 +45,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   contentContainer: {
     width: "80%",
+    maxWidth: MAX_POPUP_WIDTH,
     borderRadius: 20,
     paddingTop: 32,
   },

@@ -12,6 +12,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 import type { Palette } from "@/theme/colors";
 import { PASSKEY_LABEL } from "@/lib/constants/app";
+import { MAX_POPUP_WIDTH } from "@/lib/constants/layout";
 import { Button, ButtonRow } from "@/components/ui/button";
 
 const createStyles = (colors: Palette) => StyleSheet.create({
@@ -24,6 +25,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   card: {
     width: "100%",
+    maxWidth: MAX_POPUP_WIDTH,
     backgroundColor: colors.background,
     borderRadius: 20,
     paddingTop: 28,
