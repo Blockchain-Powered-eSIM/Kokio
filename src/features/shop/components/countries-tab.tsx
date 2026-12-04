@@ -15,9 +15,7 @@ import { Theme } from "@/theme/colors";
 import type { ServiceRegion } from "@/lib/bootstrap/app-bootstrap";
 import { useServiceRegions } from "@/lib/bootstrap/use-bootstrap";
 import { navigateToESIMsByCountry } from "../shop-navigation";
-import {
-  COUNTRY_GRID_COLUMNS, COUNTRY_GRID_GAP, COUNTRY_LABEL_INSET, useCountryGridItemWidth,
-} from "../hooks/use-country-grid-item-width";
+import { COUNTRY_GRID_GAP, COUNTRY_LABEL_INSET, useCountryGrid } from "../hooks/use-country-grid";
 
 const EmptyListComponent = () => (
   <ThemedText style={{ textAlign: "center", flex: 1, paddingTop: 42 }}>
@@ -27,7 +25,7 @@ const EmptyListComponent = () => (
 
 export default function Countries() {
   const list = useServiceRegions()?.countries;
-  const itemWidth = useCountryGridItemWidth();
+  const { columns, itemWidth } = useCountryGrid();
 
   const renderItem: ListRenderItem<ServiceRegion> = ({ item, index }: any) => (
     <TouchableOpacity
@@ -52,8 +50,10 @@ export default function Countries() {
     <ThemedView style={styles.tabWrapper}>
       <View style={styles.countriesWrapper}>
         <FlatList
+          // FlatList can't change its column count in place, so a new count remounts it.
+          key={columns}
           data={list}
-          numColumns={COUNTRY_GRID_COLUMNS}
+          numColumns={columns}
           renderItem={renderItem}
           columnWrapperStyle={styles.columnWrapperStyle}
           keyExtractor={(item, index) => String(item?.code || index)}

@@ -27,9 +27,7 @@ import {
   navigateToESIMsByRegion,
 } from "../shop-navigation";
 import { COUNTRY_TO_REGIONS, GLOBAL_REGION } from "@/lib/constants/shop";
-import {
-  COUNTRY_GRID_COLUMNS, COUNTRY_GRID_GAP, COUNTRY_LABEL_INSET, useCountryGridItemWidth,
-} from "../hooks/use-country-grid-item-width";
+import { COUNTRY_GRID_GAP, COUNTRY_LABEL_INSET, useCountryGrid } from "../hooks/use-country-grid";
 
 const SPACING = 8;
 const GRID_VISIBLE_ROWS = 2;
@@ -109,7 +107,7 @@ const rankedByName = <T extends ServiceRegion>(items: T[], query: string): T[] =
 
 const CountryCell = ({ item }: { item: ServiceRegion }) => {
   const styles = useThemedStyles(createStyles);
-  const width = useCountryGridItemWidth();
+  const { itemWidth: width } = useCountryGrid();
 
   return (
     <TouchableOpacity
@@ -190,7 +188,8 @@ const SearchResult = ({ searchText }: { searchText: string }) => {
     };
   }, [countryConfig, regionConfig, query]);
 
-  const visibleRows = Math.min(Math.ceil(countries.length / COUNTRY_GRID_COLUMNS), GRID_VISIBLE_ROWS);
+  const { columns } = useCountryGrid();
+  const visibleRows = Math.min(Math.ceil(countries.length / columns), GRID_VISIBLE_ROWS);
   const gridHeight = visibleRows * GRID_ROW_HEIGHT;
 
   return (
@@ -198,8 +197,10 @@ const SearchResult = ({ searchText }: { searchText: string }) => {
       {countries.length ? (
         <ThemedView style={styles.countrySectionWrapper}>
           <FlatList
+            // FlatList can't change its column count in place, so a new count remounts it.
+            key={columns}
             data={countries}
-            numColumns={COUNTRY_GRID_COLUMNS}
+            numColumns={columns}
             renderItem={({ item }) => <CountryCell item={item} />}
             columnWrapperStyle={styles.countryColumnWrapper}
             keyExtractor={(item, index) => String(item?.code || index)}
