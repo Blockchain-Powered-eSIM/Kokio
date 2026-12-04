@@ -68,7 +68,7 @@ const SignupRequiredModal: React.FC<SignupRequiredModalProps> = ({ visible, onRe
                 Please sign-up to proceed
               </ThemedText>
               <Button size="medium" onPress={onRelaunch} style={styles.button}>
-                Let&apos;s go
+                Continue
               </Button>
             </View>
           </View>
