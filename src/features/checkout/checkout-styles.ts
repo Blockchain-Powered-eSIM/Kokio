@@ -1,7 +1,7 @@
 import { StyleSheet } from "react-native";
 import type { Palette } from "@/theme/colors";
 
-/** A payment row is the window width less this. Set where the window size is read, so it follows a resize. */
+/** A payment row is the content width less this. Set where the width is read, so it follows a resize. */
 export const PAYMENT_ROW_INSET = 24;
 const SCROLL_SIDE_PADDING = 12;
 

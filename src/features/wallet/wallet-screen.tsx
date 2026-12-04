@@ -1,5 +1,5 @@
 import React, { useRef, useCallback } from 'react';
-import { View, ScrollView, RefreshControl, Pressable, TouchableOpacity, ActivityIndicator, Linking, useWindowDimensions } from 'react-native';
+import { View, ScrollView, RefreshControl, Pressable, TouchableOpacity, ActivityIndicator, Linking } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
@@ -27,6 +27,7 @@ import { sortContactsByRecentUse, useContacts } from '@/features/contacts/hooks/
 import { useWalletActivityFeed } from './hooks/use-wallet-activity-feed';
 import { selectEsimWallets } from '@/features/esim/esim-display';
 import { useCooldownRefresh } from '@/hooks/use-cooldown-refresh';
+import { useContentWidth } from '@/hooks/use-content-width';
 import { logger } from '@/lib/logger';
 import { setPreferredCheckoutPaymentMethod } from '@/features/checkout/checkout-intent';
 import { RADIO_KEYS } from '@/lib/constants/app';
@@ -55,9 +56,9 @@ const WalletPage = () => {
   // cardForeground (black) for on-card accents specifically in dark mode only.
   const accentOnCardColor = isDark ? colors.cardForeground : colors.walletAccent;
   const router = useRouter();
-  const { width: screenWidth } = useWindowDimensions();
-  const cardWidth = screenWidth - 2 * WALLET_CARD_MARGIN;
-  const inset = contentInset(screenWidth);
+  const contentWidth = useContentWidth();
+  const cardWidth = contentWidth - 2 * WALLET_CARD_MARGIN;
+  const inset = contentInset(contentWidth);
   const { kokio } = useKokio();
   const { esims } = useEsims();
   const { contacts } = useContacts();

@@ -1,10 +1,11 @@
 import React from "react";
-import { View, Text, FlatList, StyleSheet, Platform, Linking, useWindowDimensions } from "react-native";
+import { View, Text, FlatList, StyleSheet, Platform, Linking } from "react-native";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import _isEmpty from "lodash/isEmpty";
 
 import { useColors } from "@/hooks/use-colors";
+import { useContentWidth } from "@/hooks/use-content-width";
 import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
@@ -183,7 +184,7 @@ const ActiveESIMsScroll = () => {
   const styles = useThemedStyles(createStyles);
   const homeStyles = useThemedStyles(createHomeStyles);
   const colors = useColors();
-  const itemWidth = useWindowDimensions().width * ITEM_WIDTH_RATIO;
+  const itemWidth = useContentWidth() * ITEM_WIDTH_RATIO;
 
   const { esims, isLoading } = useEsims();
   const { buyAgain, loadingKey } = useBuyAgain();

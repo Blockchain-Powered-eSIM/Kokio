@@ -8,6 +8,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
+import { MAX_CONTENT_WIDTH } from "@/lib/constants/layout";
 import { getRouteNameFromSegments, getIsTabBarVisible } from "@/lib/navigation";
 import { TabBarIcon } from "@/components/navigation/tab-bar-icon";
 import { HeaderBackControl } from "@/components/navigation/stack-header";
@@ -23,6 +24,12 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   tabBarIcon: {
     marginTop: Theme.spacing.xs,
+  },
+  // Screens stop at MAX_CONTENT_WIDTH and sit centred; the tab bar stays full width.
+  scene: {
+    width: "100%",
+    maxWidth: MAX_CONTENT_WIDTH,
+    alignSelf: "center",
   },
 });
 
@@ -54,6 +61,7 @@ export default function TabLayout() {
           : { display: "none" },
           tabBarShowLabel: false,
           headerShown: false,
+          sceneStyle: styles.scene,
         };
       }}
     >

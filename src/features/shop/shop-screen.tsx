@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { StyleSheet, useWindowDimensions } from "react-native";
+import { StyleSheet } from "react-native";
 import { SceneMap, TabView } from "react-native-tab-view";
 import { useNavigation } from "expo-router";
 
@@ -9,6 +9,7 @@ import { ThemedView } from "@/components/themed-view";
 import { Theme } from "@/theme/colors";
 import { useTheme } from "@/providers/theme-context";
 import { useColors } from "@/hooks/use-colors";
+import { useContentWidth } from "@/hooks/use-content-width";
 import SearchInput from "@/components/search-input";
 import TabBar from "./components/tab-bar";
 import ShopFilterButton from "./components/shop-filter-button";
@@ -39,7 +40,7 @@ const renderOtherScene = SceneMap({
 const TabsNavigator = () => {
   const { isDark } = useTheme();
   const bg = useColors().background;
-  const layout = useWindowDimensions();
+  const contentWidth = useContentWidth();
   const [index, setIndex] = useState(0);
   return (
     <TabView
@@ -49,7 +50,7 @@ const TabsNavigator = () => {
         props.route.key === "Global" ? <Global isActive={index === GLOBAL_TAB_INDEX} /> : renderOtherScene(props)
       }
       onIndexChange={setIndex}
-      initialLayout={{ width: layout.width }}
+      initialLayout={{ width: contentWidth }}
       renderTabBar={(props) => <TabBar {...props} />}
       style={{ backgroundColor: isDark ? "transparent" : bg }}
     />

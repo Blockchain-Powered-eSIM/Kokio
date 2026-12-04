@@ -14,8 +14,8 @@ const ACTION_GAP = 8;
  * Distance from a card's left edge to where the Send icon starts. The balance, tokens, transactions
  * and contacts all start there; headings use the BASE badge's edge instead (px-6 / ml-6).
  */
-export function contentInset(screenWidth: number): number {
-  const column = (screenWidth - 2 * WALLET_CARD_MARGIN - 2 * ACTION_GAP) / 3;
+export function contentInset(contentWidth: number): number {
+  const column = (contentWidth - 2 * WALLET_CARD_MARGIN - 2 * ACTION_GAP) / 3;
   return (column - WALLET_ICON_SIZE) / 2;
 }
 

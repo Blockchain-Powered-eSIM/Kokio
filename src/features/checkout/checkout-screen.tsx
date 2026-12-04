@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, View, Platform, Text, TouchableOpacity, useWindowDimensions } from "react-native";
+import { ActivityIndicator, View, Platform, Text, TouchableOpacity } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -12,6 +12,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useKokio } from "@/hooks/use-kokio";
 import { useIsShortWindow } from "@/hooks/use-is-short-window";
+import { useContentWidth } from "@/hooks/use-content-width";
 import { useTheme } from "@/providers/theme-context";
 import { useCreditBalance, heldCreditCents } from "@/features/referral/hooks/use-credit-history";
 import { ThemedText } from "@/components/themed-text";
@@ -61,7 +62,7 @@ const Checkout = () => {
   const colors = useColors();
   const { isDark } = useTheme();
   const bg = colors.background;
-  const windowWidth = useWindowDimensions().width;
+  const contentWidth = useContentWidth();
   const isShortWindow = useIsShortWindow();
   const headerHeight = useHeaderHeight();
   const { item } = useLocalSearchParams();
@@ -86,7 +87,7 @@ const Checkout = () => {
   const { selectedPaymentMethod, deviceWalletAsset } = payment;
   const { applyAsTopup, compatibleTopUpEsimRef, buildTopupEsimLabel } = topup;
 
-  const paymentRowStyle = [styles.buttonStyle, { width: windowWidth - PAYMENT_ROW_INSET }];
+  const paymentRowStyle = [styles.buttonStyle, { width: contentWidth - PAYMENT_ROW_INSET }];
   const radioButtons: RadioButtonProps[] = createRadioButtons(
     selectedPaymentMethod,
     paymentRowStyle,
