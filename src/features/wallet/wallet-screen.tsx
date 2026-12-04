@@ -38,7 +38,7 @@ const TRANSACTIONS_PREVIEW_COUNT = 3;
 const SECTION_GAP = 20;
 
 const WALLET_BENEFITS: { icon: keyof typeof Ionicons.glyphMap; title: string; description: string }[] = [
-  { icon: 'wallet-outline', title: 'Pay in stablecoins (USDC and more)', description: 'No card fees, no foriegn markup, no surprise declines' },
+  { icon: 'wallet-outline', title: 'Pay in stablecoins (USDC and more)', description: 'No card fees, no foreign markup, no surprise declines' },
   { icon: 'wifi-outline', title: 'Top up without the card', description: 'No card details to type again' },
   { icon: 'shield-checkmark-outline', title: 'Own it', description: 'Funds stay on this phone' },
   { icon: 'arrow-up-circle-outline', title: 'Move leftover balance', description: 'Send unused balance to anyone' },

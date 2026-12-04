@@ -51,7 +51,7 @@ export function WalletActions({ onSend, onReceive, onDeposit }: {
   return (
     <View className='flex-1 flex-row mx-2' style={{ gap: ACTION_GAP }}>
       <ActionButton label='Send' icon='arrow-up' iconSize={20} background={colors.warning} onPress={onSend} />
-      <ActionButton label='Recieve' icon='arrow-down' iconSize={20} background={colors.success} onPress={onReceive} />
+      <ActionButton label='Receive' icon='arrow-down' iconSize={20} background={colors.success} onPress={onReceive} />
       <ActionButton label='Deposit' icon='add-circle-outline' iconSize={22} background={colors.systemBlue} onPress={onDeposit} />
     </View>
   );
