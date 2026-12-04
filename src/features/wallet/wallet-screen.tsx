@@ -1,5 +1,5 @@
 import React, { useRef, useCallback } from 'react';
-import { View, ScrollView, RefreshControl, Image, Pressable, TouchableOpacity, ActivityIndicator, Linking, useWindowDimensions } from 'react-native';
+import { View, ScrollView, RefreshControl, Pressable, TouchableOpacity, ActivityIndicator, Linking, useWindowDimensions } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
@@ -10,9 +10,12 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import BottomSheet from '@gorhom/bottom-sheet';
 
 import { WalletHeroCard } from './components/wallet-hero-card';
-import { ContactAvatar } from '@/features/contacts/components/contact-avatar';
+import { WalletActions, contentInset } from './components/wallet-actions';
+import { TokensCard } from './components/tokens-card';
+import { TransactionsCard } from './components/transactions-card';
+import { CONTACT_SLOTS, ContactsCard } from './components/contacts-card';
+import { EsimWalletsCard } from './components/esim-wallets-card';
 import { ReceiveSheet } from './components/receive-sheet';
-import { TokenGrid, slotRowPadding } from './components/token-grid';
 import { DepositSheet } from './components/deposit-sheet';
 import { useKokio } from '@/hooks/use-kokio';
 import { useEsims } from '@/features/esim/hooks/use-esims';
@@ -20,46 +23,19 @@ import { selectGridTokens, useWalletTokens } from './hooks/use-wallet-tokens';
 import { useCustomTokens } from './hooks/use-custom-tokens';
 import { sortContactsByRecentUse, useContacts } from '@/features/contacts/hooks/use-contacts';
 import { useWalletActivityFeed } from './hooks/use-wallet-activity-feed';
-import { isEsimWalletPending, selectEsimWallets } from '@/features/esim/esim-display';
-import { EsimWalletRow } from './components/esim-wallet-row';
-import { TransactionRow } from './components/transaction-row';
+import { selectEsimWallets } from '@/features/esim/esim-display';
 import { useCooldownRefresh } from '@/hooks/use-cooldown-refresh';
 import { logger } from '@/lib/logger';
 import { setPreferredCheckoutPaymentMethod } from '@/features/checkout/checkout-intent';
 import { RADIO_KEYS } from '@/lib/constants/app';
-import { WALLET_ICON_SIZE } from '@/lib/constants/wallet';
+import { WALLET_CARD_MARGIN } from '@/lib/constants/wallet';
 
 const HIDDEN_COST_BLOG_URL = 'https://kokio.app/blogs/where-your-sim-data-goes';
 
-
 // Count of most recent wallet-activity entries the compact preview card shows before "See all" is needed
 const TRANSACTIONS_PREVIEW_COUNT = 3;
-const ESIM_WALLETS_PREVIEW_COUNT = 5;
-
-// Cards sit CARD_MARGIN in from the screen, and the gap between sections is the gap left under the last one.
-const CARD_MARGIN = 8;
+// The gap left under the last card, the same as the gap between cards.
 const SECTION_GAP = 20;
-// Send / Receive / Deposit: three equal columns with a round icon centred in each.
-const ACTION_GAP = 8;
-// "Add new" plus the three most recent contacts.
-const CONTACT_SLOTS = 4;
-
-/**
- * Distance from a card's left edge to its content, so balance, tokens, transactions and contacts all
- * start where the Send icon does. Headings use the BASE badge's edge, which is fixed (px-6 / ml-6).
- */
-function contentInset(screenWidth: number): number {
-  const actionColumn = (screenWidth - 2 * CARD_MARGIN - 2 * ACTION_GAP) / 3;
-  return (actionColumn - WALLET_ICON_SIZE) / 2;
-}
-
-const actionIconStyle = {
-  width: WALLET_ICON_SIZE,
-  height: WALLET_ICON_SIZE,
-  borderRadius: WALLET_ICON_SIZE / 2,
-  alignItems: 'center',
-  justifyContent: 'center',
-} as const;
 
 const WALLET_BENEFITS: { icon: keyof typeof Ionicons.glyphMap; title: string; description: string }[] = [
   { icon: 'wallet-outline', title: 'Pay in stablecoins (USDC and more)', description: 'No card fees, no foriegn markup, no surprise declines' },
@@ -78,7 +54,7 @@ const WalletPage = () => {
   const accentOnCardColor = isDark ? colors.cardForeground : colors.walletAccent;
   const router = useRouter();
   const { width: screenWidth } = useWindowDimensions();
-  const cardWidth = screenWidth - 2 * CARD_MARGIN;
+  const cardWidth = screenWidth - 2 * WALLET_CARD_MARGIN;
   const inset = contentInset(screenWidth);
   const { kokio } = useKokio();
   const { esims } = useEsims();
@@ -109,7 +85,6 @@ const WalletPage = () => {
 
   const recentContacts = sortContactsByRecentUse(contacts, walletActivityEntries).slice(0, CONTACT_SLOTS - 1);
   const esimWallets = selectEsimWallets(esims);
-  const settingUpCount = esimWallets.filter(isEsimWalletPending).length;
 
   if (acct === 'fiat') {
     return (
@@ -217,32 +192,11 @@ const WalletPage = () => {
             balanceInset={inset}
           />
         </View>
-        <View className='flex-1 gap-x-2 flex-row  mx-2 '>
-          <Pressable onPress={() => router.push('/(tabs)/(wallet)/(contacts)/send-to-contact')} className='flex-1'>
-            <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 rounded-3xl py-5  justify-center items-center'>
-              <View style={[actionIconStyle, { backgroundColor: colors.warning }]}>
-                <Ionicons name='arrow-up' size={20} color='#fff' />
-              </View>
-              <ThemedText variant='sm' lightColor={colors.cardForeground} darkColor={colors.cardForeground} className='text-white mt-2' bold>Send</ThemedText>
-            </ThemedView>
-          </Pressable>
-          <Pressable onPress={() => receiveSheetRef.current?.snapToIndex(0)} className='flex-1'>
-            <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 rounded-3xl py-5  justify-center items-center'>
-              <View style={[actionIconStyle, { backgroundColor: colors.success }]}>
-                <Ionicons name='arrow-down' size={20} color='#fff' />
-              </View>
-              <ThemedText variant='sm' lightColor={colors.cardForeground} darkColor={colors.cardForeground} className='text-white mt-2' bold>Recieve</ThemedText>
-            </ThemedView>
-          </Pressable>
-          <Pressable onPress={() => depositSheetRef.current?.snapToIndex(0)} className='flex-1'>
-            <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 rounded-3xl py-5  justify-center items-center'>
-              <View style={[actionIconStyle, { backgroundColor: colors.systemBlue }]}>
-                <Ionicons name='add-circle-outline' size={22} color='#fff' />
-              </View>
-              <ThemedText variant='sm' lightColor={colors.cardForeground} darkColor={colors.cardForeground} className='text-white mt-2' bold>Deposit</ThemedText>
-            </ThemedView>
-          </Pressable>
-        </View>
+        <WalletActions
+          onSend={() => router.push('/(tabs)/(wallet)/(contacts)/send-to-contact')}
+          onReceive={() => receiveSheetRef.current?.snapToIndex(0)}
+          onDeposit={() => depositSheetRef.current?.snapToIndex(0)}
+        />
 
         <Pressable
           className='flex-1 mx-2 mt-5'
@@ -270,100 +224,10 @@ const WalletPage = () => {
         </Pressable>
 
 
-        <Pressable className='flex-1' onPress={() => router.push("/(tabs)/(wallet)/tokens")}>
-          <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 mx-2  py-3 rounded-3xl mt-5 '>
-            <View className='flex-row justify-between'>
-              <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' ml-6'>Tokens</ThemedText>
-              {tokens.length > 0 &&
-                <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' mr-5'>See all</ThemedText>}
-            </View>
-            <TokenGrid tokens={gridTokens} width={cardWidth} iconInset={inset} iconSize={WALLET_ICON_SIZE} />
-          </ThemedView>
-        </Pressable>
-        <Pressable className='flex-1' onPress={()=>router.push('/(tabs)/(wallet)/transactions')}>
-        <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 mx-2  py-3 rounded-3xl mt-5 '>
-          <View className='flex-row justify-between'>
-            <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' ml-6'>Transactions</ThemedText>
-            {transactions.length > 0 &&
-              <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' mr-5'>See all</ThemedText>}
-          </View>
-          {transactions.length > 0 ?
-            <View className='flex-1 gap-y-6 mt-5 mb-3'>
-              {transactions.map((item, index) => (
-                <TransactionRow key={`${item.id}-${index}`} item={item} color={colors.cardForeground} inset={inset} />
-              ))}
-            </View> :
-            <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' mt-5 ml-6 mb-2' >No Transactions to show</ThemedText>}
-
-        </ThemedView>
-        </Pressable>
-        <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 mx-2 py-3 rounded-3xl mt-5 '>
-          <Pressable onPress={()=>router.push('/(tabs)/(wallet)/(contacts)')}>
-            <View className='flex-row justify-between'>
-              <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' ml-6'>Contacts</ThemedText>
-              {contacts.length > 0 &&
-                <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className=' mr-5'>See all</ThemedText>}
-            </View>
-          </Pressable>
-          <View
-            className='flex-row mt-5 mb-3'
-            style={{ paddingHorizontal: slotRowPadding(cardWidth, inset, WALLET_ICON_SIZE, CONTACT_SLOTS) }}
-          >
-            {/* Add contact is always the first item in this list. */}
-            <Pressable onPress={() => router.push('/(tabs)/(wallet)/(contacts)/add-contact')} className='flex-1 items-center'>
-              <View className='flex-col items-center'>
-                <View style={[actionIconStyle, { backgroundColor: colors.warning }]}>
-                  {/* Same share of the circle as before (30 × 26 in 53). */}
-                  <Image
-                    source={require("@/assets/images/wallet/add_contact.png")}
-                    style={{ width: WALLET_ICON_SIZE * 0.57, height: WALLET_ICON_SIZE * 0.49 }}
-                  />
-                </View>
-                <View className='flex-col items-start mt-3 '>
-                  <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground}>Add new</ThemedText>
-                </View>
-              </View>
-            </Pressable>
-            {recentContacts.map((person) => (
-              <Pressable
-                key={person.id}
-                onPress={() => router.push({ pathname: '/(tabs)/(wallet)/(contacts)/contact-details', params: { id: person.id, alias: person.alias, avatarColorKey: person.avatarColorKey, walletAddress: person.walletAddress } })}
-                className='flex-1 items-center'
-              >
-                <View className='flex-col items-center'>
-                  <ContactAvatar seed={person.id} colorKey={person.avatarColorKey} alias={person.alias} size={WALLET_ICON_SIZE} />
-                  <View className='flex-col items-start mt-3 '>
-                    <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} numberOfLines={1} style={{ maxWidth: 72 }}>{person?.alias}</ThemedText>
-                  </View>
-                </View>
-              </Pressable>
-            ))}
-            {/* Empty slots keep each contact in the same place however many there are. */}
-            {Array.from({ length: CONTACT_SLOTS - 1 - recentContacts.length }, (_, i) => <View key={i} className='flex-1' />)}
-          </View>
-        </ThemedView>
-        {acct === 'esim' && (
-          <View className='mx-2 mt-5'>
-            <ThemedView lightColor={colors.card} darkColor={colors.card} className='py-3 px-6 rounded-3xl'>
-              <View className='flex-row justify-between items-center'>
-                <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground}>eSIM wallets</ThemedText>
-                {esimWallets.length > ESIM_WALLETS_PREVIEW_COUNT && (
-                  <Pressable onPress={() => router.push('/(tabs)/(wallet)/esim-wallets')} hitSlop={10} accessibilityRole="button">
-                    <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground}>See all</ThemedText>
-                  </Pressable>
-                )}
-              </View>
-              <ThemedText style={{ color: colors.cardForeground, fontSize: 12.5, marginTop: 4, marginBottom: 12 }}>
-                {esimWallets.length - settingUpCount} active{settingUpCount > 0 ? ` · ${settingUpCount} setting up` : ''}. Each eSIM has its own wallet, owned by this Kokio wallet.
-              </ThemedText>
-              <View style={{ gap: 10 }}>
-                {esimWallets.slice(0, ESIM_WALLETS_PREVIEW_COUNT).map((doc) => (
-                  <EsimWalletRow key={doc.eSimRef} doc={doc} />
-                ))}
-              </View>
-            </ThemedView>
-          </View>
-        )}
+        <TokensCard gridTokens={gridTokens} hasTokens={tokens.length > 0} cardWidth={cardWidth} inset={inset} />
+        <TransactionsCard transactions={transactions} inset={inset} />
+        <ContactsCard hasContacts={contacts.length > 0} recentContacts={recentContacts} cardWidth={cardWidth} inset={inset} />
+        {acct === 'esim' && <EsimWalletsCard esimWallets={esimWallets} />}
 
       </ScrollView>
       <ReceiveSheet ref={receiveSheetRef} address={kokio.deviceWalletAddress ?? ''} />
