@@ -13,14 +13,21 @@ const EsimWalletsScreen = () => {
 
   return (
     <ThemedView className='flex-1'>
+      {/* One card around the rows, like the Transactions screen. */}
       <FlatList
         data={selectEsimWallets(esims)}
         keyExtractor={(doc) => doc.eSimRef}
-        contentContainerStyle={{ padding: 8, paddingBottom: 100 }}
-        ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+        contentContainerStyle={{
+          marginHorizontal: 8,
+          marginTop: 20,
+          paddingVertical: 20,
+          borderRadius: 24,
+          backgroundColor: colors.card,
+        }}
+        ItemSeparatorComponent={() => <View style={{ height: 24 }} />}
         renderItem={({ item }) => <EsimWalletRow doc={item} />}
         ListEmptyComponent={
-          <ThemedText lightColor="#000000" darkColor={colors.foreground} className='text-center mt-10'>
+          <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className='text-center'>
             No eSIM wallets yet
           </ThemedText>
         }

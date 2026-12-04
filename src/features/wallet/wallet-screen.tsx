@@ -223,7 +223,7 @@ const WalletPage = () => {
         <TokensCard gridTokens={gridTokens} hasTokens={tokens.length > 0} cardWidth={cardWidth} inset={inset} />
         <TransactionsCard transactions={transactions} inset={inset} />
         <ContactsCard hasContacts={contacts.length > 0} recentContacts={recentContacts} cardWidth={cardWidth} inset={inset} />
-        {acct === 'esim' && <EsimWalletsCard esimWallets={esimWallets} />}
+        {acct === 'esim' && <EsimWalletsCard esimWallets={esimWallets} inset={inset} />}
 
       </ScrollView>
       <ReceiveSheet ref={receiveSheetRef} address={kokio.deviceWalletAddress ?? ''} />
