@@ -12,21 +12,25 @@ import { useKokio } from '@/hooks/use-kokio';
 import { useWalletViewMode } from '../hooks/use-wallet-view-mode';
 
 /**
- * Right side of the Wallet header. In basic mode, three dots open the menu; in advanced mode the
- * button switches straight back to basic. Sits in one row with the service badge, like the Shop filter.
+ * In basic mode, three dots open the menu; in advanced mode the button switches straight back to basic.
+ * Shows nothing before the wallet exists, when the page has only the setup cards.
  */
 export function WalletMenuButton() {
   const { mode, setMode, openMenu } = useWalletViewMode();
   const { kokio } = useKokio();
-  // Before the wallet exists the page shows only the setup cards, so there is nothing to hide or show.
-  if (!kokio.userWallet) return <ServiceStatusBadge />;
+  if (!kokio.userWallet) return null;
+  return mode === 'basic' ? (
+    <HeaderIconButton icon='ellipsis-horizontal' onPress={openMenu} accessibilityLabel='More wallet options' />
+  ) : (
+    <HeaderIconButton icon='layers-outline' onPress={() => setMode('basic')} accessibilityLabel='Simple view' />
+  );
+}
+
+/** The menu button with the service badge after it, for the native iOS bar, which draws one glass shape around both. */
+export function WalletHeaderRight() {
   return (
     <View style={styles.headerRow}>
-      {mode === 'basic' ? (
-        <HeaderIconButton icon='ellipsis-horizontal' onPress={openMenu} accessibilityLabel='More wallet options' />
-      ) : (
-        <HeaderIconButton icon='layers-outline' onPress={() => setMode('basic')} accessibilityLabel='Simple view' />
-      )}
+      <WalletMenuButton />
       <ServiceStatusBadge />
     </View>
   );
