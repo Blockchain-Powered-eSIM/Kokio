@@ -26,10 +26,6 @@ export function checkEsimCompatibility(params: CheckCompatibilityParams, eSimRef
   return unwrapBffResponse(api.get(path, params as Record<string, unknown>));
 }
 
-export function getEsim(eSimRef: string): Promise<ESimDocument> {
-  return unwrapBffResponse<ESimDocument>(api.get(`/esim/${eSimRef}`));
-}
-
 export function getAllEsims(): Promise<ESimDocument[]> {
   return unwrapBffResponse<ESimListResponse>(api.get('/esim')).then(r => r.eSims);
 }
@@ -52,6 +48,3 @@ export function setEsimLabel(eSimRef: string, label: string): Promise<ESimDocume
   }
   return unwrapBffResponse<ESimDocument>(api.patch(`/esim/label/${eSimRef}`, { label: trimmed }));
 }
-
-/** @deprecated Use checkEsimCompatibility */
-export const checkTopUpCompatibility = checkEsimCompatibility;

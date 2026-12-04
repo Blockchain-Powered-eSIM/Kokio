@@ -3,9 +3,7 @@ import {
   saveTokens,
   loadTokens,
   clearTokens as persistClear,
-  parseIdToken,
   type TokenBundle,
-  type IdTokenClaims,
 } from './token-store';
 
 // ─── Store shape ──────────────────────────────────────────────────────────────
@@ -45,20 +43,3 @@ export const useAuthStore = create<AuthStoreState>((set) => ({
     set({ tokens: null, isAuthenticated: false });
   },
 }));
-
-// ─── Hooks ────────────────────────────────────────────────────────────────────
-
-/** Reactive selector — re-renders when the token bundle changes. */
-export function useTokens(): TokenBundle | null {
-  return useAuthStore((s) => s.tokens);
-}
-
-/**
- * Decodes the id_token without signature verification and returns
- * `sub` and `auth_time` for display purposes.
- */
-export function useIdTokenClaims(): IdTokenClaims {
-  const idToken = useAuthStore((s) => s.tokens?.id_token);
-  if (!idToken) return {};
-  return parseIdToken(idToken);
-}

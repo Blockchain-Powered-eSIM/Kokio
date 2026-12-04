@@ -5,7 +5,6 @@ export const ACCOUNT_ACTIVITY_KEY = 'account-activity' as const;
 export const BFF_HEALTH_KEY = 'bff-health' as const;
 export const CATALOGUE_KEY = 'catalogue' as const;
 export const CREDIT_BALANCE_KEY = 'account-credit-balance' as const;
-export const CREDIT_HISTORY_KEY = 'account-credit-history' as const;
 export const DEVICE_ESIMS_KEY = 'device-esims' as const;
 export const DEVICE_ORDERS_KEY = 'device-orders' as const;
 export const ESIM_COMPATIBILITY_KEY = 'esim-compatibility' as const;

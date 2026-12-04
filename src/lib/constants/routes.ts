@@ -29,8 +29,6 @@ export const ROUTE_NAMES = {
   TRANSACTION_DETAILS:    "transaction-details",
 } as const;
 
-export type RouteName = (typeof ROUTE_NAMES)[keyof typeof ROUTE_NAMES];
-
 /** Transaction details `from` params, which decide where its back button goes. Without one it is the transaction list. */
 export const TRANSACTION_FROM_SEND = "send";
 export const TRANSACTION_FROM_CONTACT = "contact";

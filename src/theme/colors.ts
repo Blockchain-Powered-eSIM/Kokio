@@ -135,7 +135,6 @@ export const LIGHT_TOKENS = {
 };
 
 export type Palette = typeof DARK_TOKENS & typeof LIGHT_TOKENS;
-export let isDarkTheme = true;
 
 export const Theme = {
   spacing: {
@@ -152,46 +151,3 @@ export const Theme = {
     large: 16,
   },
 };
-
-// NOTE: This export is not used anywhere in the codebase
-// Edit this note if this changes
-// export const globalStyles = StyleSheet.create({
-//   container: {
-//     flex: 1,
-//     backgroundColor: Theme.colors.background,
-//     padding: 10,
-//     paddingTop: 20,
-//     paddingBottom: 40,
-//   },
-//   list: {
-//     backgroundColor: Theme.colors.secondaryBackground,
-//     borderRadius: 25,
-//     maxHeight: "auto",
-//     padding: 10,
-//     paddingTop: 20,
-//     paddingBottom: 40,
-//   },
-//   menuItem: {
-//     padding: 16,
-//   },
-//   menuItemContent: {
-//     flexDirection: "row",
-//     alignItems: "center",
-//   },
-//   menuItemText: {
-//     color: Colors.dark.text,
-//     fontSize: 16,
-//     fontWeight: "500",
-//     flex: 1,
-//   },
-//   iconLeft: {
-//     marginRight: 16,
-//   },
-//   iconRight: {
-//     marginLeft: 16,
-//   },
-//   tabBar: {
-//     backgroundColor: Theme.colors.secondaryBackground,
-//     borderTopColor: Theme.colors.secondaryBackground,
-//   },
-// });

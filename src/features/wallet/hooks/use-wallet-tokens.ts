@@ -26,8 +26,6 @@ import type { CustomToken } from './use-custom-tokens';
 import { logger } from '@/lib/logger';
 import { WALLET_TOKENS_KEY } from '@/lib/query-keys';
 
-export type WalletTokenSymbol = 'USDC' | 'USDT' | 'DAI' | 'ETH' | 'USDCt';
-
 export interface WalletToken {
   symbol: string;
   name: string;

@@ -8,8 +8,6 @@ export const RADIO_KEYS = {
   EXTERNAL_WALLET_BROWSER: "EXTERNAL_WALLET_BROWSER",
 } as const;
 
-export type RadioKey = (typeof RADIO_KEYS)[keyof typeof RADIO_KEYS];
-
 // Must also be whitelisted by the backend's payment adapter.
 export const DEVICE_WALLET_PAYMENT_ASSETS = ["USDC", "USDT", "DAI"] as const;
 
