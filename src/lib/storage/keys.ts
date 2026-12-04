@@ -38,6 +38,7 @@ export const SAVED_ORDER_STORAGE_KEY = 'kokio.savedOrder';
 export const SERVICE_REGIONS_STORAGE_KEY = 'kokio.serviceRegions';
 export const THEME_STORAGE_KEY = '@kokio_theme';
 export const WALLET_VIEW_MODE_KEY = 'kokio.walletViewMode';
+export const WALLET_BALANCE_HIDDEN_KEY = 'kokio.walletBalanceHidden';
 
 export const contactKey = (contactId: string): string => `${CONTACT_KEY_PREFIX}${contactId}`;
 export const purchasedEsimsKey = (deviceUID: string): string => `purchasedESIMs-${deviceUID}`;

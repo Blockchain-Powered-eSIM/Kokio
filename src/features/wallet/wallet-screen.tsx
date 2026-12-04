@@ -87,7 +87,8 @@ const WalletPage = () => {
 
   const recentContacts = sortContactsByRecentUse(contacts, walletActivityEntries).slice(0, CONTACT_SLOTS - 1);
   const esimWallets = selectEsimWallets(esims);
-  const isAdvanced = useWalletViewMode().mode === 'advanced';
+  const { mode, balanceHidden, toggleBalanceHidden } = useWalletViewMode();
+  const isAdvanced = mode === 'advanced';
 
   if (acct === 'fiat') {
     return (
@@ -191,8 +192,9 @@ const WalletPage = () => {
             address={kokio.deviceWalletAddress}
             balance={deviceBalance}
             isBalanceLoading={isDeviceBalanceLoading}
-            onRefreshBalance={() => refetchDeviceBalance()}
             balanceInset={inset}
+            balanceHidden={balanceHidden}
+            onToggleBalanceHidden={toggleBalanceHidden}
           />
         </View>
         <WalletActions

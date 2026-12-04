@@ -7,7 +7,7 @@ import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
-import { WalletHeroCard } from "./components/wallet-hero-card";
+import { WALLET_CARD_TEXT, WALLET_CARD_TEXT_MUTED, WalletHeroCard } from "./components/wallet-hero-card";
 import { useColors } from "@/hooks/use-colors";
 import { useEsims } from "@/features/esim/hooks/use-esims";
 import { esimDocToDisplayItem } from "@/features/esim/esim-display";
@@ -61,7 +61,7 @@ export default function EsimWalletScreen() {
             <View style={{ marginBottom: 16 }}>
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
                 <View style={{ flex: 1 }}>
-                  <EsimLabelEditor doc={doc} color={colors.text} textStyle={{ fontSize: 15.5 }} />
+                  <EsimLabelEditor doc={doc} color={WALLET_CARD_TEXT} textStyle={{ fontSize: 15.5 }} />
                 </View>
               </View>
               <View style={{ marginTop: 12 }}>
@@ -76,8 +76,8 @@ export default function EsimWalletScreen() {
           }
           footerContent={
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 12 }}>
-              <Ionicons name="link-outline" size={12} color={colors.foreground} />
-              <ThemedText lightColor={colors.foreground} darkColor={colors.foreground} style={{ fontSize: 11.5 }}>
+              <Ionicons name="link-outline" size={12} color={WALLET_CARD_TEXT_MUTED} />
+              <ThemedText style={{ fontSize: 11.5, color: WALLET_CARD_TEXT_MUTED }}>
                 Linked to this Kokio wallet
               </ThemedText>
             </View>
