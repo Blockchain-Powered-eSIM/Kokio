@@ -37,11 +37,11 @@ export default function HomeScreen() {
     if (!kokio.sdk) {
       await setupKokio();
     }
-    router.push("/(tabs)/(wallet)/create-wallet" as any);
+    router.push("/(tabs)/(wallet)/create-wallet");
   };
 
   const handleOpenWallet = () => {
-    router.push("/(tabs)/(wallet)" as any);
+    router.push("/(tabs)/(wallet)");
   };
 
   return (

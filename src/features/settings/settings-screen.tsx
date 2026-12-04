@@ -14,11 +14,20 @@ import { purgeAccountLocalState } from '@/lib/auth/purge-account-local-state';
 import { CONTACT_SUPPORT_VIEW } from "@/lib/constants/routes";
 import type { TabPressNavigation } from "@/lib/navigation";
 import { createStyles } from "./settings-styles";
-import { MenuItem } from "./components/menu-item";
+import { MenuItem, type MenuIconName } from "./components/menu-item";
 import { AboutContent } from "./components/about-content";
 import { ContactContent } from "./components/contact-content";
 import { ThemeModePicker } from "./components/theme-mode-picker";
 import { DeleteAccountModal } from './components/delete-account-modal';
+
+type SettingsMenuEntry = {
+  id: string;
+  title: string;
+  iconLeft: MenuIconName;
+  iconRight: MenuIconName;
+  destructive?: boolean;
+  action: () => void;
+};
 
 export default function MenuScreen() {
   const { logout, deleteAccount } = useAuthRelay();
@@ -57,7 +66,7 @@ export default function MenuScreen() {
     }, [view, router]),
   );
 
-  const menuItems = [
+  const menuItems: SettingsMenuEntry[] = [
     {
       id: "2",
       title: "Refer & Earn",
@@ -101,7 +110,7 @@ export default function MenuScreen() {
       destructive: true,
       action: () => setShowDeleteAccount(true),
     },
-    ...(__DEV__ ? [{
+    ...(__DEV__ ? ([{
       id: "7",
       title: "Logout and Clear Data",
       iconLeft: "trash-outline",
@@ -111,7 +120,7 @@ export default function MenuScreen() {
         await purgeAccountLocalState();
         await logout();
       },
-    }] : []),
+    }] satisfies SettingsMenuEntry[]) : []),
   ];
 
   const isSubView = showAbout || showContact;

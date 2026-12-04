@@ -5,6 +5,9 @@ import { ThemedText } from "@/components/themed-text";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { createStyles } from "../settings-styles";
 
+/** An Ionicons glyph name, so a mistyped icon fails the type check instead of drawing nothing. */
+export type MenuIconName = keyof typeof Ionicons.glyphMap;
+
 export const MenuItem = ({
   title,
   iconLeft,
@@ -12,8 +15,8 @@ export const MenuItem = ({
   action,
 }: {
   title: string;
-  iconLeft: string;
-  iconRight: string;
+  iconLeft: MenuIconName;
+  iconRight: MenuIconName;
   action: (() => void) | undefined;
 }) => {
   const styles = useThemedStyles(createStyles);
@@ -24,7 +27,6 @@ export const MenuItem = ({
   >
     <View style={styles.menuItemContent}>
       <Ionicons
-        /* @ts-ignore */
         name={iconLeft}
         size={24}
         color="white"
@@ -34,7 +36,6 @@ export const MenuItem = ({
         {title}
       </ThemedText>
       <Ionicons
-        /* @ts-ignore */
         name={iconRight}
         size={24}
         color="white"
