@@ -211,13 +211,9 @@ const WalletPage = () => {
             </View>
             <View className='ml-3 flex-1'>
               <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold>Buy eSIMs with stablecoins</ThemedText>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-                <ThemedText style={{ color: colors.cardForeground, fontSize: 12.5 }}>No fees</ThemedText>
-                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: 18 }}>
-                  <Ionicons name='flash' size={11} color={colors.cardForeground} />
-                  <ThemedText style={{ color: colors.cardForeground, fontSize: 12.5 }}>Fastest</ThemedText>
-                </View>
-              </View>
+              <ThemedText style={{ color: colors.cardForeground, fontSize: 12.5, marginTop: 4 }}>
+                No card fees · Fastest checkout
+              </ThemedText>
             </View>
             <Ionicons name='chevron-forward' size={19} color={colors.cardForeground} />
           </ThemedView>
