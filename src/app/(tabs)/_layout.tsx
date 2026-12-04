@@ -57,6 +57,8 @@ export default function TabLayout() {
             ]
           : { display: "none" },
           tabBarShowLabel: false,
+          // Wide landscape screens would otherwise get iOS's compact tab bar, whose smaller icon box crops these icons.
+          tabBarLabelPosition: "below-icon",
           headerShown: false,
           sceneStyle,
         };
