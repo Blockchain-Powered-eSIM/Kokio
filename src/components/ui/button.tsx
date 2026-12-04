@@ -24,7 +24,8 @@ export type ButtonVariant = "filled" | "outlined" | "danger" | "danger-outline" 
 
 // Every button is a full capsule, so the corner radius is always half the height.
 const SIZES: Record<ButtonSize, { height: number; fontSize: number; iconSize: number; paddingHorizontal: number }> = {
-  large: { height: 52, fontSize: 16, iconSize: 20, paddingHorizontal: 24 },
+  // 12, not 24: two large buttons side by side in a popup leave too little room for a label like "Buy a new eSIM".
+  large: { height: 52, fontSize: 16, iconSize: 20, paddingHorizontal: 12 },
   medium: { height: 40, fontSize: 14, iconSize: 16, paddingHorizontal: 18 },
   small: { height: 32, fontSize: 13, iconSize: 14, paddingHorizontal: 14 },
 };
