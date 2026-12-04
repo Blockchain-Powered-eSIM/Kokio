@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import {
-  View,
+  ScrollView,
   StyleSheet,
   Image,
 } from "react-native";
@@ -15,9 +15,13 @@ import { useToast } from "@/providers/toast-context";
 import { leaveOfflineScreen, setSkipNextOfflineRedirect } from "./offline-redirect";
 
 const createStyles = (colors: Palette) => StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+  // Taller than small phones and cover screens, so it scrolls there; centred when it fits.
+  container: {
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -83,7 +87,7 @@ const OfflineScreen: React.FC = () => {
   }, [router]);
 
   return (
-    <View style={styles.container}>
+    <ScrollView style={styles.screen} contentContainerStyle={styles.container}>
       <Image
         source={require("@/assets/images/kokio.png")}
         style={styles.logo}
@@ -107,7 +111,7 @@ const OfflineScreen: React.FC = () => {
 
       <Button onPress={handleRetry} style={[styles.button, styles.firstButton]}>Retry Connection</Button>
       <Button variant="outlined" onPress={handleContinue} style={styles.button}>Continue to App</Button>
-    </View>
+    </ScrollView>
   );
 };
 
