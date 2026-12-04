@@ -9,8 +9,8 @@ import { useColors } from '@/hooks/use-colors';
 import { WALLET_ICON_SIZE } from '@/lib/constants/wallet';
 import type { ESimDocument } from '@/lib/api/bff/esim';
 
-// Flags are drawn 1.7 times as wide as they are tall; centring that in a circle keeps the middle of the flag.
-const FLAG_ASPECT = 1.7;
+// Flags are drawn 1.7 times as wide as they are tall; this makes them as wide as the other round icons.
+const FLAG_HEIGHT = WALLET_ICON_SIZE / 1.7;
 // Same side margin as a transaction row.
 const DEFAULT_INSET = 17.5;
 
@@ -29,16 +29,13 @@ export function EsimWalletRow({ doc, inset = DEFAULT_INSET }: { doc: ESimDocumen
       style={[styles.row, { marginHorizontal: inset }, !esimId && styles.pending]}
       accessibilityRole="button"
     >
-      <View style={styles.flagCircle}>
-        <View style={styles.flag}>
-          <CountryFlag
-            size={WALLET_ICON_SIZE}
-            flagUrl={display.serviceRegionFlag ?? ''}
-            coverageType={display.coverageType as CoverageType}
-            serviceRegionName={display.serviceRegionName}
-          />
-        </View>
-      </View>
+      <CountryFlag
+        size={FLAG_HEIGHT}
+        style={styles.flag}
+        flagUrl={display.serviceRegionFlag ?? ''}
+        coverageType={display.coverageType as CoverageType}
+        serviceRegionName={display.serviceRegionName}
+      />
       <View style={styles.text}>
         <ThemedText variant="xl" lightColor={colors.cardForeground} darkColor={colors.cardForeground} numberOfLines={1}>
           {name}
@@ -57,13 +54,7 @@ export function EsimWalletRow({ doc, inset = DEFAULT_INSET }: { doc: ESimDocumen
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center' },
   pending: { opacity: 0.7 },
-  flagCircle: {
-    width: WALLET_ICON_SIZE,
-    height: WALLET_ICON_SIZE,
-    borderRadius: WALLET_ICON_SIZE / 2,
-    overflow: 'hidden',
-  },
-  flag: { marginLeft: -(WALLET_ICON_SIZE * (FLAG_ASPECT - 1)) / 2 },
+  flag: { borderRadius: 6 },
   // Same spacing as a transaction row.
   text: { flex: 1, marginLeft: 10.5, marginRight: 12 },
 });
