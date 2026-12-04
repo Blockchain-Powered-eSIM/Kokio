@@ -25,7 +25,7 @@ export function WalletMenuButton() {
       {mode === 'basic' ? (
         <HeaderIconButton icon='ellipsis-horizontal' onPress={openMenu} accessibilityLabel='More wallet options' />
       ) : (
-        <HeaderIconButton icon='sparkles-outline' onPress={() => setMode('basic')} accessibilityLabel='Simple view' />
+        <HeaderIconButton icon='layers-outline' onPress={() => setMode('basic')} accessibilityLabel='Simple view' />
       )}
       <ServiceStatusBadge />
     </View>
