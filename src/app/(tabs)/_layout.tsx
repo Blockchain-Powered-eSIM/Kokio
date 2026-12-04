@@ -1,7 +1,6 @@
 import React from "react";
 import { StyleSheet, Platform } from "react-native";
 import { Tabs, router, useSegments } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Theme } from "@/theme/colors";
 import { useNavBarInset } from "@/hooks/use-bottom-inset";
@@ -9,7 +8,7 @@ import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
-import { MAX_CONTENT_WIDTH } from "@/lib/constants/layout";
+import { useContentFrame } from "@/hooks/use-content-width";
 import { getRouteNameFromSegments, getIsTabBarVisible } from "@/lib/navigation";
 import { TabBarIcon } from "@/components/navigation/tab-bar-icon";
 import { HeaderBackControl } from "@/components/navigation/stack-header";
@@ -26,10 +25,6 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   tabBarIcon: {
     marginTop: Theme.spacing.xs,
   },
-  scene: {
-    width: "100%",
-    alignSelf: "center",
-  },
 });
 
 export default function TabLayout() {
@@ -41,13 +36,9 @@ export default function TabLayout() {
   const headerText = colors.headerText;
   const segments = useSegments();
   const tabBarVisible = getIsTabBarVisible(getRouteNameFromSegments(segments));
-  // Screens stay inside the side safe areas (iPhone Duo's outer screen has its camera and clock on the right),
-  // then stop at MAX_CONTENT_WIDTH and sit centred, matching useContentWidth. The tab bar stays full width.
-  const { left, right } = useSafeAreaInsets();
-  const sceneStyle = [
-    styles.scene,
-    { maxWidth: MAX_CONTENT_WIDTH + left + right, paddingLeft: left, paddingRight: right },
-  ];
+  // Screens sit in the content frame: capped, centred, clear of side safe areas. The tab bar stays full width.
+  const frame = useContentFrame();
+  const sceneStyle = { width: frame.width, marginLeft: frame.left };
   return (
     <Tabs
       screenOptions={() => {

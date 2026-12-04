@@ -15,7 +15,7 @@ import BottomSheet, {
   BottomSheetView,
 } from "@gorhom/bottom-sheet";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
-import { useContentWidth } from "@/hooks/use-content-width";
+import { useContentFrame } from "@/hooks/use-content-width";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { isAccountDeletedCached, subscribeAccountDeleted } from '@/lib/auth/account-deleted';
 import { useAuthRelay } from "@/hooks/use-auth-relayer";
@@ -40,9 +40,8 @@ export function AuthenticationModal() {
   const bottomInset = useBottomInset(20);
   // Mounted at the root, outside the tabs' width cap and safe-area padding, so the sheet lines up with the page itself.
   const safeArea = useSafeAreaInsets();
-  const contentWidth = useContentWidth();
-  const centringGap = (useWindowDimensions().width - safeArea.left - safeArea.right - contentWidth) / 2;
-  const sideMargins = { marginLeft: safeArea.left + centringGap, marginRight: safeArea.right + centringGap };
+  const frame = useContentFrame();
+  const sideMargins = { marginLeft: frame.left, marginRight: useWindowDimensions().width - frame.left - frame.width };
 
   const [mode, setMode] = useState<AuthMode>("choice");
   const [accountDeleted, setAccountDeleted] = useState(isAccountDeletedCached());

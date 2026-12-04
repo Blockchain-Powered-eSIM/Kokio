@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { useBffHealth } from '@/hooks/use-bff-health';
+import { useContentFrame } from '@/hooks/use-content-width';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
 import type { Palette } from '@/theme/colors';
 import { BADGE_BUTTON_SIZE, BADGE_HIT_SLOP, BADGE_SIZE, MORPH_MS, StatusIcon } from './service-status-badge';
@@ -34,7 +35,7 @@ const RADIUS = 16;
 export function ServiceStatusPill() {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
-  const { width: windowWidth } = useWindowDimensions();
+  const frame = useContentFrame();
   const reduceMotion = useReducedMotion();
   const { isHealthy } = useBffHealth();
   const { isOpen, closeAfterMs, anchor, open, close } = useServiceStatusStore();
@@ -66,11 +67,13 @@ export function ServiceStatusPill() {
 
   // Screens without a badge (modals, QR) fall back to the usual top-right header spot.
   const at: BadgeAnchor = anchor ?? {
-    x: windowWidth - 16 - BADGE_BUTTON_SIZE,
+    x: frame.left + frame.width - 16 - BADGE_BUTTON_SIZE,
     y: insets.top + PAD,
     size: BADGE_BUTTON_SIZE,
   };
-  const bodyWidth = at.x + at.size + PAD - EDGE;
+  // Open, it spans the page, not the window, so on a wide screen it stays as wide as the content and wraps.
+  const openLeft = frame.left + EDGE;
+  const bodyWidth = at.x + at.size + PAD - openLeft;
   // Closed, the popup is exactly the badge's orange circle; open, it is the full rounded rectangle.
   const closedLeft = at.x + (at.size - BADGE_SIZE) / 2;
   const closedTop = at.y + (at.size - BADGE_SIZE) / 2;
@@ -81,7 +84,7 @@ export function ServiceStatusPill() {
     const p = progress.value;
     return {
       opacity: p > 0.01 ? 1 : 0,
-      left: interpolate(p, [0, 1], [closedLeft, EDGE]),
+      left: interpolate(p, [0, 1], [closedLeft, openLeft]),
       top: interpolate(p, [0, 1], [closedTop, openTop]),
       width: interpolate(p, [0, 1], [BADGE_SIZE, bodyWidth]),
       height: interpolate(p, [0, 1], [BADGE_SIZE, bodyHeight.value]),
@@ -95,7 +98,7 @@ export function ServiceStatusPill() {
   const textStyle = useAnimatedStyle(() => {
     const p = progress.value;
     return {
-      left: EDGE - interpolate(p, [0, 1], [closedLeft, EDGE]),
+      left: openLeft - interpolate(p, [0, 1], [closedLeft, openLeft]),
       top: openTop - interpolate(p, [0, 1], [closedTop, openTop]),
       opacity: interpolate(p, [0.6, 1], [0, 1], Extrapolation.CLAMP),
     };

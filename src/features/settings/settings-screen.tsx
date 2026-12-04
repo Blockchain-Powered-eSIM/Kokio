@@ -122,7 +122,8 @@ export default function MenuScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: bg }}>
+    // Top only, like Home: the tab bar handles the bottom and the tab layout the sides.
+    <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={["top"]}>
       <Header
         title={headerTitle}
         leftElement={isSubView ? <HeaderBackControl onPress={closeSubView} tintColor={colors.text} /> : undefined}
