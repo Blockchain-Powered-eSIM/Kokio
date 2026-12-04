@@ -11,8 +11,6 @@ const ICON_SIZE = 24;
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
     button: {
-      width: 44,
-      height: 44,
       borderRadius: Theme.spacing.sm,
       alignItems: "center",
       justifyContent: "center",
@@ -31,9 +29,12 @@ const createStyles = (colors: Palette) =>
 const ShopFilterButton = ({
   isActive,
   onPress,
+  size = 44,
 }: {
   isActive: boolean;
   onPress: () => void;
+  /** 44 inside the search bar; navigation bars pass the header button size so the iOS glass stays round. */
+  size?: number;
 }) => {
   const styles = useThemedStyles(createStyles);
   const foreground = useColors().foreground;
@@ -41,7 +42,8 @@ const ShopFilterButton = ({
   return (
     <Pressable
       onPress={onPress}
-      style={styles.button}
+      hitSlop={(44 - size) / 2}
+      style={[styles.button, { width: size, height: size }]}
       accessibilityRole="button"
       accessibilityLabel="Filter plans"
     >

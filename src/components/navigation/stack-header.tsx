@@ -1,7 +1,6 @@
 import { router } from "expo-router";
-import { HeaderBackButton } from "expo-router/react-navigation";
 import type { NativeStackNavigationOptions } from "expo-router/native-stack";
-import { Pressable, type ColorValue } from "react-native";
+import { Platform, Pressable, type ColorValue } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import { useColors } from "@/hooks/use-colors";
@@ -15,15 +14,21 @@ interface HeaderBackControlProps {
   tintColor?: ColorValue;
 }
 
-// Single back control for the app: chevron only, no label, themed by the navigation header tint.
+/** Side of every header button. Square, so the glass iOS draws around header items comes out round. */
+export const HEADER_BUTTON_SIZE = 36;
+
+// Single back control for the app: the platform's back arrow, centred in a header button.
+// The library's back button pads the arrow on one side, which made the iOS glass oval with the arrow off-centre.
 export function HeaderBackControl({ onPress, tintColor }: HeaderBackControlProps) {
-  const headerText = useColors().headerText;
+  const isIos = Platform.OS === "ios";
   return (
-    <HeaderBackButton
-      displayMode="minimal"
-      tintColor={(tintColor ?? headerText) as string}
+    <HeaderIconButton
+      icon={isIos ? "chevron-back" : "arrow-back"}
       onPress={onPress ?? (() => router.back())}
       accessibilityLabel="Go back"
+      tintColor={tintColor}
+      // The chevron's point sits on its left, so centring its box makes it look right of centre.
+      iconOffsetX={isIos ? -HEADER_BUTTON_SIZE * 0.05 : 0}
     />
   );
 }
@@ -33,21 +38,28 @@ interface HeaderIconButtonProps {
   onPress: () => void;
   accessibilityLabel: string;
   disabled?: boolean;
+  tintColor?: ColorValue;
+  /** Moves the icon sideways for glyphs whose visible shape is not centred in their box. */
+  iconOffsetX?: number;
 }
 
-// Square, so the glass that iOS puts around header items comes out round.
-export function HeaderIconButton({ icon, onPress, accessibilityLabel, disabled }: HeaderIconButtonProps) {
+export function HeaderIconButton({ icon, onPress, accessibilityLabel, disabled, tintColor, iconOffsetX = 0 }: HeaderIconButtonProps) {
   const headerText = useColors().headerText;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       hitSlop={4}
-      style={{ width: 36, height: 36, alignItems: "center", justifyContent: "center" }}
+      style={{ width: HEADER_BUTTON_SIZE, height: HEADER_BUTTON_SIZE, alignItems: "center", justifyContent: "center" }}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
     >
-      <Ionicons name={icon} size={26} color={headerText} />
+      <Ionicons
+        name={icon}
+        size={26}
+        color={(tintColor ?? headerText) as string}
+        style={{ transform: [{ translateX: iconOffsetX }] }}
+      />
     </Pressable>
   );
 }

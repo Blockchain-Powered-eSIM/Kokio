@@ -44,6 +44,11 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "space-between",
   },
+  // Lines the back arrow's visible left edge up with the calendar icon's, measured from the Ionicons glyphs:
+  // the iOS chevron sits about 11 pt inside its button, the Android arrow about 9 pt, the calendar about 1 pt.
+  backButton: {
+    marginLeft: Platform.OS === "ios" ? -10 : -8,
+  },
   mainContent: {
     flexDirection: "row",
     alignItems: "flex-start",
@@ -259,7 +264,9 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
   const countryAndFlagWithGoBack = (
     <View style={styles.countryFlagContainer}>
       <View style={styles.mainContent}>
-        <HeaderBackControl onPress={handleBack} tintColor={colors.background} />
+        <View style={styles.backButton}>
+          <HeaderBackControl onPress={handleBack} tintColor={colors.background} />
+        </View>
         <Text
           style={[styles.countryText, { color: colors.cardForeground }]}
           numberOfLines={2}

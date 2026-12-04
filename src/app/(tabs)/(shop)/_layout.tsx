@@ -3,7 +3,7 @@ import { View } from "react-native";
 
 import _get from "lodash/get";
 
-import { HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
+import { HEADER_BUTTON_SIZE, HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
 import { TopHeader } from "@/components/header";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
@@ -36,7 +36,7 @@ function ShopFilterHeaderButton() {
   const { isActive, openFilterSheet } = useShopFilters();
   return (
     <View style={{ flexDirection: "row", alignItems: "center" }}>
-      <ShopFilterButton isActive={isActive} onPress={openFilterSheet} />
+      <ShopFilterButton isActive={isActive} onPress={openFilterSheet} size={HEADER_BUTTON_SIZE} />
       <ServiceStatusBadge />
     </View>
   );
