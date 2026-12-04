@@ -4,6 +4,7 @@ import {
   Text,
   StyleSheet,
   Image,
+  useWindowDimensions,
 } from "react-native";
 import { router } from "expo-router";
 
@@ -13,6 +14,10 @@ import { Button } from "@/components/ui/button";
 import type { Palette } from "@/theme/colors";
 
 import { Card, CardFooter } from "@/components/ui/card";
+
+// flagsBanner.png's own height, which it is shown at on tall phones.
+const BANNER_HEIGHT = 196;
+const BANNER_MAX_SHARE = 0.21;
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   backgroundImageContainer: {
@@ -58,6 +63,9 @@ const createStyles = (colors: Palette) => StyleSheet.create({
 
 const Hero = () => {
   const styles = useThemedStyles(createStyles);
+  const { height } = useWindowDimensions();
+  // Full picture on tall phones; on shorter ones (e.g. 800 dp tall) it is trimmed so the Wallet card fits on Home without scrolling.
+  const bannerHeight = Math.min(BANNER_HEIGHT, height * BANNER_MAX_SHARE);
   const handleShopCTAClick = useCallback(() => {
     router.navigate("/(tabs)/(shop)");
   }, []);
@@ -72,7 +80,7 @@ const Hero = () => {
         />
         <Image
           source={require("@/assets/images/flagsBanner.png")}
-          style={styles.flagsBanner}
+          style={[styles.flagsBanner, { height: bannerHeight }]}
           resizeMode="cover"
         />
       </View>

@@ -45,7 +45,8 @@ export default function HomeScreen() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: bg }}>
+    // Top only: the tab bar already sits below this screen, so a bottom inset just leaves an empty strip above it.
+    <SafeAreaView style={{ flex: 1, backgroundColor: bg }} edges={["top"]}>
       <ScrollView
         style={{ backgroundColor: bg }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.text} />}
