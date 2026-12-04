@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  ImageBackground,
   Image,
 } from "react-native";
 import { router } from "expo-router";
@@ -65,18 +64,18 @@ const Hero = () => {
 
   return (
     <Card style={styles.card}>
-      <ImageBackground
-        source={require("@/assets/images/hero-background.png")}
-        resizeMode="cover"
-        style={styles.backgroundImageContainer}
-        imageStyle={styles.backgroundImage}
-      >
+      <View style={styles.backgroundImageContainer}>
+        <Image
+          source={require("@/assets/images/hero-background.png")}
+          resizeMode="cover"
+          style={[StyleSheet.absoluteFill, styles.backgroundImage]}
+        />
         <Image
           source={require("@/assets/images/flagsBanner.png")}
           style={styles.flagsBanner}
           resizeMode="cover"
         />
-      </ImageBackground>
+      </View>
       <CardFooter style={styles.cardFooter}>
         <View>
           <Text style={styles.header}>Plan My Next Adventure</Text>

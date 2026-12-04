@@ -4,7 +4,6 @@ import {
   Image,
   View,
   Platform,
-  ImageBackground,
   TouchableOpacity,
   ActivityIndicator,
 } from "react-native";
@@ -185,11 +184,13 @@ export function WalletHeroCard({
           end={{ x: 0, y: 1 }}
           style={compact ? styles.gradientCompact : styles.gradient}
         >
-          <ImageBackground
-            source={require("@/assets/images/slantedBackground.png")}
-            style={styles.backgroundImage}
-            resizeMode="cover"
-          />
+          <View style={styles.backgroundImage}>
+            <Image
+              source={require("@/assets/images/slantedBackground.png")}
+              style={StyleSheet.absoluteFill}
+              resizeMode="cover"
+            />
+          </View>
           {headerContent ?? (
             <ThemedView style={styles.headerWithLogo}>
               <NetworkBadge />
