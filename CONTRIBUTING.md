@@ -73,6 +73,7 @@ The first argument is a fixed event code; the second is detail for debugging. De
   - React Query keys in `src/lib/query-keys.ts`
 - **Use the theme.** Read colours with `useColors()` and build styles with `useThemedStyles()`, so light and dark mode both work.
 - **Use the shared `Button`** with its sizes and variants. The same kind of element should look the same everywhere.
+- **Keep the service badge in headers.** The `!` badge that shows when the server reports a problem is added by the shared header components. A screen that sets its own `headerRight`, or draws its own header, must render `<ServiceStatusBadge />` as the last item on the right, or the badge goes missing on that screen. Header buttons use `HeaderIconButton` (36 pt square), so the iOS glass around them stays round.
 - **Check every state of a screen you change:** each order and eSIM status, light and dark mode, and a larger system font size. Text should wrap or shrink, never get cut off.
 - **Test on both platforms**, and on a release build when you change anything native. Release builds run R8 on Android; development builds don't.
 - **Change native settings in two places:** in `app.config.js` and in `android/gradle.properties` or `ios/Podfile.properties.json`. The native projects are committed, so the config alone doesn't reach them.
