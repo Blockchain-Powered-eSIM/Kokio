@@ -1,11 +1,11 @@
 import { Stack, router } from "expo-router";
 
-import { Platform, type ColorValue } from "react-native";
+import type { ColorValue } from "react-native";
 
 import { ROUTE_NAMES, TRANSACTION_FROM_CONTACT, TRANSACTION_FROM_SEND } from "@/lib/constants/routes";
 
 import { TopHeader } from "@/components/header";
-import { WalletHeaderRight, WalletMenuButton } from "@/features/wallet/components/wallet-menu-sheet";
+import { WalletMenuButton } from "@/features/wallet/components/wallet-menu-sheet";
 import { HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
 
 
@@ -13,16 +13,12 @@ export default function WalletStack() {
   const headerOptions = useStackHeaderOptions();
   return (
     <Stack screenOptions={headerOptions}>
-      {/* iOS: the native bar, so it draws its glass around the menu button and the service badge.
-          Android has no glass, and the native bar there is taller with a bigger title, so use the
-          same TopHeader as Shop and Orders (its right slot adds the service badge itself). */}
+      {/* Same TopHeader as Shop and Orders, so the title matches theirs exactly; its right slot adds the service badge. */}
       <Stack.Screen
         name={ROUTE_NAMES.HOME}
-        options={
-          Platform.OS === "ios"
-            ? { title: "Wallet", headerRight: () => <WalletHeaderRight /> }
-            : { header: () => <TopHeader title="Wallet" style={{ justifyContent: "center" }} rightElement={<WalletMenuButton />} /> }
-        }
+        options={{
+          header: () => <TopHeader title="Wallet" style={{ justifyContent: "center" }} rightElement={<WalletMenuButton />} />,
+        }}
       />
       <Stack.Screen
         name={ROUTE_NAMES.CREATE_WALLET}

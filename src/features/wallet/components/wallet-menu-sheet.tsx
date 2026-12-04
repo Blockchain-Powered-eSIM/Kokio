@@ -6,7 +6,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { ThemedText } from '@/components/themed-text';
 import { HeaderIconButton } from '@/components/navigation/stack-header';
-import { ServiceStatusBadge } from '@/components/service-status/service-status-badge';
 import { useColors } from '@/hooks/use-colors';
 import { useKokio } from '@/hooks/use-kokio';
 import { useWalletViewMode } from '../hooks/use-wallet-view-mode';
@@ -23,16 +22,6 @@ export function WalletMenuButton() {
     <HeaderIconButton icon='ellipsis-horizontal' onPress={openMenu} accessibilityLabel='More wallet options' />
   ) : (
     <HeaderIconButton icon='layers-outline' onPress={() => setMode('basic')} accessibilityLabel='Simple view' />
-  );
-}
-
-/** The menu button with the service badge after it, for the native iOS bar, which draws one glass shape around both. */
-export function WalletHeaderRight() {
-  return (
-    <View style={styles.headerRow}>
-      <WalletMenuButton />
-      <ServiceStatusBadge />
-    </View>
   );
 }
 
@@ -100,7 +89,6 @@ export function WalletMenuSheet({ hasEsimWallets }: { hasEsimWallets: boolean })
 }
 
 const styles = StyleSheet.create({
-  headerRow: { flexDirection: 'row', alignItems: 'center' },
   content: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 32 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, gap: 14 },
   rowLabel: { flex: 1 },
