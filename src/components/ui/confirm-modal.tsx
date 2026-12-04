@@ -1,5 +1,5 @@
 import React from "react";
-import { Modal, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
@@ -63,19 +63,25 @@ export function ConfirmModal({
   const colors = useColors();
   const textColor = colors.text;
   const foregroundColor = colors.foreground;
+  // Back button, back gesture and a tap outside the popup all do the same as Cancel.
+  const close = loading ? undefined : (onRequestClose ?? onSecondary);
 
   return (
     <Modal
       visible={visible}
       transparent
       animationType="fade"
-      onRequestClose={loading ? undefined : (onRequestClose ?? onSecondary)}
+      onRequestClose={close}
       statusBarTranslucent
       navigationBarTranslucent
     >
-      <View style={styles.overlay}>
+      <Pressable style={styles.overlay} onPress={close} accessibilityLabel="Close" accessibilityRole="button">
         <View style={styles.modalContainer}>
-          <View style={[styles.contentContainer, { backgroundColor: colors.popover }]}>
+          {/* Takes taps inside the popup, so only taps on the dimmed area close it. */}
+          <View
+            style={[styles.contentContainer, { backgroundColor: colors.popover }]}
+            onStartShouldSetResponder={() => true}
+          >
             <Text style={[styles.title, { color: textColor }]}>{title}</Text>
             <Text style={[styles.body, { color: foregroundColor }]}>{body}</Text>
             {children}
@@ -85,7 +91,7 @@ export function ConfirmModal({
             </ButtonRow>
           </View>
         </View>
-      </View>
+      </Pressable>
     </Modal>
   );
 }
