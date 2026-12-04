@@ -30,6 +30,8 @@ interface WalletHeroCardProps {
   headerContent?: React.ReactNode;
   /** Rendered below the address row, e.g. a "linked to your device wallet" caption. */
   footerContent?: React.ReactNode;
+  /** Shown on the right, beside everything else, e.g. an eSIM's flag. */
+  trailingContent?: React.ReactNode;
   showBalance?: boolean;
   /** Tapping the address copies it. */
   showCopy?: boolean;
@@ -80,6 +82,15 @@ const styles = StyleSheet.create({
     borderRadius: 21,
     padding: 16,
     overflow: "hidden",
+  },
+  withTrailing: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+  },
+  body: {
+    flexGrow: 1,
+    flexShrink: 1,
   },
   headerWithLogo: {
     flexDirection: "row",
@@ -141,6 +152,7 @@ export function WalletHeroCard({
   balanceLabel,
   headerContent,
   footerContent,
+  trailingContent,
   showBalance = true,
   showCopy = true,
   balanceInset,
@@ -170,8 +182,9 @@ export function WalletHeroCard({
           colors={[NAVY_TOP, isDark ? NAVY_BOTTOM_DARK : NAVY_BOTTOM_LIGHT]}
           start={{ x: 0, y: 0 }}
           end={{ x: 0.6, y: 1 }}
-          style={compact ? styles.gradientCompact : styles.gradient}
+          style={[compact ? styles.gradientCompact : styles.gradient, trailingContent ? styles.withTrailing : null]}
         >
+          <View style={styles.body}>
           {headerContent ?? (
             <View style={styles.headerWithLogo}>
               <NetworkBadge />
@@ -233,6 +246,8 @@ export function WalletHeroCard({
             </TouchableOpacity>
           </View>
           {footerContent}
+          </View>
+          {trailingContent}
         </LinearGradient>
       </View>
     </View>

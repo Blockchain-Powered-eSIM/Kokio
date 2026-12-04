@@ -56,23 +56,15 @@ export default function EsimWalletScreen() {
           address={doc.esimId}
           compact
           showBalance={false}
-          showCopy={false}
-          headerContent={
-            <View style={{ marginBottom: 16 }}>
-              <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
-                <View style={{ flex: 1 }}>
-                  <EsimLabelEditor doc={doc} color={WALLET_CARD_TEXT} textStyle={{ fontSize: 15.5 }} />
-                </View>
-              </View>
-              <View style={{ marginTop: 12 }}>
-                <CountryFlag
-                  size={68}
-                  flagUrl={display.serviceRegionFlag ?? ""}
-                  coverageType={display.coverageType as CoverageType}
-                  serviceRegionName={display.serviceRegionName}
-                />
-              </View>
-            </View>
+          headerContent={<EsimLabelEditor doc={doc} color={WALLET_CARD_TEXT} textStyle={{ fontSize: 15.5 }} />}
+          trailingContent={
+            <CountryFlag
+              size={56}
+              style={{ borderRadius: 6 }}
+              flagUrl={display.serviceRegionFlag ?? ""}
+              coverageType={display.coverageType as CoverageType}
+              serviceRegionName={display.serviceRegionName}
+            />
           }
           footerContent={
             <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 12 }}>
