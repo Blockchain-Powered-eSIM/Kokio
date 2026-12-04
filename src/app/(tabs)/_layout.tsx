@@ -132,7 +132,7 @@ export default function TabLayout() {
           headerTitleAlign: "center",
           headerStyle: { backgroundColor: headerBackground },
           headerTintColor: headerText,
-          headerTitleStyle: { fontFamily: "Lexend", fontSize: 18, color: headerText },
+          headerTitleStyle: { fontFamily: "Lexend", fontSize: 18, fontWeight: "400", color: headerText },
           headerLeft: ({ tintColor }) => (
             <HeaderBackControl
               tintColor={tintColor}

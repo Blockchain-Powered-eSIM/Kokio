@@ -85,6 +85,7 @@ export function useStackHeaderOptions(): NativeStackNavigationOptions {
     headerTitleAlign: "center",
     headerStyle: { backgroundColor: background },
     headerTintColor: headerText,
-    headerTitleStyle: { fontFamily: "Lexend", fontSize: 18, color: headerText },
+    // Regular weight like the custom Header; iOS otherwise draws native titles semibold.
+    headerTitleStyle: { fontFamily: "Lexend", fontSize: 18, fontWeight: "400", color: headerText },
   };
 }

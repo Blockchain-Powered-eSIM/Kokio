@@ -8,6 +8,8 @@ import { ServiceStatusBadge } from "@/components/service-status/service-status-b
 import { useColors } from "@/hooks/use-colors";
 import { Theme } from "@/theme/colors";
 
+const HEADER_HEIGHT = 40;
+
 interface HeaderProps {
   title: string;
   style?: ViewStyle;
@@ -36,8 +38,9 @@ const Header = ({
       style={{
         flexDirection: "row",
         alignItems: "center",
+        // Fixed, so a header button (36 pt) never makes one header taller than another and pushes its title down.
+        height: HEADER_HEIGHT,
         paddingHorizontal: Theme.spacing.md,
-        paddingVertical: Theme.spacing.sm,
         backgroundColor,
         ...containerStyle,
       }}
