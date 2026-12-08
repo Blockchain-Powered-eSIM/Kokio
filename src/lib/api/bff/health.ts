@@ -20,7 +20,7 @@ type ReadyReply = { data?: { checks?: { client?: Partial<Record<string, Platform
 export async function checkBffHealth(): Promise<BffHealth> {
   try {
     // skipAuth: public endpoint - no DPoP proof needed
-    const reply: ReadyReply = await api.get('/health/ready', {}, { skipAuth: true, timeout: 3_000 });
+    const reply = (await api.get('/health/ready', {}, { skipAuth: true, timeout: 3_000 })) as ReadyReply;
     const versions = reply?.data?.checks?.client?.[Platform.OS];
     return {
       healthy: true,

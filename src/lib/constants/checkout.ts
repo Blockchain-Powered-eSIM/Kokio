@@ -1,3 +1,6 @@
+import type { ComponentProps } from "react";
+import type Ionicons from "@expo/vector-icons/Ionicons";
+
 export const PLAN_TYPES = {
   DATA: "DATA",
   DATA_CALLS_SMS: "DATA_CALLS_SMS",
@@ -15,10 +18,10 @@ type NetworkCoverage = {
 };
 
 type EsimExtraDetail = {
-  iconType?: string;
-  iconName: string;
+  iconName: ComponentProps<typeof Ionicons>["name"];
   key: string;
   label: string;
+  // `any`: each row reads a different field by name (`key`), so its type is only known per row.
   formatter: (value: any) => string;
   isFlexColumn?: boolean;
   dataContainerStyles?: object;
@@ -27,21 +30,18 @@ type EsimExtraDetail = {
 
 export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
   {
-    iconType: "ION",
     iconName: "pricetag-outline",
     key: "planType",
     label: "Plan Type",
     formatter: (value: string) => PLAN_TYPE_LABELS[value as PlanType] || value,
   },
   {
-    iconType: "ION",
     iconName: "add-circle-outline",
     key: "isTopupAvailable",
     label: "Top-Up Options",
     formatter: (value: boolean) => (value ? "Available" : "Not Available"),
   },
   {
-    iconType: "ION",
     iconName: "cellular-outline",
     key: "countryWiseNetworkCoverages",
     label: "Coverage",
@@ -54,14 +54,12 @@ export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
         .join(", "),
   },
   {
-    iconType: "ION",
     iconName: "git-network-outline",
     key: "IP_ROUTING",
     label: "IP Routing",
     formatter: () => "N/A", // NOTE: Not currently received
   },
   {
-    iconType: "ION",
     iconName: "play-circle-outline",
     key: "isAutoStart",
     label: "Activation Policy",

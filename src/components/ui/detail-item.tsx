@@ -1,13 +1,8 @@
 import React from "react";
 import _isNil from "lodash/isNil";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import _get from "lodash/get";
 import { useColors } from "@/hooks/use-colors";
-
-const ICON_TYPE_VS_RENDERER = {
-  ION: Ionicons,
-};
 
 const styles = StyleSheet.create({
   detailItem: {
@@ -21,18 +16,24 @@ const styles = StyleSheet.create({
   text: {},
 });
 
+type DetailItemProps = {
+  iconName?: React.ComponentProps<typeof Ionicons>["name"];
+  prefix?: React.ReactNode;
+  value?: React.ReactNode;
+  suffix?: React.ReactNode;
+  highlight?: boolean;
+  containerStyles?: StyleProp<ViewStyle>;
+};
+
 const DetailItem = ({
-  iconType,
   iconName,
   prefix,
   value,
   suffix,
   highlight = true,
   containerStyles,
-}: any) => {
+}: DetailItemProps) => {
   const colors = useColors();
-  const IconComponent =
-    _get(ICON_TYPE_VS_RENDERER, iconType) || ICON_TYPE_VS_RENDERER.ION;
 
   if (_isNil(value)) {
     return null;
@@ -40,7 +41,7 @@ const DetailItem = ({
 
   return (
     <View style={[styles.detailItem, containerStyles]}>
-      {iconName && React.createElement(IconComponent, { name: iconName, size: 20, color: colors.cardForeground })}
+      {iconName && <Ionicons name={iconName} size={20} color={colors.cardForeground} />}
       {prefix && <Text style={[styles.text, { color: colors.cardForeground }]}>{prefix}</Text>}
       <Text style={[styles.details, { color: colors.cardForeground }, highlight && { fontWeight: "800" }]}>
         {value ?? ""}

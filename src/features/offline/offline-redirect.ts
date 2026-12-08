@@ -1,3 +1,4 @@
+import type { Href } from "expo-router";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
 
 let skipNextOfflineRedirect = false;
@@ -18,7 +19,7 @@ export function isOfflinePath(pathname: string | null | undefined): boolean {
 interface OfflineExitRouter {
   canGoBack: () => boolean;
   back: () => void;
-  replace: (href: any) => void;
+  replace: (href: Href) => void;
 }
 
 let exitLatched = false;

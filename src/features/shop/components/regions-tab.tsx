@@ -27,7 +27,7 @@ const EmptyListComponent = () => (
 export default function Regions() {
   const list = useServiceRegions()?.regions;
 
-  const renderItem: ListRenderItem<ServiceRegion> = ({ item, index }: any) => {
+  const renderItem: ListRenderItem<ServiceRegion> = ({ item, index }) => {
     const imagePath = _get(REGION_CONFIG, [item?.code, "imagePath"]);
     return (
       <TouchableOpacity

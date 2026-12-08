@@ -7,6 +7,7 @@ import { HEADER_BUTTON_SIZE, HeaderBackControl, stackScreenOptions, useStackHead
 import { TopHeader } from "@/components/header";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
+import { routeParam } from "@/lib/navigation";
 import CheckoutHeader from "@/features/checkout/components/checkout-header";
 import { getServiceRegionsSnapshot } from "@/lib/bootstrap/app-bootstrap";
 import { GLOBAL_REGION } from "@/lib/constants/shop";
@@ -56,10 +57,10 @@ function StackContent() {
       <Stack.Screen name={ROUTE_NAMES.HOME} options={{ header: () => <TopHeader title="Shop" /> }} />
       <Stack.Screen
         name={ROUTE_NAMES.BY_COUNTRY}
-        options={({ route }: any) => {
+        options={({ route }) => {
           const countryConfig = getServiceRegionsSnapshot()?.countryConfig;
           const countryLabel =
-            _get(countryConfig, [route?.params?.id, "name"]) || "";
+            _get(countryConfig, [routeParam(route, "id") ?? "", "name"]) || "";
           return {
             title: countryLabel,
             headerRight: () => <ShopFilterHeaderButton />,
@@ -72,12 +73,13 @@ function StackContent() {
       />
       <Stack.Screen
         name={ROUTE_NAMES.BY_REGION}
-        options={({ route }: any) => {
+        options={({ route }) => {
           const regionConfig = getServiceRegionsSnapshot()?.regionConfig;
+          const id = routeParam(route, "id") ?? "";
           const regionLabel =
-            route?.params?.id === GLOBAL_REGION.code
+            id === GLOBAL_REGION.code
               ? GLOBAL_REGION.name
-              : _get(regionConfig, [route?.params?.id, "name"]) || "";
+              : _get(regionConfig, [id, "name"]) || "";
 
           return {
             title: regionLabel,
@@ -95,20 +97,17 @@ function StackContent() {
       />
       <Stack.Screen
         name={ROUTE_NAMES.CHECKOUT}
-        options={({ route }: any) => {
-          const { item } = route?.params || {};
-          return {
-            header: () => <CheckoutHeader eSimDetails={item} />,
-          };
-        }}
+        options={({ route }) => ({
+          header: () => <CheckoutHeader eSimDetails={routeParam(route, "item")} />,
+        })}
       />
       <Stack.Screen
         name={ROUTE_NAMES.COVERAGE}
-        options={({ route }: any) => ({
+        options={({ route }) => ({
           title: "Network Coverage",
           // From Orders the stack has no meaningful previous screen, so go to the orders tab explicitly.
           headerLeft:
-            route?.params?.from === "orders"
+            routeParam(route, "from") === "orders"
               ? ({ tintColor }) => (
                   <HeaderBackControl
                     tintColor={tintColor}

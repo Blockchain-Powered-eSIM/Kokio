@@ -27,7 +27,7 @@ export default function Countries() {
   const list = useServiceRegions()?.countries;
   const { columns, itemWidth } = useCountryGrid();
 
-  const renderItem: ListRenderItem<ServiceRegion> = ({ item, index }: any) => (
+  const renderItem: ListRenderItem<ServiceRegion> = ({ item, index }) => (
     <TouchableOpacity
       onPress={navigateToESIMsByCountry(item?.code)}
       style={{ width: itemWidth, alignItems: "center" }}

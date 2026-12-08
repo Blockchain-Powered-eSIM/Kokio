@@ -19,6 +19,12 @@ export type TabPressNavigation = NavigationProp<
   { tabPress: { data: undefined; canPreventDefault: true } }
 >;
 
+/** Reads a string param inside a screen's `options` function, where the route's params are untyped. */
+export function routeParam(route: { params?: object }, key: string): string | undefined {
+  const value = (route.params as Record<string, unknown> | undefined)?.[key];
+  return typeof value === "string" ? value : undefined;
+}
+
 /** Opens Settings on its Contact Support view. */
 export const openContactSupport = (): void =>
   router.navigate({ pathname: "/(tabs)/settings", params: { view: CONTACT_SUPPORT_VIEW } });

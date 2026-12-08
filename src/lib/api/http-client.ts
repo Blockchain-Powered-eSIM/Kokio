@@ -277,23 +277,23 @@ const api = {
     };
   },
    
-  get(url: string, params: Record<string, unknown> = EMPTY, config: AxiosRequestConfig = api.getConfig()): Promise<any> {
+  get(url: string, params: Record<string, unknown> = EMPTY, config: AxiosRequestConfig = api.getConfig()): Promise<unknown> {
     return instance.get(url, { ...config, params });
   },
    
-  post(url: string, data: Record<string, unknown> = EMPTY, config: AxiosRequestConfig = api.getConfig()): Promise<any> {
+  post(url: string, data: Record<string, unknown> = EMPTY, config: AxiosRequestConfig = api.getConfig()): Promise<unknown> {
     return instance.post(url, data, config);
   },
    
-  put(url: string, data: Record<string, unknown> = EMPTY, config: AxiosRequestConfig = api.getConfig()): Promise<any> {
+  put(url: string, data: Record<string, unknown> = EMPTY, config: AxiosRequestConfig = api.getConfig()): Promise<unknown> {
     return instance.put(url, data, config);
   },
 
-  patch(url: string, data: Record<string, unknown> = EMPTY, config: AxiosRequestConfig = api.getConfig()): Promise<any> {
+  patch(url: string, data: Record<string, unknown> = EMPTY, config: AxiosRequestConfig = api.getConfig()): Promise<unknown> {
     return instance.patch(url, data, config);
   },
    
-  delete(url: string, config: AxiosRequestConfig = api.getConfig()): Promise<any> {
+  delete(url: string, config: AxiosRequestConfig = api.getConfig()): Promise<unknown> {
     return instance.delete(url, config);
   },
 };

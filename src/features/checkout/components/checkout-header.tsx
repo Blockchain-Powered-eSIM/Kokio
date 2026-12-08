@@ -138,11 +138,10 @@ const ExpandableContent = ({
         const isNetworkRow = item.key === "countryWiseNetworkCoverages";
 
         if (isNetworkRow && isMultiCountry) {
-          const coverage: any[] = value || [];
+          const coverage: unknown[] = Array.isArray(value) ? value : [];
           return (
             <View key={index} style={styles.expandedItem}>
               <DetailItem
-                iconType={item.iconType}
                 iconName={item.iconName}
                 value={item.label}
                 highlight={false}
@@ -169,7 +168,6 @@ const ExpandableContent = ({
         return (
           <View key={index} style={[!item.isFlexColumn && styles.expandedItem]}>
             <DetailItem
-              iconType={item.iconType}
               iconName={item.iconName}
               value={item.label}
               highlight={false}

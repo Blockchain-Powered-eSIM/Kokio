@@ -3,6 +3,7 @@ import { Stack, router } from "expo-router";
 import type { ColorValue } from "react-native";
 
 import { ROUTE_NAMES, TRANSACTION_FROM_CONTACT, TRANSACTION_FROM_SEND } from "@/lib/constants/routes";
+import { routeParam } from "@/lib/navigation";
 
 import { WalletHeader } from "@/features/wallet/components/wallet-menu-sheet";
 import { HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
@@ -25,8 +26,8 @@ export default function WalletStack() {
       />
       <Stack.Screen
         name={ROUTE_NAMES.ESIM_WALLET}
-        options={({ route }: any) => ({
-          title: route?.params?.name ? `${route.params.name} eSIM wallet` : "eSIM wallet",
+        options={({ route }) => ({
+          title: routeParam(route, "name") ? `${routeParam(route, "name")} eSIM wallet` : "eSIM wallet",
           headerTitleAlign: "center",
           // A function-valued `options` isn't merged against the Stack's own
           // `screenOptions` - see the Shop stack's COVERAGE screen for the
@@ -38,7 +39,7 @@ export default function WalletStack() {
 
       <Stack.Screen
         name={ROUTE_NAMES.TRANSACTION_DETAILS}
-        options={({ route }: any) => ({
+        options={({ route }) => ({
           title: "Transaction Details",
           // dismissTo pops to a screen that's already in the stack (navigate would push a
           // duplicate) and swaps itself for it otherwise.
@@ -46,7 +47,7 @@ export default function WalletStack() {
             <HeaderBackControl
               tintColor={tintColor}
               onPress={() => {
-                const from = route?.params?.from;
+                const from = routeParam(route, "from");
                 if (from === TRANSACTION_FROM_CONTACT) router.back();
                 else if (from === TRANSACTION_FROM_SEND) router.dismissTo("/(tabs)/(wallet)");
                 else router.dismissTo("/(tabs)/(wallet)/transactions");
