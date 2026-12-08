@@ -36,15 +36,13 @@ export const createStyles = (colors: Palette) =>
       color: colors.foreground,
       lineHeight: 22,
     },
+    // Takes the buttons' place while signing in, at their height, so the popup does not jump.
     loadingContainer: {
+      width: "100%",
+      marginTop: 28,
+      minHeight: 56,
       alignItems: "center",
       justifyContent: "center",
-    },
-    loadingImage: {
-      height: 80,
-      marginTop: 24,
-      marginBottom: 5,
-      resizeMode: "contain",
     },
     loadingText: {
       fontSize: 13,

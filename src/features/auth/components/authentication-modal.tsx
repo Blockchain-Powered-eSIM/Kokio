@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ActivityIndicator,
   Image,
   Pressable,
   Text,
@@ -30,6 +29,9 @@ import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import { logger } from '@/lib/logger';
 import { Button } from "@/components/ui/button";
+
+import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
+import { BOX_W, PAIR_LEFT, PAIR_RIGHT, PAIR_TOP } from "@/components/kokio-loader/keyframes";
 
 // kokio-mascot.png is trimmed to the drawing's edges: 360x345.
 const MASCOT_ASPECT = 345 / 360;
@@ -207,13 +209,14 @@ export function AuthenticationModal() {
     }
   }, [state.authenticated, clearError]);
 
+  // While signing in or checking the device, the header mascot hops instead of a spinner showing here.
+  const busy = mode === "authenticating" || (!accountDeleted && isReturningUser === null);
+  // Scaled so the hopping pair is exactly as wide as the static mascot, and placed where the image was.
+  const loaderSize = (brandWidth * BOX_W) / (PAIR_RIGHT - PAIR_LEFT);
+  const loaderScale = loaderSize / BOX_W;
+
   const loadingContent = (
     <View style={styles.loadingContainer}>
-      <ActivityIndicator
-        size={70}
-        style={styles.loadingImage}
-        color={colors.highlight}
-      />
       {mode === "authenticating" && (
         <ThemedText style={[styles.loadingText, { color: colors.foreground }]}>
           Authenticating...
@@ -236,10 +239,20 @@ export function AuthenticationModal() {
       backgroundStyle={styles.sheetBackground}
     >
       <BottomSheetView style={[styles.sheetContent, { paddingBottom: bottomInset }]}>
-        <Image
-          source={require("@/assets/images/kokio-mascot.png")}
-          style={{ width: brandWidth, height: brandWidth * MASCOT_ASPECT }}
-        />
+        <View style={{ width: brandWidth, height: brandWidth * MASCOT_ASPECT }}>
+          {busy ? (
+            <KokioLoader
+              size={loaderSize}
+              accessibilityLabel="Signing in"
+              style={{ position: "absolute", left: -PAIR_LEFT * loaderScale, top: -PAIR_TOP * loaderScale }}
+            />
+          ) : (
+            <Image
+              source={require("@/assets/images/kokio-mascot.png")}
+              style={{ width: brandWidth, height: brandWidth * MASCOT_ASPECT }}
+            />
+          )}
+        </View>
         <ThemedText style={styles.brand} onLayout={(e) => setBrandWidth(e.nativeEvent.layout.width)}>
           Kokio
         </ThemedText>

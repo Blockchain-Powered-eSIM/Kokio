@@ -7,6 +7,10 @@ export const KOKIO_COLORS = { yellow: '#ECBE58', orange: '#E28355', eye: '#FFFFF
 // yellow pill's lean: drawn from x 43 to 358.
 export const BOX_W = 400;
 export const BOX_H = 420;
+/** Where the resting pair is drawn inside the box, to line the loader up with the static mascot image. */
+export const PAIR_LEFT = 43;
+export const PAIR_RIGHT = 358;
+export const PAIR_TOP = 80;
 export const EYE_R = 13;
 export const GROUND_Y = 397;
 export const LEAN_DEG = -14;
