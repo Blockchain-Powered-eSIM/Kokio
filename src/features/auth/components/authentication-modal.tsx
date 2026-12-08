@@ -29,7 +29,7 @@ import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import { logger } from '@/lib/logger';
-import { Button, ButtonRow } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 
 // kokio-mascot.png is trimmed to the drawing's edges: 360x345.
 const MASCOT_ASPECT = 345 / 360;
@@ -289,10 +289,10 @@ export function AuthenticationModal() {
                 <Button variant="commit" onPress={handleExistingUser}>Log In</Button>
               </View>
             ) : (
-              <ButtonRow style={styles.buttonRow}>
-                <Button onPress={handleNewUser}>New User</Button>
+              <View style={styles.buttonStack}>
+                <Button variant="commit" onPress={handleNewUser}>New User</Button>
                 <Button variant="outlined" onPress={handleExistingUser}>Existing User</Button>
-              </ButtonRow>
+              </View>
             )}
           </>
         )}

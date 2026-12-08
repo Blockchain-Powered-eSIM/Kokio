@@ -130,6 +130,7 @@ const createStyles = (colors: Palette) =>
       alignSelf: 'stretch',
       marginTop: 28,
     },
+    // Secondary to Update: smaller, but still a 44pt tap target. Matches the sign-in popup's Cancel.
     notNow: {
       minHeight: 44,
       justifyContent: 'center',
@@ -137,6 +138,7 @@ const createStyles = (colors: Palette) =>
     },
     notNowText: {
       color: colors.foreground,
+      fontSize: 14,
       fontWeight: '600',
     },
     versions: {

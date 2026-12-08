@@ -51,6 +51,7 @@ export const createStyles = (colors: Palette) =>
       fontWeight: "300",
       fontFamily: "Lexend-Light",
     },
+    // Secondary to the buttons above it: smaller, but still a 44pt tap target.
     cancel: {
       minHeight: 44,
       justifyContent: "center",
@@ -58,6 +59,7 @@ export const createStyles = (colors: Palette) =>
     },
     cancelText: {
       color: colors.foreground,
+      fontSize: 14,
       fontWeight: "600",
     },
     errorText: {
@@ -68,9 +70,11 @@ export const createStyles = (colors: Palette) =>
       marginTop: 12,
       paddingHorizontal: 24,
     },
-    buttonRow: {
+    // New User above Existing User, both full width like Log In.
+    buttonStack: {
       width: "100%",
       marginTop: 28,
+      gap: 12,
     },
     loginButtonRow: {
       width: "100%",
