@@ -1,35 +1,40 @@
 import { StyleSheet } from "react-native";
 import type { Palette } from "@/theme/colors";
 
+// Same look as the app update popup: mascot, a small Kokio label, then the title as the largest text.
 export const createStyles = (colors: Palette) =>
   StyleSheet.create({
-    kokioImage: {
-      height: 60,
-      marginTop: 10,
-      resizeMode: "contain",
+    sheetBackground: {
+      backgroundColor: colors.background,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
     },
-    authRequiredText: {
-      fontSize: 24,
-      fontWeight: "300",
-      fontFamily: "Lexend-Light",
-      marginTop: 32,
-      paddingTop: 12,
+    sheetContent: {
+      alignItems: "center",
+      flex: 1,
+      paddingTop: 32,
+      paddingHorizontal: 24,
     },
-    authSubtext: {
-      fontSize: 13,
-      marginTop: 12,
-      fontWeight: "300",
-      fontFamily: "Lexend-Light",
+    brand: {
+      marginTop: 4,
+      fontFamily: "Lexend-SemiBold",
+      fontSize: 18,
+      lineHeight: 24,
+      color: colors.text,
+    },
+    title: {
+      marginTop: 16,
+      fontFamily: "Lexend-SemiBold",
+      fontSize: 22,
+      lineHeight: 28,
       textAlign: "center",
+      color: colors.text,
     },
-    deletedBody: {
-      fontSize: 13,
-      marginTop: 12,
-      fontWeight: "300",
-      fontFamily: "Lexend-Light",
+    body: {
+      marginTop: 8,
       textAlign: "center",
-      paddingHorizontal: 12,
-      lineHeight: 19,
+      color: colors.foreground,
+      lineHeight: 22,
     },
     loadingContainer: {
       alignItems: "center",
@@ -46,10 +51,14 @@ export const createStyles = (colors: Palette) =>
       fontWeight: "300",
       fontFamily: "Lexend-Light",
     },
+    cancel: {
+      minHeight: 44,
+      justifyContent: "center",
+      marginTop: 4,
+    },
     cancelText: {
-      fontSize: 16,
-      fontWeight: "300",
-      fontFamily: "Lexend-Light",
+      color: colors.foreground,
+      fontWeight: "600",
     },
     errorText: {
       fontSize: 13,
@@ -61,10 +70,10 @@ export const createStyles = (colors: Palette) =>
     },
     buttonRow: {
       width: "100%",
-      marginTop: 32,
+      marginTop: 28,
     },
     loginButtonRow: {
       width: "100%",
-      marginTop: 32,
+      marginTop: 28,
     },
   });

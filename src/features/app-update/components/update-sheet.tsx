@@ -1,10 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
-import { HeaderGlass } from '@/components/header';
-import { HeaderIconButton } from '@/components/navigation/stack-header';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { useBottomInset } from '@/hooks/use-bottom-inset';
 import { MAX_CONTENT_WIDTH } from '@/lib/constants/layout';
@@ -12,17 +10,19 @@ import type { Palette } from '@/theme/colors';
 
 interface UpdateSheetProps {
   visible: boolean;
-  /** Below the minimum version: no close button, no "Not now", and tapping outside or Android back does nothing. */
+  /** Below the minimum version: no "Not now", and tapping outside or Android back does nothing. */
   required: boolean;
   installedVersion: string | null;
   requiredVersion?: string | null;
   onUpdate: () => void;
-  /** Soft prompt only: the close button, "Not now", tapping outside and Android back. */
+  /** Soft prompt only: "Not now", tapping outside and Android back. */
   onDismiss: () => void;
 }
 
 // A required update must not be closed by Android back or a tap outside.
 const doNothing = () => {};
+// kokio-mascot.png is trimmed to the drawing's edges: 360x345.
+const MASCOT_ASPECT = 345 / 360;
 
 /**
  * The update prompt, as a popup from the bottom. A Modal, so it sits above the sign-in sheet and every other popup.
@@ -32,21 +32,21 @@ export function UpdateSheet({ visible, required, installedVersion, requiredVersi
   const styles = useThemedStyles(createStyles);
   const bottomInset = useBottomInset(20);
   const close = required ? doNothing : onDismiss;
+  // The mascot is drawn exactly as wide as the "Kokio" label under it, measured so it follows the text size setting.
+  const [brandWidth, setBrandWidth] = useState(56);
 
   return (
     <Modal visible={visible} transparent animationType='slide' onRequestClose={close} statusBarTranslucent>
       <View style={styles.overlay}>
         <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} />
         <View style={[styles.sheet, { paddingBottom: bottomInset }]} accessibilityViewIsModal>
-          <View style={styles.closeRow}>
-            {!required && (
-              <HeaderGlass>
-                <HeaderIconButton icon='close' onPress={onDismiss} accessibilityLabel='Close' />
-              </HeaderGlass>
-            )}
-          </View>
-          <Image source={require('@/assets/images/kokio-mascot.png')} style={styles.logo} />
-          <ThemedText style={styles.brand}>Kokio</ThemedText>
+          <Image
+            source={require('@/assets/images/kokio-mascot.png')}
+            style={{ width: brandWidth, height: brandWidth * MASCOT_ASPECT }}
+          />
+          <ThemedText style={styles.brand} onLayout={(e) => setBrandWidth(e.nativeEvent.layout.width)}>
+            Kokio
+          </ThemedText>
           <ThemedText style={styles.title}>
             {required ? 'Update required' : 'Update available'}
           </ThemedText>
@@ -89,20 +89,10 @@ const createStyles = (colors: Palette) =>
       alignSelf: 'center',
       alignItems: 'center',
       paddingHorizontal: 24,
-      paddingTop: 12,
+      paddingTop: 32,
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
       backgroundColor: colors.background,
-    },
-    // Keeps the same height with or without the close button, so both prompts line up.
-    closeRow: {
-      alignSelf: 'stretch',
-      alignItems: 'flex-end',
-      minHeight: 44,
-    },
-    logo: {
-      width: 96,
-      height: 96,
     },
     brand: {
       marginTop: 4,
@@ -115,8 +105,8 @@ const createStyles = (colors: Palette) =>
     title: {
       marginTop: 16,
       fontFamily: 'Lexend-SemiBold',
-      fontSize: 28,
-      lineHeight: 34,
+      fontSize: 22,
+      lineHeight: 28,
       textAlign: 'center',
       color: colors.text,
     },

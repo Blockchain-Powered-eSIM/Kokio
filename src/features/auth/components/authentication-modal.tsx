@@ -31,6 +31,9 @@ import { useColors } from "@/hooks/use-colors";
 import { logger } from '@/lib/logger';
 import { Button, ButtonRow } from "@/components/ui/button";
 
+// kokio-mascot.png is trimmed to the drawing's edges: 360x345.
+const MASCOT_ASPECT = 345 / 360;
+
 type AuthMode = "choice" | "authenticating" | "error";
 
 export function AuthenticationModal() {
@@ -46,6 +49,8 @@ export function AuthenticationModal() {
   const [chosenMode, setMode] = useState<AuthMode>("choice");
   const [accountDeleted, setAccountDeleted] = useState(isAccountDeletedCached());
   const [localError, setLocalError] = useState("");
+  // The mascot is drawn exactly as wide as the "Kokio" label under it, measured so it follows the text size setting.
+  const [brandWidth, setBrandWidth] = useState(56);
   const sheetRef = useRef<BottomSheet>(null);
 
   const { state, loginWithPasskey, signUpWithPasskey, recoverWithPasskey, clearError } =
@@ -71,27 +76,33 @@ export function AuthenticationModal() {
     setLocalError("");
   }, [clearError]);
 
+  // Cancel and a tap outside: back to the first screen, sheet closed.
+  const cancel = () => {
+    resetErrors();
+    setMode("choice");
+    sheetRef.current?.close({ duration: 250, easing: Easing.out(Easing.quad) });
+  };
+
   const isReturningUser = useIsReturningUser(kokio.deviceWalletAddress);
 
   useEffect(() => subscribeAccountDeleted(setAccountDeleted), []);
 
-  const renderBackdrop = useCallback(
-    (props: BottomSheetBackdropProps) => (
-      <BottomSheetBackdrop
-        {...props}
-        appearsOnIndex={1}
-        disappearsOnIndex={-1}
-        pressBehavior={"none"}
-      >
-        <BlurView
-          intensity={100}
-          tint={isDark ? "systemChromeMaterialDark" : "systemChromeMaterial"}
-          blurMethod="none"
-          style={{ flex: 1, overflow: "hidden" }}
-        />
-      </BottomSheetBackdrop>
-    ),
-    [isDark]
+  const renderBackdrop = (props: BottomSheetBackdropProps) => (
+    <BottomSheetBackdrop
+      {...props}
+      appearsOnIndex={1}
+      disappearsOnIndex={-1}
+      // A tap outside works like Cancel, except while signing in, when Cancel is off too.
+      pressBehavior={mode === "authenticating" ? "none" : "close"}
+      onPress={cancel}
+    >
+      <BlurView
+        intensity={100}
+        tint={isDark ? "systemChromeMaterialDark" : "systemChromeMaterial"}
+        blurMethod="none"
+        style={{ flex: 1, overflow: "hidden" }}
+      />
+    </BottomSheetBackdrop>
   );
 
   const handleNewUser = useCallback(async () => {
@@ -221,26 +232,29 @@ export function AuthenticationModal() {
       handleComponent={null}
       enablePanDownToClose={false}
       animateOnMount={true}
-      style={[{ borderRadius: 25, flex: 1 }, sideMargins]}
-      backgroundStyle={{ backgroundColor: colors.modalBackground }}
+      style={[{ flex: 1 }, sideMargins]}
+      backgroundStyle={styles.sheetBackground}
     >
-      <BottomSheetView style={{ alignItems: "center", flex: 1, paddingTop: 20, paddingHorizontal: 20, paddingBottom: bottomInset }}>
+      <BottomSheetView style={[styles.sheetContent, { paddingBottom: bottomInset }]}>
         <Image
-          source={require("@/assets/images/kokio-text.png")}
-          style={styles.kokioImage}
+          source={require("@/assets/images/kokio-mascot.png")}
+          style={{ width: brandWidth, height: brandWidth * MASCOT_ASPECT }}
         />
-        <ThemedText style={[styles.authRequiredText, { color: colors.text }]}>
+        <ThemedText style={styles.brand} onLayout={(e) => setBrandWidth(e.nativeEvent.layout.width)}>
+          Kokio
+        </ThemedText>
+        <ThemedText style={styles.title}>
           {accountDeleted ? "Account Deleted" : "Authentication Required"}
         </ThemedText>
 
         {accountDeleted ? (
           <>
-            <ThemedText style={[styles.deletedBody, { color: colors.foreground }]}>
+            <ThemedText style={styles.body}>
               This account has been deleted and cannot be restored. If the Kokio passkey
               is still on this device, remove it from the password manager: it no longer
               grants access to anything.
             </ThemedText>
-            <ThemedText style={[styles.deletedBody, { color: colors.foreground }]}>
+            <ThemedText style={styles.body}>
               To use Kokio again, create a new account. This generates a new passkey and a
               new wallet.
             </ThemedText>
@@ -258,7 +272,7 @@ export function AuthenticationModal() {
           </>
         ) : (
           <>
-            <ThemedText style={[styles.authSubtext, { color: colors.foreground }]}>
+            <ThemedText style={styles.body}>
               {mode === "authenticating"
                 ? "Verifying identity…"
                 : isReturningUser === null
@@ -289,19 +303,11 @@ export function AuthenticationModal() {
 
         <Pressable
           disabled={mode === "authenticating"}
-          onPress={() => {
-            resetErrors();
-            setMode("choice");
-            sheetRef.current?.close({
-              duration: 250,
-              easing: Easing.out(Easing.quad),
-            });
-          }}
-          style={{ alignSelf: "flex-start", marginTop: 32, marginBottom: 32 }}
+          onPress={cancel}
+          accessibilityRole="button"
+          style={styles.cancel}
         >
-          <ThemedText style={[styles.cancelText, { color: colors.link }]}>
-            Cancel
-          </ThemedText>
+          <ThemedText style={styles.cancelText}>Cancel</ThemedText>
         </Pressable>
       </BottomSheetView>
     </BottomSheet>
