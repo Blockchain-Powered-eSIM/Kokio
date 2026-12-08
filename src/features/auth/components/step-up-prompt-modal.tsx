@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
+import { KokioLoader } from "@/components/kokio-loader";
 import {
   Modal,
   StyleSheet,

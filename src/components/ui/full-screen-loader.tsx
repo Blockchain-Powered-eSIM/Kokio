@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
 import { ThemedText } from "@/components/themed-text";
-import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
+import { KokioLoader } from "@/components/kokio-loader";
 import { Button } from "./button";
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";

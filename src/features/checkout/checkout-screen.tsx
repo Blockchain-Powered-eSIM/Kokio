@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { View, Platform, Text, TouchableOpacity } from "react-native";
-import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
+import { KokioLoader } from "@/components/kokio-loader";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";

@@ -4,7 +4,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, Linking, Modal, StatusBar } from 'react-native';
-import { KokioLoader } from '@/components/kokio-loader/kokio-loader';
+import { KokioLoader } from '@/components/kokio-loader';
 import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useThemedStyles } from "@/hooks/use-themed-styles";

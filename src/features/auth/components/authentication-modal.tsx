@@ -30,8 +30,7 @@ import { useColors } from "@/hooks/use-colors";
 import { logger } from '@/lib/logger';
 import { Button } from "@/components/ui/button";
 
-import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
-import { BOX_W, PAIR_LEFT, PAIR_RIGHT, PAIR_TOP } from "@/components/kokio-loader/keyframes";
+import { BOX_W, KokioLoader, PAIR_LEFT, PAIR_RIGHT, PAIR_TOP } from "@/components/kokio-loader";
 
 // kokio-mascot.png is trimmed to the drawing's edges: 360x345.
 const MASCOT_ASPECT = 345 / 360;

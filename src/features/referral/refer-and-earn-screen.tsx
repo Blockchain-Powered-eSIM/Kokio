@@ -1,5 +1,5 @@
 import React, { useCallback } from "react";
-import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
+import { KokioLoader } from "@/components/kokio-loader";
 import {
   RefreshControl,
   ScrollView,

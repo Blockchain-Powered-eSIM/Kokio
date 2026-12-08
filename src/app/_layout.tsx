@@ -15,7 +15,7 @@ import "../../global.css";
 import useBootstrap from "@/lib/bootstrap/use-bootstrap";
 import { Providers } from "@/providers";
 import FullScreenLoader from "@/components/ui/full-screen-loader";
-import { KokioSplash, useIntroShown } from "@/components/kokio-loader/kokio-splash";
+import { KokioSplash, useIntroShown } from "@/components/kokio-loader";
 import { AuthenticationModal } from "@/features/auth/components/authentication-modal";
 import { StepUpPromptModal } from "@/features/auth/components/step-up-prompt-modal";
 import { ServiceStatusPill } from "@/components/service-status/service-status-pill";

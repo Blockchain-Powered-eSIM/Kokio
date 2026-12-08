@@ -4,7 +4,7 @@ import {
   StyleSheet,
   Modal,
 } from "react-native";
-import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
+import { KokioLoader } from "@/components/kokio-loader";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Animated, {
   useSharedValue,
