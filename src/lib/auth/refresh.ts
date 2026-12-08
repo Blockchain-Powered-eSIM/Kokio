@@ -3,20 +3,18 @@ import { buildDpopProof } from './dpop-proof';
 import { kokioAuthClient, type DpopProofBuilder } from './kokio-auth-client';
 import { type TokenBundle, parseIdToken } from './token-store';
 
-// ─── Token family revocation error ───────────────────────────────────────────
-// Thrown when the server returns invalid_grant — the entire token family derived
+// Thrown when the server returns invalid_grant: the entire token family derived
 // from the original authorization_code grant is dead and cannot be recovered.
 // Callers MUST treat this as a signal to force full re-authentication.
 
 export class TokenFamilyRevokedError extends Error {
   readonly code = 'TOKEN_FAMILY_REVOKED' as const;
   constructor() {
-    super('Refresh token family revoked — re-authentication required');
+    super('Refresh token family revoked, sign in again');
     this.name = 'TokenFamilyRevokedError';
   }
 }
 
-// ─── Mutex ────────────────────────────────────────────────────────────────────
 // All concurrent callers share one in-flight promise so exactly one token
 // request is sent to the server regardless of how many requests race here.
 
@@ -28,15 +26,13 @@ export function refreshAccessToken(): Promise<TokenBundle> {
   return _inFlight;
 }
 
-// ─── Implementation ───────────────────────────────────────────────────────────
-
 async function _doRefresh(): Promise<TokenBundle> {
   const current = useAuthStore.getState().tokens;
   if (!current) {
     throw new TokenFamilyRevokedError();
   }
 
-  // htu is provided by authFetch from the actual request URL — do not hardcode it here.
+  // authFetch supplies htu from the actual request URL. Do not hardcode it here.
   // No `accessToken` → no `ath` claim (RFC 9449 §4.2: ath is only present when
   // calling a protected resource with an existing AT, not during token issuance).
   const buildProof: DpopProofBuilder = (nonce, htu) =>

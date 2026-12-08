@@ -1,12 +1,12 @@
 /**
  * Client-tracked record of orders that have been submitted but have not yet
  * appeared in the server's terminal order list (GET /order/list only ever
- * returns COMPLETED/FAILED/ABANDONED-class orders — an order still in flight,
+ * returns COMPLETED/FAILED/ABANDONED-class orders; an order still in flight,
  * or one a backend job is stuck on, is invisible there). Lets the orders tab
  * surface a reference id for support before the server has a final answer.
  *
  * Entries are removed once a matching idempotencyKey shows up in the
- * terminal order list (self-healing — see features/orders/orders-screen.tsx), or when the
+ * terminal order list (it cleans itself up, see features/orders/orders-screen.tsx), or when the
  * user dismisses one manually. There is no time-based auto-removal: a
  * DEVICE_WALLET order stuck at PAYMENT_PENDING is explicitly excluded from
  * the backend's abandoned-order cleanup job and can outlive any reasonable

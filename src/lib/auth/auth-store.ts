@@ -6,8 +6,6 @@ import {
   type TokenBundle,
 } from './token-store';
 
-// ─── Store shape ──────────────────────────────────────────────────────────────
-
 type AuthStoreState = {
   tokens: TokenBundle | null;
   /**
@@ -20,8 +18,6 @@ type AuthStoreState = {
   loadPersistedTokens: () => Promise<void>;
   clearTokens: () => Promise<void>;
 };
-
-// ─── Zustand store ────────────────────────────────────────────────────────────
 
 export const useAuthStore = create<AuthStoreState>((set) => ({
   tokens: null,

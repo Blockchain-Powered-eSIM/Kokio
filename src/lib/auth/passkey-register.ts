@@ -13,7 +13,7 @@ export class CredentialExistsError extends AuthError {
 }
 
 export type RegisterResult = RegisterCompleteData & {
-  /** WebAuthn credential ID — needed locally to initialise the Kokio SDK. */
+  /** WebAuthn credential ID, needed on the device to set up the Kokio SDK. */
   credentialId: string;
   /** P-256 public key x coordinate (0x-prefixed hex, 32 bytes). Required by the Kokio SDK for smart account initCode generation. */
   publicKeyX: Hex;
@@ -44,7 +44,7 @@ async function _registerPasskey(username: string): Promise<RegisterResult> {
   }
   const options = beginBody.data;
 
-  // 2. Native passkey ceremony — RegistrationOptionsResponse maps 1-to-1 to PasskeyCreateRequest
+  // 2. Native passkey ceremony. RegistrationOptionsResponse maps 1-to-1 to PasskeyCreateRequest.
   const credential = await Passkey.create({
     challenge: options.challenge,
     rp: options.rp,
@@ -61,7 +61,7 @@ async function _registerPasskey(username: string): Promise<RegisterResult> {
 
   const { x: publicKeyX, y: publicKeyY } = extractP256PublicKey(credential.response.attestationObject);
 
-  // 3. Complete registration — server verifies attestation and derives wallet address
+  // 3. Complete registration. The server verifies the attestation and derives the wallet address.
   const completeResp = await kokioAuthClient.registerComplete({
     attestationResponse: {
       id: credential.id,
@@ -91,7 +91,7 @@ export async function registerPasskey(username: string): Promise<RegisterResult>
     } catch (err) {
       // Retry once for native passkey cold-start failures (e.g. iOS simulator
       // ASAuthorizationError Code=1004 on first ceremony). Server errors
-      // (AuthError) are never retried — they surface immediately.
+      // (AuthError) are never retried; they surface immediately.
       if (attempt === 0 && !(err instanceof AuthError)) continue;
       throw err;
     }

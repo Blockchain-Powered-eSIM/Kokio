@@ -9,6 +9,7 @@ import { useKokio } from "@/hooks/use-kokio";
 import { useWalletTokens, truncateDecimals } from "@/features/wallet/hooks/use-wallet-tokens";
 import type { DeviceWalletPaymentAsset } from "@/lib/constants/app";
 import type { Palette } from "@/theme/colors";
+import { NO_VALUE } from "@/lib/format";
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   labelContainer: {
@@ -98,7 +99,7 @@ const ESimWallet = ({
           <ActivityIndicator size="small" />
         ) : (
           <ThemedText style={styles.tokenBalance}>
-            {balance === undefined ? "—" : truncateDecimals(balance, 2)}
+            {balance === undefined ? NO_VALUE : truncateDecimals(balance, 2)}
           </ThemedText>
         )}
         <ThemedText style={styles.tokenSymbol}>{selectedSymbol}</ThemedText>

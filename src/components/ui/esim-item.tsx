@@ -33,7 +33,7 @@ export interface Esim {
     countryName?: string;
     networks?: { name?: string; type?: string }[];
   }[];
-  // Only present on catalogue plans (Custom Regional) — used to pick the
+  // Only present on catalogue plans (Custom Regional). Used to pick the
   // two regions shown in its split flag image. Purchased eSIMs don't carry this.
   coverageCountries?: {
     countryCode?: string;

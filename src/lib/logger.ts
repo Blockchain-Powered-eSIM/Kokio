@@ -11,8 +11,6 @@
  *                    This is the local diagnostic record.
  */
 
-// ─── Types ─────────────────────────────────────────────────────────────────
-
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
 export interface LogEntry {
@@ -20,8 +18,6 @@ export interface LogEntry {
   level: LogLevel;
   code: string;       // Static, non-identifying event code.
 }
-
-// ─── Bounded in-memory record ─────────────────────────────────────────────────
 
 /**
  * FIFO ring buffer. 
@@ -48,17 +44,13 @@ export function clearRecentEntries(): void {
   _entries.length = 0;
 }
 
-// ─── Level -> console method (development only) ─────────────────────────────────
-
-// Names are resolved to a `console` method at call time.
+// Console output is for development only. Names are resolved to a `console` method at call time.
 const _consoleMethod: Record<LogLevel, 'log' | 'info' | 'warn' | 'error'> = {
   debug: 'log',
   info:  'info',
   warn:  'warn',
   error: 'error',
 };
-
-// ─── Core ──────────────────────────────────────────────────────────────────────
 
 function emit(level: LogLevel, code: string, context?: unknown): void {
   if (__DEV__) {
@@ -73,8 +65,6 @@ function emit(level: LogLevel, code: string, context?: unknown): void {
   // so nothing dynamic or identifying can reach the release record.
   record(level, code);
 }
-
-// ─── Public API ────────────────────────────────────────────────────────────────
 
 export const logger = {
   debug: (code: string, context?: unknown): void => emit('debug', code, context),

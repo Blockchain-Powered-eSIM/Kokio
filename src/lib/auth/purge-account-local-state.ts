@@ -1,11 +1,11 @@
 /**
  * Purge every local trace of the device account.
- * Deliberately context-free (no hooks, no React) so it can be invoked from the httpService interceptor.
+ * No hooks and no React, so the HTTP client's response handler can call it.
  *
  * Covers three stores:
- *   1. SecureStore  —  credential + wallet-derivation artifacts, eSIM id, DPoP key pair.
- *   2. AsyncStorage —  purchasedESIMs mirror, pending and saved orders, contacts, wallet activity, last browsed plan.
- *   3. React Query  —  device-esims / device-orders are PERSISTED to AsyncStorage by the PersistQueryClientProvider.
+ *   1. SecureStore: credential and wallet-derivation data, eSIM id, DPoP key pair.
+ *   2. AsyncStorage: purchasedESIMs mirror, pending and saved orders, contacts, wallet activity, last browsed plan.
+ *   3. React Query: device-esims and device-orders are PERSISTED to AsyncStorage by the PersistQueryClientProvider.
  *                      Clearing the in-memory cache alone is not enough as without removeQueries + asyncStoragePersister purge,
  *                      a deleted account's eSIM list is restored on next cold boot.
  *

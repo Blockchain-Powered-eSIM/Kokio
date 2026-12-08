@@ -5,6 +5,7 @@ import type { ActivityEntry } from '@/lib/api/bff/account';
 import { truncateDecimals } from './hooks/use-wallet-tokens';
 import { checksumAddress, shortenAddress } from './address';
 import { DEV_DEVICE_WALLET_PAYMENT_ASSETS, DEVICE_WALLET_PAYMENT_ASSETS } from '@/lib/constants/app';
+import { NO_VALUE } from '@/lib/format';
 
 const STABLECOIN_SYMBOLS: ReadonlySet<string> = new Set([
   ...DEVICE_WALLET_PAYMENT_ASSETS,
@@ -63,7 +64,7 @@ export function walletActivityEntryToDisplayItem(
       statusLabel: 'Sent',
       amount: entry.amount
         ? formatActivityAmount(entry.amount, entry.decimals, entry.symbol, undefined)
-        : '—',
+        : NO_VALUE,
       status: 'completed',
       icon: require('@/assets/images/wallet/sendImg.png'),
       dateTime: formatDateTime(entry.timestamp),
@@ -146,7 +147,7 @@ export function activityEntryToDisplayItem(entry: ActivityEntry): WalletActivity
     id: entry.txHash,
     type: received ? RECEIVED_TYPE : 'sent',
     statusLabel: received ? 'Received' : 'Sent',
-    amount: entry.amount ? formatActivityAmount(entry.amount, entry.decimals, entry.symbol, entry.token) : '—',
+    amount: entry.amount ? formatActivityAmount(entry.amount, entry.decimals, entry.symbol, entry.token) : NO_VALUE,
     status: 'completed',
     icon: received ? require('@/assets/images/wallet/recieveImg.png') : require('@/assets/images/wallet/sendImg.png'),
     dateTime,

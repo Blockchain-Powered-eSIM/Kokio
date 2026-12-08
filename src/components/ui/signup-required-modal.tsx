@@ -49,7 +49,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
 });
 
 // Same "Please sign-up to proceed" prompt used at checkout (WalletSetupModal's
-// signupPromptContent) — extracted so Create Wallet can show it as a popup
+// signupPromptContent), shared so Create Wallet can show it as a popup
 // too, instead of a full-screen takeover.
 const SignupRequiredModal: React.FC<SignupRequiredModalProps> = ({ visible, onRelaunch }) => {
   const styles = useThemedStyles(createStyles);

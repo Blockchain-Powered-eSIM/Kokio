@@ -35,7 +35,7 @@ export interface WalletDeployResponse {
   status: DeploymentStatus;
 }
 
-// GET /account/wallet needs only DPoP auth, no step-up — safe to call from an
+// GET /account/wallet needs only DPoP auth, no step-up, so it is safe to call from an
 // automatic effect (kokio-provider's auto-derive) without ever prompting for
 // biometrics. GET /account, by contrast, requires step-up and must not be
 // used for this.
@@ -43,9 +43,8 @@ export function getWalletState(): Promise<WalletStateResponse> {
   return unwrapBffResponse<WalletStateResponse>(api.get('/account/wallet'));
 }
 
-// POST /account/wallet/deploy requires step-up — the existing STEP_UP_REQUIRED
-// interceptor in services/httpService.ts pauses this call and shows the
-// biometric prompt automatically, no extra plumbing needed here. A 409
+// POST /account/wallet/deploy requires step-up. The STEP_UP_REQUIRED handling
+// in lib/api/http-client.ts pauses this call and shows the biometric prompt. A 409
 // WALLET_ALREADY_DEPLOYED means there is nothing left to do; callers should
 // treat that BffError as a converge case, not a failure (see useWalletDeployment.ts).
 export function requestWalletDeployment(): Promise<{ data: WalletDeployResponse; correlationId: string }> {

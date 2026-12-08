@@ -149,7 +149,7 @@ export function AuthenticationModal() {
           succeeded = true;
           sheetRef.current?.close({ duration: 250, easing: Easing.out(Easing.quad) });
         } else if (result === "no-credential") {
-          // Passkey deleted — fall back to recovery
+          // Passkey deleted: fall back to recovery.
           await clearKokioUser();
           resetErrors();
           const recovered = await recoverWithPasskey();
@@ -275,7 +275,7 @@ export function AuthenticationModal() {
               loadingContent
             ) : (
               <View style={styles.loginButtonRow}>
-                {/* handleNewUser — not signUpWithPasskey directly: it supplies the
+                {/* handleNewUser, not signUpWithPasskey directly: it supplies the
                     {} argument and runs setupKokioRegistration, and its success path
                     clears the deleted flag via clearAccountDeleted(). */}
                 <Button variant="commit" onPress={handleNewUser}>Create New Account</Button>

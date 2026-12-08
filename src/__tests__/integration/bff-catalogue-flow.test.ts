@@ -28,8 +28,6 @@ jest.mock('@/lib/api/http-client', () => ({
 
 const mockGet = api.get as jest.MockedFunction<typeof api.get>;
 
-// ─── Fixtures ─────────────────────────────────────────────────────────────────
-
 const REGIONS = [
   { code: 'US', name: 'United States',  type: 'country'  },
   { code: 'EU', name: 'Europe',         type: 'regional' },
@@ -62,14 +60,10 @@ function bffError(code: string) {
   return { success: false, code, correlationId: null, message: code };
 }
 
-// ─── Setup ────────────────────────────────────────────────────────────────────
-
 beforeEach(() => {
   jest.clearAllMocks();
   clearServiceRegionsCache();
 });
-
-// ─── Full browsing flow ───────────────────────────────────────────────────────
 
 describe('full catalogue browsing flow', () => {
   it('loads service regions then fetches plans for the first region', async () => {
@@ -132,8 +126,6 @@ describe('full catalogue browsing flow', () => {
   });
 });
 
-// ─── Service region cache ─────────────────────────────────────────────────────
-
 describe('service region cache behaviour across the browsing session', () => {
   it('regions are fetched once and cached for the entire session', async () => {
     mockGet.mockResolvedValue(regionsEnvelope());
@@ -182,8 +174,6 @@ describe('service region cache behaviour across the browsing session', () => {
   });
 });
 
-// ─── Client-side filtering ────────────────────────────────────────────────────
-
 describe('client-side filtering of plans returned from the catalogue', () => {
   it('caller can filter plans by type after fetching', async () => {
     const mixedPlans = [...US_PLANS, ...GLOBAL_PLANS];
@@ -210,8 +200,6 @@ describe('client-side filtering of plans returned from the catalogue', () => {
   });
 });
 
-// ─── Error recovery ───────────────────────────────────────────────────────────
-
 describe('error recovery during catalogue browsing', () => {
   it('failed catalogue call throws BffError, subsequent call succeeds', async () => {
     mockGet
@@ -229,7 +217,7 @@ describe('error recovery during catalogue browsing', () => {
       .mockResolvedValueOnce(regionsEnvelope());
 
     await expect(getServiceRegions()).rejects.toBeInstanceOf(BffError);
-    // Cache was never written — next call fetches fresh
+    // Cache was never written, so the next call fetches fresh
     const result = await getServiceRegions();
     expect(result.regions).toHaveLength(3);
     expect(mockGet).toHaveBeenCalledTimes(2);

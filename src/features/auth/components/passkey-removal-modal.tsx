@@ -1,5 +1,5 @@
 /**
- * PasskeyRemovalModal — shown after ACCOUNT_DELETED.
+ * PasskeyRemovalModal, shown after ACCOUNT_DELETED.
  *
  * Why this exists: the BFF spec states the Auth Server is intentionally NOT informed of account deletion.
  * The passkey therefore remains registered and will keep authenticating successfully.

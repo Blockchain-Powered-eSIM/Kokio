@@ -14,14 +14,10 @@ import { Config } from '@/lib/config';
 import { PASSKEY_CONFIG } from '@/lib/constants/auth';
 import { logger } from '@/lib/logger';
 
-// ─── Shared types ────────────────────────────────────────────────────────────
-
 export type DiscoverLoginResult = {
   credentialId: string;
   deviceWalletAddress: string;
 };
-
-// ─── Response envelope helper ─────────────────────────────────────────────────
 
 type ApiBody<T> = { success?: boolean; code?: string; message?: string; data?: T };
 
@@ -33,7 +29,7 @@ function assertData<T>(raw: unknown, fallbackCode: string): T {
   return body.data;
 }
 
-// ─── OAuth redirect via universal link ───────────────────────────────────────
+// The OAuth redirect comes back through a universal link.
 const REDIRECT_URI = AuthSession.makeRedirectUri({ native: Config.REDIRECT_URI });
 
 // `/authorize` returns the code only in its redirect, so fetch it and read the final URL.
@@ -70,7 +66,7 @@ async function captureAuthorizationCode(
   throw new AuthError(body?.code ?? 'AUTHORIZE_FAILED', response.status, body?.message ?? 'No redirect from authorize endpoint');
 }
 
-// ─── Inner ceremony (retried on AUTH_TIME_RECENCY_VIOLATION) ──────────────────
+// Retried on AUTH_TIME_RECENCY_VIOLATION.
 // Steps: login/begin → Passkey.get → login/complete → authorize → { code, codeVerifier }
 //
 // AuthRequest owns the PKCE pair (usePKCE: true). codeVerifier is read from the
@@ -165,8 +161,6 @@ async function performLoginCeremony(credentialIdHint?: string, deviceWalletAddre
 
   return await captureAuthorizationCode(request, `${base}/auth/authorize`, correlationId);
 }
-
-// ─── Public API ───────────────────────────────────────────────────────────────
 
 /**
  * Full Kokio passkey login ceremony:

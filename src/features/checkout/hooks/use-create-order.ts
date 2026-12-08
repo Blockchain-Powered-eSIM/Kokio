@@ -157,7 +157,7 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
         queryClient.invalidateQueries({ queryKey: [PENDING_ORDERS_KEY] });
       };
 
-      // FIAT — clientSecret present.
+      // FIAT: clientSecret present.
       if (data.clientSecret) {
         const { error: initError } = await initPaymentSheet({
           merchantDisplayName: 'Kokio',
@@ -184,7 +184,7 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
       }
 
       /**
-       * CRYPTO — moonpayPaymentPageUrl present. 
+       * CRYPTO: moonpayPaymentPageUrl present.
        * Which presentation mechanism to use (SDK drawer vs. hosted-page browser)
        * is a caller-side UI decision. Return the session, when caller finishes, then poll.
        */
@@ -202,7 +202,7 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
       }
 
       /**
-       * DEVICE_WALLET — userOperations present (an array of ordered calls; the
+       * DEVICE_WALLET: userOperations present (an array of ordered calls; the
        * BFF's OpenAPI spec wrongly declares a single {to, data} object, so the
        * generated type is cast past and each call checked at runtime). Caller must
        * sign and submit it (sendUserOperation) before any polling starts;
@@ -226,7 +226,7 @@ export function useCreateOrder(options: CreateOrderOptions = {}) {
       }
 
       /**
-       * COUPON (code and credit cover everything) — no payment fields, the
+       * COUPON (code and credit cover everything): no payment fields, the
        * server completes the order. An idempotent replay of any rail also has
        * no payment fields and lands here; polling yields its true state.
        */

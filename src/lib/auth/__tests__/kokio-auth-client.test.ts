@@ -1,18 +1,16 @@
 /**
- * kokioAuthClient integration tests — DPoP nonce handling (RFC 9449 §8)
+ * kokioAuthClient integration tests: DPoP nonce handling (RFC 9449 §8)
  *
  * fetch is replaced with a jest.fn() so we can simulate server-issued nonce
  * challenges without a real network. The module is reset between tests so the
  * per-origin nonce cache always starts empty.
  */
 
-// ─── Mock @/lib/config so AUTH_SERVER_BASE_URL is available ─────────────────────
+// Mock @/lib/config so AUTH_SERVER_BASE_URL is set.
 
 jest.mock('@/lib/config', () => ({
   Config: { AUTH_SERVER_BASE_URL: 'https://auth.example.com' },
 }));
-
-// ─── Helpers ─────────────────────────────────────────────────────────────────
 
 function makeHeaders(map: Record<string, string>) {
   return {
@@ -45,7 +43,7 @@ function success() {
   return makeResponse(200, SUCCESS_BODY);
 }
 
-/** Fresh module instance — resets the _nonceCache and interceptor slots. */
+// Fresh module instance, which resets the _nonceCache and interceptor slots.
 function freshClient() {
   jest.resetModules();
   // Re-apply the @/lib/config mock for the re-required module
@@ -54,8 +52,6 @@ function freshClient() {
   }));
   return require('../kokio-auth-client') as typeof import('../kokio-auth-client');
 }
-
-// ─── Tests ───────────────────────────────────────────────────────────────────
 
 describe('DPoP clock skew: retry on DPOP_PROOF_STALE', () => {
   it('syncs the proof clock from the Date header and retries once', async () => {
@@ -233,7 +229,7 @@ describe('DPoP nonce: non-nonce 401 does not trigger retry', () => {
   it('does not retry nonce challenge on endpoints without a buildProof', async () => {
     const { kokioAuthClient } = freshClient();
 
-    // loginBegin has no DPoP proof — a 401 from it should not trigger nonce retry
+    // loginBegin has no DPoP proof, so a 401 from it should not trigger a nonce retry
     const mockFetch = jest.fn().mockResolvedValueOnce(
       makeResponse(401, NONCE_CHALLENGE_BODY, {
         'www-authenticate': 'DPoP error="use_dpop_nonce"',

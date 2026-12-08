@@ -18,6 +18,7 @@ import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 import { useTheme } from "@/providers/theme-context";
 import { logger } from "@/lib/logger";
 import { ThemedText } from "@/components/themed-text";
+import { NO_VALUE } from "@/lib/format";
 
 interface WalletHeroCardProps {
   address: string;
@@ -170,7 +171,7 @@ export function WalletHeroCard({
     }
   };
 
-  const balanceText = balance === undefined ? "—" : balanceHidden ? HIDDEN_BALANCE : `$${balance}`;
+  const balanceText = balance === undefined ? NO_VALUE : balanceHidden ? HIDDEN_BALANCE : `$${balance}`;
 
   return (
     <View style={{ marginVertical: compact ? 0 : 12 }}>

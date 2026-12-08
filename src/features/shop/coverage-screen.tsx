@@ -12,6 +12,7 @@ import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
 import CountryFlag from "@/components/ui/country-flag";
 import SearchBar from "@/components/search-input";
+import { NO_VALUE } from "@/lib/format";
 
 type CountryNetworkEntry = {
   countryCode?: string;
@@ -109,14 +110,14 @@ const CoverageRow = ({
           <View style={{ width: 30, height: 18 }} />
         )}
         <Text style={styles.countryName} numberOfLines={2}>
-          {entry.countryName ?? entry.countryCode ?? "—"}
+          {entry.countryName ?? entry.countryCode ?? NO_VALUE}
         </Text>
       </View>
 
       {/* Right: network tags */}
       <View style={styles.rightCol}>
         {networks.length === 0 ? (
-          <Text style={[styles.networkName, { color: bareTextColor }]}>—</Text>
+          <Text style={[styles.networkName, { color: bareTextColor }]}>{NO_VALUE}</Text>
         ) : (
           networks.map((net, i) => (
             <View key={i} style={styles.networkTag}>

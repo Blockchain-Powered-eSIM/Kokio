@@ -1,7 +1,5 @@
 import { BffError, resolveBffErrorMessage, formatBffError } from '../errors';
 
-// ─── resolveBffErrorMessage ───────────────────────────────────────────────────
-
 describe('resolveBffErrorMessage', () => {
   it('returns the mapped message for a known BFF error code', () => {
     expect(resolveBffErrorMessage('NOT_FOUND')).toBe('Resource not found.');
@@ -50,8 +48,6 @@ describe('resolveBffErrorMessage', () => {
   });
 });
 
-// ─── BffError ─────────────────────────────────────────────────────────────────
-
 describe('BffError', () => {
   it('is an instance of Error', () => {
     expect(new BffError('NOT_FOUND')).toBeInstanceOf(Error);
@@ -97,8 +93,6 @@ describe('BffError', () => {
     expect(new BffError('COMPLETELY_UNKNOWN', 429).userMessage).toBe('Too many attempts. Please wait a minute.');
   });
 });
-
-// ─── formatBffError ───────────────────────────────────────────────────────────
 
 describe('formatBffError', () => {
   it('returns userMessage for a BffError', () => {

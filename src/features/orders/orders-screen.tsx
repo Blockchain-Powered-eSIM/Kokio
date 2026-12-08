@@ -83,7 +83,7 @@ export default function OrdersScreen() {
   const { refreshing, onRefresh: handleRefresh } = useCooldownRefresh(refreshOrders);
 
   // Self-healing: once the server's terminal list catches up with a
-  // client-tracked pending order, the local entry is redundant — drop it.
+  // client-tracked pending order, the local entry is redundant, so drop it.
   useEffect(() => {
     if (pendingOrders.length === 0 || orders.length === 0) return;
     const terminalKeys = new Set(orders.map((o) => o.idempotencyKey).filter(Boolean));
@@ -114,7 +114,7 @@ export default function OrdersScreen() {
   const [detailsVisible, setDetailsVisible] = useState(false);
 
   // Default: the order or eSIM targeted via expandOrderId (e.g. tapped from
-  // Home) if present, otherwise the top-most order — open until the user
+  // Home) if present, otherwise the top-most order. It stays open until the user
   // selects a different one. Settled once per arrival at this tab, so a later
   // refresh neither moves the list nor reopens a card the user closed.
   // An eSIM opens its original purchase, not one of its top-ups.

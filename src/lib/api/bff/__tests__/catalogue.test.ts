@@ -24,8 +24,6 @@ jest.mock('@/lib/api/http-client', () => ({
 
 const mockGet = api.get as jest.MockedFunction<typeof api.get>;
 
-// ─── Fixtures ─────────────────────────────────────────────────────────────────
-
 const PLAN = {
   catalogueId: 'plan-us-1',
   data: 500,
@@ -54,14 +52,10 @@ function regionsEnvelope() {
   };
 }
 
-// ─── Setup ────────────────────────────────────────────────────────────────────
-
 beforeEach(() => {
   jest.clearAllMocks();
   clearServiceRegionsCache();
 });
-
-// ─── getCatalogue ─────────────────────────────────────────────────────────────
 
 describe('getCatalogue', () => {
   // Jest runs with __DEV__ true, so the dev-only VENDOR1 filter is expected here.
@@ -113,8 +107,6 @@ describe('getCatalogue', () => {
   });
 });
 
-// ─── getServiceRegions ────────────────────────────────────────────────────────
-
 describe('getServiceRegions', () => {
   it('calls api.get with /catalogue/service-regions', async () => {
     mockGet.mockResolvedValue(regionsEnvelope());
@@ -126,7 +118,7 @@ describe('getServiceRegions', () => {
     );
   });
 
-  it('passes skipAuth: true — no DPoP proof on public endpoint', async () => {
+  it('passes skipAuth: true, so a public endpoint gets no DPoP proof', async () => {
     mockGet.mockResolvedValue(regionsEnvelope());
     await getServiceRegions();
     const [, , config] = mockGet.mock.calls[0];

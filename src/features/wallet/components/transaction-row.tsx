@@ -5,6 +5,7 @@ import { ThemedText } from '@/components/themed-text';
 import { WALLET_ICON_SIZE } from '@/lib/constants/wallet';
 import { shortenAddress } from '../address';
 import type { WalletActivityDisplayItem } from '../wallet-activity-display';
+import { NO_VALUE } from '@/lib/format';
 
 const styles = StyleSheet.create({
   row: {
@@ -69,7 +70,7 @@ export const TransactionRow = ({
         </View>
       </View>
       <View style={styles.amount}>
-        <ThemedText variant="xl" numberOfLines={1} style={{ color }}>{item.amount || '—'}</ThemedText>
+        <ThemedText variant="xl" numberOfLines={1} style={{ color }}>{item.amount || NO_VALUE}</ThemedText>
         <ThemedText variant="sm" style={{ color: detailColor }}>{item.status}</ThemedText>
       </View>
     </>

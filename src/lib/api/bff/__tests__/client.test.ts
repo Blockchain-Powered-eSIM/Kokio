@@ -2,14 +2,12 @@
  * koKioBffClient tests
  *
  * unwrapBffResponse takes a Promise<unknown> that resolves to a raw BFF
- * envelope (already unwrapped from Axios by the httpService interceptor) and
- * either extracts `.data` or throws BffError. No HTTP layer involved — no
- * mocking required.
+ * envelope (already unwrapped from Axios by the HTTP client) and either
+ * extracts `.data` or throws BffError. No HTTP layer is involved, so nothing
+ * needs mocking.
  */
 
 import { unwrapBffResponse, BffError, formatBffError } from '../client';
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function successEnvelope<T>(data: T) {
   return Promise.resolve({ success: true, correlationId: 'corr-1', message: 'ok', data });
@@ -18,8 +16,6 @@ function successEnvelope<T>(data: T) {
 function errorEnvelope(code: string, message = 'server error') {
   return Promise.resolve({ success: false, code, correlationId: 'corr-2', message });
 }
-
-// ─── unwrapBffResponse ────────────────────────────────────────────────────────
 
 describe('unwrapBffResponse', () => {
   describe('success envelope', () => {
@@ -42,7 +38,7 @@ describe('unwrapBffResponse', () => {
     });
   });
 
-  describe('error envelope — throws BffError', () => {
+  describe('error envelope throws BffError', () => {
     it('throws BffError when success is false', async () => {
       await expect(unwrapBffResponse(errorEnvelope('NOT_FOUND'))).rejects.toBeInstanceOf(BffError);
     });
@@ -84,7 +80,6 @@ describe('unwrapBffResponse', () => {
   });
 });
 
-// ─── Re-exported BffError & formatBffError ────────────────────────────────────
 // These are re-exported from errors.ts. Verify they are available from this
 // entry-point so callers don't need to import from two places.
 

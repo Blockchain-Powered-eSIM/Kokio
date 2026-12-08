@@ -5,8 +5,6 @@ import { AuthError } from './errors';
 import { logger } from '@/lib/logger';
 import { syncClockOnStaleProof } from './dpop-proof';
 
-// ─── Re-export generated types consumed across the auth layer ────────────────
-
 export type { components };
 
 export type RegisterBeginRequest      = components['schemas']['RegisterBeginRequest'];
@@ -29,15 +27,12 @@ export type AuthenticationOptionsResponse = components['schemas']['Authenticatio
 
 export type ErrorResponse = components['schemas']['ErrorResponse'];
 
-// ─── DPoP proof builder type ─────────────────────────────────────────────────
 // A function that produces a fresh compact DPoP proof JWS for one request.
 // Receives the current cached nonce for the origin (undefined on first call to
 // a fresh origin) and the normalized htu derived from the actual request URL.
 // See dpop-proof.ts for the concrete implementation.
 
 export type DpopProofBuilder = (nonce?: string, htu?: string) => Promise<string>;
-
-// ─── DPoP nonce error ────────────────────────────────────────────────────────
 
 export class DpopNonceError extends Error {
   readonly code = 'DPOP_NONCE_ERROR' as const;
@@ -47,8 +42,7 @@ export class DpopNonceError extends Error {
   }
 }
 
-// ─── Per-origin nonce cache (RFC 9449 §8) ────────────────────────────────────
-// Populated from every DPoP-Nonce response header (successful or not) so future
+// Nonce cache per origin (RFC 9449 §8). Populated from every DPoP-Nonce response header (successful or not) so future
 // proofs include the nonce proactively, avoiding a round-trip challenge entirely.
 
 const _nonceCache = new Map<string, string>();
@@ -56,8 +50,6 @@ const _nonceCache = new Map<string, string>();
 export function clearNonceCache(): void {
   _nonceCache.clear();
 }
-
-// ─── Internal fetch helper ────────────────────────────────────────────────────
 
 type Method = 'GET' | 'POST';
 
@@ -136,7 +128,7 @@ async function authFetch<T>(
       const wwwAuth = res.headers.get('WWW-Authenticate') ?? '';
       if (wwwAuth.includes('use_dpop_nonce')) {
         if (attempt === 1) throw new DpopNonceError();
-        continue; // retry — next iteration picks up freshNonce from cache
+        continue; // the next attempt picks up the fresh nonce from the cache
       }
       // The device clock is too far from the server's. Align proofs to the server time and retry once.
       if (attempt === 0 && syncClockOnStaleProof(await readErrorCode(res), res.headers.get('Date'))) {
@@ -145,7 +137,7 @@ async function authFetch<T>(
     }
 
     // Read the body as text first so we can inspect it regardless of Content-Type.
-    // Some error paths return plain text or HTML — calling res.json() directly on
+    // Some error paths return plain text or HTML. Calling res.json() directly on
     // those throws a SyntaxError that has no userMessage and surfaces as a raw
     // "Unexpected token T" crash in logs.
     const text = await res.text();
@@ -166,8 +158,6 @@ async function authFetch<T>(
   // Unreachable: the loop always returns or throws. Satisfies TS control flow.
   throw new DpopNonceError();
 }
-
-// ─── Typed endpoint wrappers ─────────────────────────────────────────────────
 
 export const kokioAuthClient = {
 

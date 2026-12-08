@@ -38,8 +38,6 @@ import { purgeAccountLocalState } from '@/lib/auth/purge-account-local-state';
 import { PasskeyRemovalModal } from '@/features/auth/components/passkey-removal-modal';
 import { logger } from '@/lib/logger';
 
-// ─── Error formatting ─────────────────────────────────────────────────────────
-
 const STEP_UP_ERROR_MESSAGES: Record<string, string> = {
   DPOP_PROOF_BINDING_INVALID: 'Authentication failed. Please try again.',
   DPOP_NONCE_REQUIRED:        'Authentication failed. Please try again.',
@@ -58,8 +56,6 @@ function formatError(error: unknown): string {
     : typeof e.message === 'string' ? e.message
     : 'Something went wrong. Please try again.';
 }
-
-// ─── State ────────────────────────────────────────────────────────────────────
 
 interface AuthState {
   authenticated: boolean;
@@ -100,8 +96,6 @@ function authReducer(state: AuthState, action: AuthActionType): AuthState {
   }
 }
 
-// ─── Context type ─────────────────────────────────────────────────────────────
-
 export interface AuthRelayProviderType {
   state: AuthState;
   signUpWithPasskey: (user: {
@@ -138,8 +132,6 @@ export const AuthRelayContext = createContext<AuthRelayProviderType>({
   deleteAccount: async () => {},
 });
 
-// ─── Provider ─────────────────────────────────────────────────────────────────
-
 interface AuthRelayProviderProps {
   children: ReactNode;
 }
@@ -154,7 +146,7 @@ export const AuthRelayProvider: React.FC<AuthRelayProviderProps> = ({
   const [passkeyRemovalVisible, setPasskeyRemovalVisible] = useState(false);
   const router = useRouter();
 
-  // Wire httpService step-up handler — fires whenever a BFF request returns
+  // The HTTP client calls this whenever a BFF request returns
   // 401 STEP_UP_REQUIRED. The modal reads stepUpVisible / stepUpHint.
   useEffect(() => {
     setStepUpHandler((hint: StepUpHint) => {
@@ -165,7 +157,7 @@ export const AuthRelayProvider: React.FC<AuthRelayProviderProps> = ({
 
   // Re-auth gate: only drop to unauthenticated when a live session is
   // invalidated (token refresh failure, logout). Loading persisted tokens on
-  // cold launch does NOT set authenticated — the user must always pass the
+  // cold launch does NOT set authenticated: the user must always pass the
   // biometric prompt on every cold launch.
   useEffect(() => {
     const unsub = useAuthStore.subscribe((next, prev) => {
@@ -295,7 +287,7 @@ export const AuthRelayProvider: React.FC<AuthRelayProviderProps> = ({
           token_type_hint: "refresh_token",
         });
       } catch {
-        // Best-effort revocation — proceed unconditionally.
+        // Revoking is best effort, so carry on either way.
       }
     }
 
@@ -320,7 +312,7 @@ export const AuthRelayProvider: React.FC<AuthRelayProviderProps> = ({
     } catch (err) {
       setStepUpError(formatError(err));
       if (err instanceof AuthError) {
-        // Server-side failure — retrying won't help; drain the queue so parked
+        // Server-side failure, so retrying won't help. Drain the queue so held
         // requests get a definitive rejection rather than hanging indefinitely.
         rejectStepUp(err);
         setStepUpVisible(false);
@@ -342,7 +334,7 @@ export const AuthRelayProvider: React.FC<AuthRelayProviderProps> = ({
   const deleteAccount = async () => {
     await bffDeleteAccount();
 
-    // Flag before teardown — logout() navigates.
+    // Flag before teardown, because logout() navigates.
     await markAccountDeleted();
     await purgeAccountLocalState();
     await logout();

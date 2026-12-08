@@ -31,6 +31,7 @@ import { WALLET_NOT_READY_MESSAGE } from '@/lib/constants/wallet';
 import { SendRecipientSection } from './components/send-recipient-section';
 import { SendAmountSection } from './components/send-amount-section';
 import { SendReview } from './components/send-review';
+import { NO_VALUE } from '@/lib/format';
 
 // Balances are zero-padded by the token hook; strip padding so the value
 // passes the decimals check.
@@ -155,7 +156,7 @@ const SendToContact = () => {
   const canSend = !isBusy && isRecipientValid && isAmountValid && isBalanceKnown && !exceedsBalance && !!selectedToken && !insufficientForGas;
 
   const networkFeeLabel = !previewCall
-    ? '—'
+    ? NO_VALUE
     : isGasEstimateLoading
       ? 'Estimating…'
       : isGasEstimateError
@@ -164,7 +165,7 @@ const SendToContact = () => {
           ? 'Sponsored - free'
           : gasEstimate?.feeWei !== undefined
             ? `~${formatFeeEth(gasEstimate.feeWei)} ETH`
-            : '—';
+            : NO_VALUE;
 
   // The fee is only foldable into "Total" when it's paid in the same
   // currency being sent (a native ETH send) - otherwise it's a separate ETH

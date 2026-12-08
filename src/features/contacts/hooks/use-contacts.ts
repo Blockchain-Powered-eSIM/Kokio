@@ -89,7 +89,7 @@ async function removeStoredContacts(ids: string[]): Promise<boolean> {
 }
 
 /**
- * Contacts are AsyncStorage-backed (no real backend) — a `contactIds` index
+ * Contacts are AsyncStorage-backed (no real backend): a `contactIds` index
  * array plus one `contact_${id}` blob per contact. Refetches on every screen
  * focus since contacts can be added/edited from other screens in this stack.
  */

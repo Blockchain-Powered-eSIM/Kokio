@@ -26,7 +26,7 @@ interface CountryFlagWrapperProps {
   coverageType?: CoverageType;
   serviceRegionCode?: string | null;
   serviceRegionName?: string | null;
-  // ISO country codes the plan covers — only known for Custom Regional plans
+  // ISO country codes the plan covers. Only known for Custom Regional plans.
   // still in the catalogue (coverageCountries). Purchased eSIMs don't carry
   // this, so they fall back to a generic multi-region mark.
   countryCodes?: string[];
@@ -150,7 +150,7 @@ const CountryFlagWrapper = ({
         </RegionBox>
       );
     }
-    // No country-level data to work out which regions — e.g. a purchased
+    // No country-level data to work out which regions, such as a purchased
     // eSIM, which only snapshots validity/data, not coverage countries.
     return (
       <RegionBox style={style} size={size} backdrop={backdrop}>

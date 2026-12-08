@@ -3,12 +3,12 @@
  * Authoritative React Query hook for device eSIM documents. Order history is in features/orders/hooks/use-orders.ts.
  *
  * Cache policy:
- *   - staleTime  60 s  — short enough to surface fresh activation-status on tab
+ *   - staleTime  60 s:  short enough to surface fresh activation-status on tab
  *                        focus without hammering the BFF on every render.
- *   - gcTime     5 min — long enough to survive tab switches while keeping memory bounded.
+ *   - gcTime     5 min: long enough to survive tab switches while keeping memory bounded.
  *                        AsyncStorage persister (wired in providers/index.tsx) handles cold-boot restore.
  *   - enabled          - gated on isActive AND isAuthenticated.
- *   - refetchOnMount    true     — always revalidate when the hook mounts.
+ *   - refetchOnMount    true:    always revalidate when the hook mounts.
  *   - refetchInterval   false, UNLESS the caller passes `pollWalletSetup` (only the
  *                                  Orders screen, while focused, since that is where the
  *                                  eSIM Wallet button lives) AND the device wallet is
@@ -25,7 +25,7 @@
  *                                  process_wallet_deployments job), so on an account
  *                                  with no device wallet at all this would otherwise
  *                                  poll indefinitely for something that cannot
- *                                  happen yet — confirmed contributing to a real
+ *                                  happen yet. This was confirmed to cause a real
  *                                  RATE_LIMIT_EXCEEDED.
  *
  * Persistence: the query key is in the PERSISTED_KEYS allowlist in providers/index.tsx.
@@ -40,13 +40,9 @@ import { useKokio } from '@/hooks/use-kokio';
 import { DEVICE_ESIMS_KEY } from '@/lib/query-keys';
 import { isEsimWalletPending } from '../esim-display';
 
-// ─── Shared cache settings ────────────────────────────────────────────────────
-
 const STALE_TIME = 60_000;          // 1 minute
 const GC_TIME    = 5 * 60_000;     // 5 minutes
 const PENDING_ESIM_WALLET_POLL_MS = 15_000;
-
-// ─── useEsims ─────────────────────────────────────────────────────────────────
 
 export interface UseEsimsResult {
   esims:     ESimDocument[];
@@ -57,7 +53,7 @@ export interface UseEsimsResult {
 
 /**
  * Returns all eSIM documents associated with the authenticated device.
- * Source: GET /esim (no params — server returns all activation statuses).
+ * Source: GET /esim (no params; the server returns all activation statuses).
  * Persisted to AsyncStorage via the PersistQueryClientProvider in providers/index.tsx.
  * The last-known list is available immediately on cold boot.
  */

@@ -10,7 +10,7 @@ interface CheckboxProps {
   disabled?: boolean;
 }
 
-// Always white in both themes by design — unlike most surfaces, this isn't
+// Always white in both themes by design. Unlike most surfaces, this isn't
 // meant to follow the "card" token, which is intentionally yellow in dark mode.
 const CHECKBOX_BACKGROUND = "#FFFFFF";
 

@@ -1,7 +1,7 @@
 /**
  * dpopProof unit tests
  *
- * Uses real jose (signed with actual ES256 keys) and real uuid — the goal is
+ * Uses real jose (signed with actual ES256 keys) and real uuid. The goal is
  * to verify the DPoP proof structure per RFC 9449, not to mock the crypto.
  *
  * getDpopKeyPair is mocked so the test owns the keypair and can run the
@@ -21,7 +21,6 @@ import {
 import { buildDpopProof, syncClockOnStaleProof } from '../dpop-proof';
 import type { DpopKeyPair } from '../dpop-keystore';
 
-// ─── Mock getDpopKeyPair ──────────────────────────────────────────────────────
 // We own the keypair so the reference verifier can use the matching public key.
 
 jest.mock('../dpop-keystore');
@@ -43,8 +42,6 @@ beforeAll(async () => {
   getDpopKeyPair.mockResolvedValue(mockPair);
 });
 
-// ─── Reference verifier helper ────────────────────────────────────────────────
-
 async function verifyProof(proof: string) {
   const header = decodeProtectedHeader(proof);
   const verifyKey = await importJWK(header.jwk as JWK, 'ES256');
@@ -54,9 +51,7 @@ async function verifyProof(proof: string) {
   return { payload, header: protectedHeader };
 }
 
-// ─── Tests ────────────────────────────────────────────────────────────────────
-
-describe('proof structure — header', () => {
+describe('proof structure: header', () => {
   it('sets typ to dpop+jwt', async () => {
     const proof = await buildDpopProof({ htu: 'https://auth.kokio.app/v2/auth/token', htm: 'POST' });
     const { header } = await verifyProof(proof);
@@ -79,12 +74,12 @@ describe('proof structure — header', () => {
 
   it('signature validates against the embedded JWK (reference verifier)', async () => {
     const proof = await buildDpopProof({ htu: 'https://auth.kokio.app/v2/auth/token', htm: 'POST' });
-    // verifyProof throws if the signature is invalid — just resolving is the assertion
+    // verifyProof throws if the signature is invalid, so resolving is the assertion
     await expect(verifyProof(proof)).resolves.toBeDefined();
   });
 });
 
-describe('proof structure — payload claims', () => {
+describe('proof structure: payload claims', () => {
   it('htm matches the outgoing request method exactly', async () => {
     const proof = await buildDpopProof({ htu: 'https://auth.kokio.app/v2/auth/token', htm: 'POST' });
     const { payload } = await verifyProof(proof);

@@ -8,8 +8,6 @@ import { tagAuthChallenge } from './challenge-tag';
 import { PASSKEY_CONFIG } from '@/lib/constants/auth';
 import { logger } from '@/lib/logger';
 
-// ─── Response envelope helper (mirrors passkeyLogin.ts) ──────────────────────
-
 type ApiBody<T> = { success?: boolean; code?: string; message?: string; data?: T };
 
 function assertData<T>(raw: unknown, fallbackCode: string): T {
@@ -18,15 +16,13 @@ function assertData<T>(raw: unknown, fallbackCode: string): T {
   return body.data;
 }
 
-// ─── Step-up ceremony ─────────────────────────────────────────────────────────
-//
 // Flow: stepup/begin → Passkey.get → stepup/complete → swap AT (RT unchanged)
 //
 // The server spec guarantees no new refresh_token is issued. We pass the
 // current RT only so the server can verify DPoP key continuity (cnf.jkt).
 //
 // authProvider calls this function, then calls resolveStepUp() on success or
-// rejectStepUp(new StepUpCancelledError()) on user cancel (see httpService.ts).
+// rejectStepUp(new StepUpCancelledError()) on user cancel (see lib/api/http-client.ts).
 
 export async function performStepUp(): Promise<void> {
   logger.debug('[STEPUP] Stepup started');
@@ -38,7 +34,7 @@ export async function performStepUp(): Promise<void> {
   }
 
   try {
-    // 1. Fetch WebAuthn options from the server — no body required.
+    // 1. Fetch WebAuthn options from the server. No body needed.
     const opts = assertData<{
       challenge:        string;
       timeout:          number;
@@ -50,7 +46,7 @@ export async function performStepUp(): Promise<void> {
       'STEP_UP_FAILED',
     );
 
-    // 2. Native biometric prompt — throws on user cancellation or timeout.
+    // 2. Native biometric prompt. Throws on user cancellation or timeout.
     const assertion = await Passkey.get({
       challenge:        tagAuthChallenge(opts.challenge),
       rpId:             PASSKEY_CONFIG.RP_ID,
@@ -61,7 +57,7 @@ export async function performStepUp(): Promise<void> {
     });
 
     // 3. Complete the ceremony; DPoP nonce retry is handled inside kokioAuthClient.
-    // htu is provided by authFetch from the actual request URL — do not hardcode it here.
+    // authFetch supplies htu from the actual request URL. Do not hardcode it here.
     const buildProof: DpopProofBuilder = (nonce, htu) => {
       logger.debug('[STEPUP] buildProof', { htu, nonce: !!nonce });
       return buildDpopProof({ htu: htu!, htm: 'POST', nonce });
@@ -94,7 +90,7 @@ export async function performStepUp(): Promise<void> {
       'STEP_UP_FAILED',
     );
 
-    // 4. Swap only the AT. The RT is intentionally kept — the server spec states
+    // 4. Swap only the AT. The RT is kept on purpose: the server spec states
     //    "No new refresh token is issued" for a step-up grant.
     // Read the latest store state here (not the pre-biometric snapshot) so that
     // a background refresh that ran during the prompt doesn't get its RT overwritten.

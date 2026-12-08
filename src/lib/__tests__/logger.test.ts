@@ -44,7 +44,7 @@ describe("logger", () => {
     expect(error).not.toHaveBeenCalled();
   });
 
-  it("retains only { ts, level, code } — context never reaches the record", () => {
+  it("retains only { ts, level, code }; context never reaches the record", () => {
     const secret = { deviceWalletAddress: "0xABCDEF", token: "eyJhbGciOi..." };
     withDev(false, () => logger.error("WALLET_DEPLOYMENT_FAILED", secret));
 

@@ -8,7 +8,7 @@ import { logger } from '@/lib/logger';
 const encodeJson = (value: unknown): string => base64url.encode(new TextEncoder().encode(JSON.stringify(value)));
 
 export type BuildDpopProofParams = {
-  /** Full request URL — no query string or fragment (RFC 9449 §4.2 htu). */
+  /** Full request URL without query string or fragment (RFC 9449 §4.2 htu). */
   htu: string;
   /** HTTP method in uppercase (GET, POST, …). */
   htm: string;
@@ -16,7 +16,7 @@ export type BuildDpopProofParams = {
   nonce?: string;
   /**
    * Current access token, when calling a DPoP-protected resource.
-   * Omit on `/auth/token` — no token exists yet at that point.
+   * Omit on `/auth/token`, where no token exists yet.
    * When present, ath = base64url(SHA-256(accessToken)) is added per RFC 9449 §4.2.
    */
   accessToken?: string;

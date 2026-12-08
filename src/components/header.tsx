@@ -84,7 +84,6 @@ const Header = ({
         {leftElement && <HeaderGlass>{leftElement}</HeaderGlass>}
       </View>
 
-      {/* centre — title */}
       <View style={{ flex: 1, alignItems: "center", ...style }}>
         <ThemedText
           style={{ color: headerTextColor, ...titleStyle }}
@@ -94,7 +93,7 @@ const Header = ({
         </ThemedText>
       </View>
 
-      {/* right — custom element plus the service badge; min width keeps the title centred */}
+      {/* Custom element plus the service badge. The min width keeps the title centred. */}
       <View style={{ minWidth: SIDE_WIDTH, flexDirection: "row", alignItems: "center", justifyContent: "flex-end" }}>
         {(rightElement || !isHealthy) && (
           <HeaderGlass>

@@ -17,8 +17,6 @@ export type InstallationDetails = components['schemas']['InstallationDetails'];
 
 export type { CreateOrderRequest, CreateOrderResponse, OrderStatusResponse, OrderListItem, OrderListResponse, OrderPricing };
 
-// ─── Order functions ──────────────────────────────────────────────────────────
-
 // Single order-creation call for every payment method.
 export function submitOrder(
   request: CreateOrderRequest,
@@ -48,7 +46,7 @@ export async function getOrderStatus(idempotencyKey: string): Promise<OrderStatu
 }
 
 // Recovery fallback for a DEVICE_WALLET order whose payment webhook hasn't
-// landed yet — records the hash so a reconcile job can classify it. Not
+// landed yet. Records the hash so a reconcile job can classify it. Not
 // needed on the happy path, and a no-op if the order already advanced.
 export function submitPaymentHash(
   idempotencyKey: string,
@@ -73,7 +71,7 @@ export function getOrderList(page = 1, pageSize = 25): Promise<OrderListResponse
   );
 }
 
-// Terminal states — stop polling immediately on any of these.
+// Final states: stop polling as soon as one is reached.
 // In-progress states (CREATED, PAYMENT_PENDING, PAYMENT_VERIFIED, VENDOR_PROCESSING,
 // ESIM_PROVISIONED, VENDOR_RETRY_PENDING, ON_CHAIN_SUBMITTED) keep polling.
 export const TERMINAL_ORDER_STATUSES = new Set([

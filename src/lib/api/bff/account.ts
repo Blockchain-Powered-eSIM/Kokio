@@ -13,7 +13,7 @@ export type { AccountResponse, ReferralResponse, CreditHistoryResponse, Activity
 /**
  * Wallet-derivation material (pubKeyX/pubKeyY/salt/deviceWalletAddress) the client SDK needs 
  * to reconstruct the smart account after a reinstall.
- * Identity is resolved server-side from the JWT — no params. Requires a recent step-up assertion.
+ * Identity is resolved server-side from the JWT, so there are no params. Requires a recent step-up assertion.
  */
 export function getAccount(): Promise<AccountResponse> {
   return unwrapBffResponse<AccountResponse>(api.get('/account'));

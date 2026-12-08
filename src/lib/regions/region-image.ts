@@ -7,7 +7,7 @@ export function regionImageForCode(code: string | null | undefined) {
 }
 
 // Purchased eSIMs only snapshot the region's display name (e.g. "Europe"),
-// not its code — resolve it back via the bootstrap region list so the same
+// not its code. Resolve it back via the bootstrap region list so the same
 // REGION_CONFIG illustration used while browsing can be reused here.
 export function regionCodeFromName(name: string | null | undefined): string | null {
   if (!name) return null;

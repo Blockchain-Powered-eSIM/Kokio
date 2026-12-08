@@ -1,9 +1,7 @@
-// ─── Axios mock (must precede all imports) ────────────────────────────────────
-// axios.create() runs at httpService module-load time.  We capture the two
+// The axios mock must come before the imports: axios.create() runs when
+// lib/api/http-client.ts loads. We capture the two
 // interceptor functions it registers so tests can invoke them directly,
 // bypassing the real HTTP stack while still exercising the interceptor logic.
-
-// ─── Imports ──────────────────────────────────────────────────────────────────
 
 import {
   rejectStepUp,
@@ -71,8 +69,6 @@ jest.mock('@/lib/auth/auth-store', () => ({
   useAuthStore: { getState: jest.fn() },
 }));
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
 type AxiosMod = {
   _instance:   jest.Mock;
   _resHandlers: [(r: unknown) => unknown, (e: unknown) => Promise<unknown>][];
@@ -104,8 +100,6 @@ function make401(opts: {
   };
 }
 
-// ─── Fixtures ─────────────────────────────────────────────────────────────────
-
 const LIVE_TOKENS = {
   access_token:  'at-live',
   refresh_token: 'rt-live',
@@ -113,8 +107,6 @@ const LIVE_TOKENS = {
   expires_at:    Date.now() + 900_000,
   auth_time:     1_700_000_000,
 };
-
-// ─── Setup ────────────────────────────────────────────────────────────────────
 
 const mockClearTokens  = jest.fn<Promise<void>, []>().mockResolvedValue(undefined);
 const mockUnauthHandler = jest.fn();
@@ -139,8 +131,6 @@ afterEach(() => {
   rejectStepUp(new Error('afterEach drain'));
 });
 
-// ─── Branch 1: DPoP nonce challenge ──────────────────────────────────────────
-
 describe('401 WWW-Authenticate: DPoP error="use_dpop_nonce"', () => {
   it('retries the original request exactly once and does not clear tokens', async () => {
     const instance = getInstanceMock();
@@ -156,15 +146,13 @@ describe('401 WWW-Authenticate: DPoP error="use_dpop_nonce"', () => {
       expect.objectContaining({ _retried: true }),
     );
 
-    // Session must remain intact — no token clear, no unauthenticated event.
+    // Session must stay intact: no token clear, no unauthenticated event.
     expect(mockClearTokens).not.toHaveBeenCalled();
     expect(mockUnauthHandler).not.toHaveBeenCalled();
   });
 });
 
-// ─── Branch 2: STEP_UP_REQUIRED cancellation ─────────────────────────────────
-
-describe('401 body code: STEP_UP_REQUIRED — user cancels', () => {
+describe('401 body code: STEP_UP_REQUIRED, user cancels', () => {
   it('rejects with StepUpCancelledError and does not clear tokens or fire the unauthenticated handler', async () => {
     const error   = make401({ code: 'STEP_UP_REQUIRED', authTimeAge: 300 });
     const pending = getResErrorHandler()(error);
@@ -174,15 +162,13 @@ describe('401 body code: STEP_UP_REQUIRED — user cancels', () => {
 
     await expect(pending).rejects.toBeInstanceOf(StepUpCancelledError);
 
-    // Session must survive cancellation — tokens are still valid.
+    // Session must survive cancellation: tokens are still valid.
     expect(mockClearTokens).not.toHaveBeenCalled();
     expect(mockUnauthHandler).not.toHaveBeenCalled();
   });
 });
 
-// ─── Branch 3: INVALID_TOKEN + refresh failure ────────────────────────────────
-
-describe('401 body code: INVALID_TOKEN — refresh fails', () => {
+describe('401 body code: INVALID_TOKEN, refresh fails', () => {
   it('clears tokens and calls the unauthenticated handler when refresh throws a generic error', async () => {
     const error = make401({ code: 'INVALID_TOKEN' });
 

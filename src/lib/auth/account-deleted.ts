@@ -1,7 +1,7 @@
 /**
  * Account-deleted flag.
  * Persisted because the condition must survive a cold boot.
- * The passkey keeps authenticating successfully — login/begin and login/complete still mint valid tokens.
+ * The passkey keeps authenticating successfully: login/begin and login/complete still mint valid tokens.
  *
  * Without this flag the user would loop: relaunch -> passkey login succeeds ->
  * first authed call 404s -> back to landing -> repeat.

@@ -1,5 +1,5 @@
 /**
- * DeleteAccountModal — type-to-confirm gate for DELETE /account.
+ * DeleteAccountModal: type to confirm before DELETE /account.
  *
  * The consequences:
  *   1. Irreversible. No recovery path exists for anyone, including the operator.
@@ -122,7 +122,7 @@ export const DeleteAccountModal: React.FC<Props> = ({ visible, onCancel, onConfi
     try {
       await onConfirm();
     } catch (err) {
-      // User dismissed the passkey prompt — not an error state, just abort.
+      // User dismissed the passkey prompt. Not an error, just stop.
       if (err instanceof StepUpCancelledError) {
         setBusy(false);
         return;

@@ -20,13 +20,12 @@ declare module 'axios' {
   }
 }
 
-// ─── Auth event callbacks ─────────────────────────────────────────────────────
-// Register these in your root provider before any authenticated request fires.
+// Register these in the root provider before any authenticated request fires.
 // auth-provider.tsx registers setStepUpHandler; app/_layout.tsx registers setUnauthenticatedHandler.
 
 /** Metadata forwarded to the step-up UI so it can show context-aware copy. */
 export type StepUpHint = {
-  /** e.g. "POST /order" — for UX telemetry / copy. */
+  /** The request, such as "POST /order", for logs and the prompt's text. */
   operationName: string;
 };
 
@@ -38,7 +37,6 @@ export function setStepUpHandler(fn: (hint: StepUpHint) => void): void { _onStep
 export function setUnauthenticatedHandler(fn: () => void): void { _onUnauthenticated = fn; }
 export function setAccountDeletedHandler(fn: () => void): void { _onAccountDeleted = fn; }
 
-// ─── Step-up queue ────────────────────────────────────────────────────────────
 // All concurrent requests that hit STEP_UP_REQUIRED park here. auth-provider.tsx calls
 // resolveStepUp() on success or rejectStepUp(err) on cancellation / failure.
 
@@ -68,11 +66,6 @@ function waitForStepUp(hint: StepUpHint): Promise<void> {
   });
 }
 
-// ─── Refresh mutex ────────────────────────────────────────────────────────────
-// Concurrent callers that all need a refresh share a single in-flight promise.
-
-// ─── Auth failure ─────────────────────────────────────────────────────────────
-
 async function handleAuthFailure(): Promise<void> {
   await useAuthStore.getState().clearTokens();
   _onUnauthenticated?.();
@@ -80,7 +73,6 @@ async function handleAuthFailure(): Promise<void> {
   router.replace('/');
 }
 
-// ─── Per-origin BFF nonce cache ───────────────────────────────────────────────
 // Mirrors the auth-server nonce cache in kokioAuthClient but scoped to the BFF.
 
 const _bffNonceCache = new Map<string, string>();
@@ -93,25 +85,21 @@ function bffOrigin(): string | null {
   try { return new URL(base).origin; } catch { return null; }
 }
 
-// ─── Retry-aware config ───────────────────────────────────────────────────────
-
 type RetryableConfig = InternalAxiosRequestConfig & { _retried?: boolean };
 
-// ─── Axios instance ───────────────────────────────────────────────────────────
-// This is standard axios usage pattern
 // eslint-disable-next-line import/no-named-as-default-member
 const instance: AxiosInstance = axios.create({
   timeout: 30_000,
   paramsSerializer: (params) => qs.stringify(params),
 });
 
-// ── Request interceptor ───────────────────────────────────────────────────────
+// Request:
 // 1. Proactive refresh if expires_at - now < 60 s.
 // 2. Attach Authorization: DPoP <AT> and DPoP: <proof> (with ath).
 instance.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
   config.baseURL ??= Config.API_BASE_URL;
 
-  if (config.skipAuth) return config; // public endpoint — skip auth + correlation id
+  if (config.skipAuth) return config; // public endpoint: no auth headers or correlation id
 
   // Preserve a caller-supplied idempotency key, otherwise mint one.
   const correlationId = (config.headers['x-correlation-id'] as string | undefined) ?? uuidv4();
@@ -120,14 +108,16 @@ instance.interceptors.request.use(async (config: InternalAxiosRequestConfig) => 
   logger.debug('HTTP_REQUEST', { method: (config.method ?? 'GET').toUpperCase(), url: config.url, correlationId });
 
   const stored = useAuthStore.getState().tokens;
-  if (!stored) return config; // unauthenticated request — no auth headers
+  if (!stored) return config; // signed out: no auth headers
 
   let tokens = stored;
 
   // Proactive refresh: act before the AT expires mid-flight.
   if (tokens.expires_at - Date.now() < 60_000) {
     try { tokens = await refreshAccessToken(); }
-    catch { /* fall through — 401 handler will retry refresh reactively */ }
+    catch {
+      // Carry on: the 401 handler refreshes again.
+    }
   }
 
   // htu = full URL without query / fragment (RFC 9449 §4.2). Path parameters stay in,
@@ -152,7 +142,7 @@ instance.interceptors.request.use(async (config: InternalAxiosRequestConfig) => 
   return config;
 });
 
-// ── Response interceptor ──────────────────────────────────────────────────────
+// Response:
 // Success: cache BFF nonce + unwrap .data.
 // 401 INVALID_TOKEN or TOKEN_EXPIRED (3): refresh once, retry.
 // 401 STEP_UP_REQUIRED(4): wait for step-up, retry.
@@ -180,7 +170,7 @@ instance.interceptors.response.use(
     const origin   = bffOrigin();
     if (errNonce && origin) _bffNonceCache.set(origin, errNonce);
 
-    // Terminal state, valid on ANY authenticated endpoint — not just DELETE /account.
+    // Final state. Any authenticated endpoint can return it, not just DELETE /account.
     if (
       status === 404 &&
       (body?.code === 'ACCOUNT_DELETED' || body?.error === 'ACCOUNT_DELETED')
@@ -193,13 +183,13 @@ instance.interceptors.response.use(
       return Promise.reject(error.response ?? error);
     }
 
-    // Non-401 or already retried — pass through.
+    // Not a 401, or already retried: pass it on.
     if (status !== 401 || !cfg || cfg._retried) {
       return Promise.reject(error.response ?? error);
     }
     cfg._retried = true;
 
-    // 5. DPoP nonce challenge from BFF — nonce is now cached, retry re-builds proof.
+    // 5. DPoP nonce challenge from the BFF. The nonce is cached above, so the retry builds a new proof.
     if (wwwAuth.includes('use_dpop_nonce')) {
       return instance(cfg);
     }
@@ -209,10 +199,10 @@ instance.interceptors.response.use(
       return instance(cfg);
     }
 
-    // 4. Step-up required — park request until the user confirms the step-up prompt.
-    //    The BFF may return the error code in either `error` or `code` field.
-    //    On cancel / failure: reject the queued request only — the session is
-    //    still valid, so do NOT clear tokens or navigate away.
+    // 4. Step-up required: hold the request until the user confirms the step-up prompt.
+    //    The BFF may return the error code in either the `error` or the `code` field.
+    //    On cancel or failure, reject only the held request. The session is still valid,
+    //    so do NOT clear tokens or navigate away.
     if (body?.code === 'STEP_UP_REQUIRED' || body?.error === 'STEP_UP_REQUIRED') {
       const hint: StepUpHint = {
         operationName:       `${(cfg.method ?? 'GET').toUpperCase()} ${cfg.url ?? ''}`,
@@ -225,7 +215,7 @@ instance.interceptors.response.use(
       }
     }
 
-    // 3. Invalid / expired token — refresh once, retry with new AT.
+    // 3. Invalid or expired token: refresh once, then retry with the new AT.
     // The BFF sends TOKEN_EXPIRED without a WWW-Authenticate header.
     if (
       body?.code === 'INVALID_TOKEN' ||
@@ -248,12 +238,10 @@ instance.interceptors.response.use(
       }
     }
 
-    // Other 401 (e.g. UNAUTHORIZED on a public endpoint) — pass through as-is.
+    // Any other 401, such as UNAUTHORIZED on a public endpoint: pass it on as is.
     return Promise.reject(error.response ?? error);
   },
 );
-
-// ─── URL helpers ──────────────────────────────────────────────────────────────
 
 function buildHtu(base: string, path: string): string {
   if (path.startsWith('http://') || path.startsWith('https://')) {
@@ -271,8 +259,6 @@ function buildHtu(base: string, path: string): string {
 function safeOrigin(url: string): string | null {
   try { return new URL(url).origin; } catch { return null; }
 }
-
-// ─── Public API (identical interface to the original httpService.js) ──────────
 
 const EMPTY = {};
 

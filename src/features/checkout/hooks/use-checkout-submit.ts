@@ -327,7 +327,7 @@ export function useCheckoutSubmit({
         setHelioChargeToken(result.moonpayChargeId);
       } else {
         // EXTERNAL_WALLET_BROWSER and the device-wallet path share this browser
-        // fallback — both resolve to the same CRYPTO response shape.
+        // fallback: both resolve to the same CRYPTO response shape.
         // TODO: Revisit once the backend distinguishes direct transfers from processor payments.
         handleBrowserPay(result.moonpayPaymentPageUrl, result.correlationId);
       }

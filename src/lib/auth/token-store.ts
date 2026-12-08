@@ -2,8 +2,6 @@ import * as SecureStore from 'expo-secure-store';
 import { decodeJwt } from 'jose';
 import { AUTH_TOKENS_KEY, THIS_DEVICE_ONLY } from '@/lib/storage/keys';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 export type TokenBundle = {
   access_token: string;
   refresh_token: string;
@@ -19,11 +17,7 @@ export type IdTokenClaims = {
   auth_time?: number;
 };
 
-// ─── Storage key ─────────────────────────────────────────────────────────────
-// Single JSON blob so all five fields are written atomically.
-
-// ─── Persistence helpers ──────────────────────────────────────────────────────
-
+// One JSON blob, so all five fields are written together.
 // Every refresh saves again, so tokens saved by an older build move over on their own.
 export async function saveTokens(bundle: TokenBundle): Promise<void> {
   await SecureStore.setItemAsync(AUTH_TOKENS_KEY, JSON.stringify(bundle), THIS_DEVICE_ONLY);
@@ -43,8 +37,7 @@ export async function clearTokens(): Promise<void> {
   await SecureStore.deleteItemAsync(AUTH_TOKENS_KEY);
 }
 
-// ─── id_token claims ──────────────────────────────────────────────────────────
-// Decodes the JWT payload without signature verification — for UI display only.
+// Decodes the JWT payload without checking the signature, so use it for display only.
 
 export function parseIdToken(idToken: string): IdTokenClaims {
   try {

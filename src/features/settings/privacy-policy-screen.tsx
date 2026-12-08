@@ -68,7 +68,7 @@ export default function PrivacyPolicyModal() {
       style={[styles.safeArea, { backgroundColor: bg }]}
       edges={["top", "bottom"]}
     >
-      {/* Header — inline since this is a root-stack modal with no layout header */}
+      {/* Header drawn here, since this is a root-stack modal with no layout header */}
       <View style={styles.header}>
         <View style={styles.spacer} />
         <Text style={styles.headerTitle}>Privacy Policy</Text>

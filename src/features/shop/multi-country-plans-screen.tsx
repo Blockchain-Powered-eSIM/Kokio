@@ -42,7 +42,7 @@ export default function MultiCountryPlans() {
   }, [countries, normalisedQuery, selected]);
 
   const { matches, isLoading, isError, refetch } = useMultiCountryPlans(selected);
-  // Only plans that cover every selected country — partial matches are left out entirely.
+  // Only plans that cover every selected country. Partial matches are left out entirely.
   const fullMatches = matches.filter((m) => m.coveredCount === selected.length);
   const { filters, isActive: filtersActive, clearFilters } = useShopFilters();
   const filteredPlans = useMemo(

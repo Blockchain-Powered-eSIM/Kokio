@@ -19,7 +19,6 @@ import { queryClient, asyncStoragePersister, PERSIST_BUSTER, stripActivationCode
 
 export { queryClient, asyncStoragePersister };
 
-// ─── Persisted query keys ──────────────────────────────────────────────────────
 const PERSISTED_KEYS: Set<string> = new Set([DEVICE_ESIMS_KEY, DEVICE_ORDERS_KEY]);
 
 export const Providers = ({ children }: { children: ReactNode }) => {

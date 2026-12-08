@@ -43,8 +43,8 @@ export default function MenuScreen() {
   const bg = colors.background;
   const isShortWindow = useIsShortWindow();
 
-  // Resets to the main menu whenever the Settings tab icon is pressed —
-  // including re-tapping while already here — instead of leaving whatever
+  // Resets to the main menu whenever the Settings tab icon is pressed,
+  // including re-tapping while already here, instead of leaving whatever
   // sub-view (About/Contact/Delete Account) was last opened on screen.
   useEffect(() => {
     const unsubscribe = navigation.addListener("tabPress", () => {

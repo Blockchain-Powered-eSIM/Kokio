@@ -19,8 +19,6 @@ jest.mock('@/lib/api/http-client', () => ({
 
 const mockGet = api.get as jest.MockedFunction<typeof api.get>;
 
-// ─── Fixtures ─────────────────────────────────────────────────────────────────
-
 const ACCOUNT_DATA = {
   deviceWalletAddress:    '0xabc123def456abc123def456abc123def456abc1',
   deviceUniqueIdentifier: 'c3a1b2d4-e5f6-7890-abcd-ef1234567890',
@@ -37,11 +35,7 @@ function bffError(code: string) {
   return { success: false, code, correlationId: null, message: code };
 }
 
-// ─── Setup ────────────────────────────────────────────────────────────────────
-
 beforeEach(() => jest.clearAllMocks());
-
-// ─── getAccount ───────────────────────────────────────────────────────────────
 
 describe('getAccount', () => {
   describe('request shape', () => {
@@ -57,7 +51,7 @@ describe('getAccount', () => {
       expect(mockGet).toHaveBeenCalledTimes(1);
     });
 
-    it('takes no parameters — identity is resolved from the JWT server-side', async () => {
+    it('takes no parameters, since identity is resolved from the JWT server-side', async () => {
       mockGet.mockResolvedValue(accountEnvelope());
       await getAccount();
       expect(mockGet.mock.calls[0]).toHaveLength(1);

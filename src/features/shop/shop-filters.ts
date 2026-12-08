@@ -1,7 +1,7 @@
 // Client-side plan filters for the Shop screen.
 //
 // The BFF's `/catalogue` endpoint only supports server-side filtering by
-// planType / vendor / coverageType / includeTopup / includeBackup — price,
+// planType / vendor / coverageType / includeTopup / includeBackup. Price,
 // data amount, and validity have no server-side filter, so these presets
 // filter the already-fetched `plans` array on the device.
 

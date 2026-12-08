@@ -33,7 +33,7 @@ type TabType = "Direct" | "QR" | "Manual";
 const DECOY_QR = "LPA:1$locked.example$LOCKED";
 const MASKED = "••••••••••••";
 
-// Lightning bolt's natural yellow — kept fixed across light/dark theme, not tinted by theme tokens.
+// Lightning bolt's natural yellow, the same in light and dark theme rather than a theme colour.
 const FLASH_COLOR = "#FFC107";
 
 const warningStyles = StyleSheet.create({

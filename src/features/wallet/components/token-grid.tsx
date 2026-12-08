@@ -5,6 +5,7 @@ import { ThemedText } from "@/components/themed-text";
 import { useColors } from "@/hooks/use-colors";
 import { TokenIcon } from "./token-icon";
 import { tokenId, type WalletToken } from "../hooks/use-wallet-tokens";
+import { NO_VALUE } from "@/lib/format";
 
 // The four built-in tokens; empty slots keep every token in the same place whatever the count.
 const TOKEN_SLOTS = 4;
@@ -35,7 +36,7 @@ function TokenCell({ token, iconSize }: { token: WalletToken; iconSize: number }
         {token.symbol}
       </ThemedText>
       <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} variant="sm" numberOfLines={1} style={{ marginTop: 2 }}>
-        {token.amount ?? "—"}
+        {token.amount ?? NO_VALUE}
       </ThemedText>
     </View>
   );

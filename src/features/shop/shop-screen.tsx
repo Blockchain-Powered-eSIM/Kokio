@@ -69,7 +69,7 @@ const Shop = () => {
   useEffect(() => () => debouncedOnSearch.cancel(), [debouncedOnSearch]);
 
   // tabPress bubbles up to the nearest ancestor tab navigator (the bottom
-  // Tabs), so this fires whenever the Shop tab icon is pressed — including
+  // Tabs), so this fires whenever the Shop tab icon is pressed, including
   // when switching back into Shop from a different tab. Remounting
   // TabsNavigator (via the key bump) resets it to its first screen
   // (Countries) instead of silently keeping whatever top-tab (Regions/

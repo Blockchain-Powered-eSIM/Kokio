@@ -10,8 +10,6 @@ export type CataloguePlan = components['schemas']['CataloguePlan'];
 
 export type { GetCatalogueParams, CatalogueResponse, ServiceRegionsResponse };
 
-// ─── Catalogue plans ──────────────────────────────────────────────────────────
-
 // Dev builds show only VENDOR1 plans: it is the only vendor with a sandbox, so a VENDOR2
 // plan bought while testing would issue a real eSIM.
 const DEV_CATALOGUE_FILTER: Partial<GetCatalogueParams> = __DEV__ ? { vendor: 'VENDOR1' } : {};
@@ -39,8 +37,6 @@ export async function getAllCatalogue(params: GetCatalogueParams): Promise<Catal
   }
   return { ...first, plans };
 }
-
-// ─── Service regions (public, cached) ────────────────────────────────────────
 
 const REGIONS_TTL_MS = 5 * 60 * 1000;
 

@@ -6,6 +6,7 @@ import { logger } from '@/lib/logger';
 import { useContacts } from './use-contacts';
 import { pasteAddressFromClipboard } from '../clipboard-address';
 import { normalizeAddressInput } from '@/features/wallet/address';
+import { NO_VALUE } from '@/lib/format';
 
 type SendParams = { id?: string; alias?: string; scannedAddress?: string };
 
@@ -69,8 +70,8 @@ export function useSendRecipient(params: SendParams) {
     : (contactWalletAddress && isAddress(contactWalletAddress) ? (contactWalletAddress as Address) : undefined);
 
   const recipientLabel = isRawAddressMode
-    ? (isAddress(trimmedAddress) ? `${trimmedAddress.slice(0, 6)}…${trimmedAddress.slice(-4)}` : '—')
-    : (activeContact?.alias || '—');
+    ? (isAddress(trimmedAddress) ? `${trimmedAddress.slice(0, 6)}…${trimmedAddress.slice(-4)}` : NO_VALUE)
+    : (activeContact?.alias || NO_VALUE);
 
   const scanQr = () => {
     router.push({ pathname: '/(tabs)/(wallet)/(contacts)/qr-code', params: { returnTo: 'send' } });

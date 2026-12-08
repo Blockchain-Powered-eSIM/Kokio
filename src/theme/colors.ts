@@ -1,29 +1,29 @@
 export const Colors = {
   light: {
     text: "#1A3D4F",           // deep navy
-    background: "#A8D8E8",     // sky blue — app bg
+    background: "#A8D8E8",     // sky blue, app background
     tint: "#2A8FA0",
     icon: "#2A8FA0",
     tabIconDefault: "#7ABCCC",
     tabIconSelected: "#2A8FA0",
     headerText: "#4A8090",
-    foreground: "#4A8090",     // slate — secondary text
-    card: "#FFFFFF",           // white — main cards
+    foreground: "#4A8090",     // slate, secondary text
+    card: "#FFFFFF",           // white, main cards
     cardForeground: "#1A3D4F",
     popover: "#FFFFFF",
     popoverForeground: "#1A3D4F",
     primary: "#2A8FA0",        // deep teal
     primaryForeground: "#FFFFFF",
-    secondary: "#E8614A",      // coral — CTA
+    secondary: "#E8614A",      // coral, CTA
     secondaryForeground: "#FFFFFF",
     muted: "#C5E8F2",          // sky muted
     mutedForeground: "#7ABCCC",
-    accent: "#2A8FA0",         // deep teal — icons/active
+    accent: "#2A8FA0",         // deep teal, icons and active items
     accentForeground: "#FFFFFF",
     destructive: "#FF453A",
     destructiveForeground: "#FFFFFF",
     border: "#C5E8F2",
-    input: "#EEF8FC",          // cloud white — inputs
+    input: "#EEF8FC",          // cloud white, inputs
     ring: "#2A8FA0",
     inactive: "#9BA1A6",
   },
@@ -115,7 +115,7 @@ export const LIGHT_TOKENS = {
   skeletonHighlight: "#EEF8FC",
   destructive: "#FF453A",
   secondaryBackground: "#FFFFFF",   // white tab bar
-  goldenYellow: "#E8614A",          // coral — no yellow in light theme
+  goldenYellow: "#E8614A",          // coral, as the light theme has no yellow
   shopCta: "#7ABCCC",               // light: muted sky blue
   commitButton: "#E8614A",          // light: coral for Pay, Send and sign-in buttons
   cardForeground: "#1A3D4F",

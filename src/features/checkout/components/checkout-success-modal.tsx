@@ -31,9 +31,9 @@ interface CheckoutSuccessModalProps {
   onInstallESIM?: () => void;
   /** Goes to Orders; used by every variant except `install`. */
   onDone?: () => void;
-  /** Label of the plan just purchased, e.g. "United Arab Emirates · 7 Days · 1GB" — topup variant only. */
+  /** Label of the plan just purchased, e.g. "United Arab Emirates · 7 Days · 1GB". Top-up variant only. */
   topupFromLabel?: string;
-  /** Label of the existing eSIM the top-up was applied to — topup variant only. */
+  /** Label of the existing eSIM the top-up was applied to. Top-up variant only. */
   topupToLabel?: string;
 }
 

@@ -3,8 +3,6 @@ import { BffError } from './errors';
 export type { paths, components, operations } from './generated/kokio-bff';
 export { BffError, formatBffError } from './errors';
 
-// ─── BFF response envelope types ─────────────────────────────────────────────
-
 interface BffSuccessEnvelope<T> {
   success: true;
   correlationId: string | null;
@@ -21,7 +19,6 @@ interface BffErrorEnvelope {
 
 type BffEnvelope<T> = BffSuccessEnvelope<T> | BffErrorEnvelope;
 
-// ─── unwrapBffResponse ────────────────────────────────────────────────────────
 // The httpService interceptor already strips the Axios wrapper and returns the
 // raw BFF envelope as the resolved value. This helper asserts success and
 // extracts .data, or throws BffError on success: false.

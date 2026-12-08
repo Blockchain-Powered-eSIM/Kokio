@@ -22,8 +22,6 @@ jest.mock('@/lib/api/http-client', () => ({
 
 const mockGet = api.get as jest.MockedFunction<typeof api.get>;
 
-// ─── Fixtures ─────────────────────────────────────────────────────────────────
-
 const COMPATIBLE_RESULT = {
   esimId:        '0xESIM01',
   compatible:    true,
@@ -53,11 +51,7 @@ function bffError(code: string) {
   return { success: false, code, correlationId: null, message: code };
 }
 
-// ─── Setup ────────────────────────────────────────────────────────────────────
-
 beforeEach(() => jest.clearAllMocks());
-
-// ─── checkEsimCompatibility ───────────────────────────────────────────────────
 
 describe('checkEsimCompatibility', () => {
   describe('request shape', () => {
@@ -79,7 +73,7 @@ describe('checkEsimCompatibility', () => {
       );
     });
 
-    it('forwards planId as query param — esimId is in the path, not params', async () => {
+    it('forwards planId as a query param; esimId is in the path, not params', async () => {
       mockGet.mockResolvedValue(compatibilityEnvelope());
       await checkEsimCompatibility({ planId: 'plan-1' }, '0xESIM01');
       const [, params] = mockGet.mock.calls[0];
@@ -100,10 +94,10 @@ describe('checkEsimCompatibility', () => {
       expect(mockGet).toHaveBeenCalledTimes(1);
     });
 
-    it('does not pass skipAuth — authenticated endpoint requires DPoP proof', async () => {
+    it('does not pass skipAuth, since the endpoint requires a DPoP proof', async () => {
       mockGet.mockResolvedValue(compatibilityEnvelope());
       await checkEsimCompatibility({ planId: 'plan-1' }, '0xESIM01');
-      // api.get is called with only (url, params) — no config object with skipAuth
+      // api.get is called with only (url, params), with no config object holding skipAuth
       expect(mockGet.mock.calls[0]).toHaveLength(2);
     });
   });

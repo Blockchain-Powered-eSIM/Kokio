@@ -3,8 +3,6 @@ import type { Kokio } from "kokio-sdk";
 import type { KokioSmartAccount } from "kokio-sdk/types";
 import type { Hex } from "viem";
 
-// ─── Types ────────────────────────────────────────────────────────────────────
-
 export interface UserPasskey {
   credentialId: string;
   x: Hex;
@@ -106,8 +104,6 @@ export function kokioReducer(kokio: KokioState, action: AuthActionType): KokioSt
       return kokio;
   }
 }
-
-// ─── Context shape ────────────────────────────────────────────────────────────
 
 export interface KokioProviderType {
   kokio: KokioState;

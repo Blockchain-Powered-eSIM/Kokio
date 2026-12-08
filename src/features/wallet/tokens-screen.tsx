@@ -11,6 +11,7 @@ import { useCustomTokens } from './hooks/use-custom-tokens';
 import { useKokio } from '@/hooks/use-kokio';
 import { AddTokenSheet } from './components/add-token-sheet';
 import { TokenIcon } from './components/token-icon';
+import { NO_VALUE } from '@/lib/format';
 
 const Tokens = () => {
   const colors = useColors();
@@ -47,7 +48,7 @@ const Tokens = () => {
                     <ThemedText bold variant='xl' numberOfLines={1} className='ml-3 mr-3' style={{ flexShrink: 1 }}>{token.symbol}</ThemedText>
                   </View>
                   <View className='flex-col items-end'>
-                    <ThemedText variant='xl'>{token.amount ?? '—'}</ThemedText>
+                    <ThemedText variant='xl'>{token.amount ?? NO_VALUE}</ThemedText>
                     <ThemedText darkColor={colors.foreground} variant='sm'>{token.usd ? `$${token.usd}` : ''}</ThemedText>
                   </View>
                 </View>

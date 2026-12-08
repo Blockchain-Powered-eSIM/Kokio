@@ -31,12 +31,8 @@ interface KokioProviderProps {
   children: ReactNode;
 }
 
-// ─── Provider ─────────────────────────────────────────────────────────────────
-
 export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
   const [kokio, dispatch] = useReducer(kokioReducer, initialState);
-
-  // ── Actions ───────────────────────────────────────────────────────────────
 
   const clearError = () => {
     dispatch({ type: "CLEAR_ERROR" });
@@ -146,11 +142,11 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
   };
 
   /**
-   * ── Background wallet-deployment watcher ──────────────────────────────────
+   * Background wallet-deployment watcher.
    *
    * Deployment is cron-driven server-side and can take up to 6-7 minutes in the worst case, so nothing should block a screen waiting on it. 
-   * This confirms completion in the background — races the BFF's walletState against a direct on-chain registry read (whichever answers first wins)
-   * — and populates userWallet once confirmed, whether or not the user is still looking at a wallet screen.
+   * This confirms completion in the background. It races the BFF's walletState against a direct onchain registry read (whichever answers first wins)
+   * and populates userWallet once confirmed, whether or not the user is still looking at a wallet screen.
    * Called right after a deploy request is submitted, and again from the auto-derive effect below on app boot if one was already in flight.
    */
   const walletDeploymentWatchInFlight = useRef(false);
@@ -243,8 +239,6 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
     clearKokio();
   };
 
-  // ── Boot hydration ────────────────────────────────────────────────────────
-
   useEffect(() => {
     const fetchUserData = async () => {
       const [storedWalletAddress, deviceUID] = await Promise.all([
@@ -312,7 +306,7 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
   }, []);
 
   /**
-   * Reset in-memory Kokio state when the account is deleted — either explicitly via Settings,
+   * Reset in-memory Kokio state when the account is deleted, either explicitly via Settings,
    * or when ANY authed endpoint returns 404 ACCOUNT_DELETED (the interceptor path, where no screen is involved).
    *
    * State-only by design: storage is owned by purgeAccountLocalState, which runs in the same sequence.
@@ -329,14 +323,12 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
   );
 
   /**
-   * ── SDK initialisation + wallet auto-derivation ───────────────────────────
-   *
-   * Two-step effect:
-   *   Step 1   —   Initialise the SDK when deviceUID + userPasskey are available but sdk is not constructed.
-   *                setupKokio dispatches SET_KOKIO and returns; 
+   * SDK setup and wallet auto-derivation, in two steps:
+   *   Step 1:      Initialise the SDK when deviceUID + userPasskey are available but sdk is not constructed.
+   *                setupKokio dispatches SET_KOKIO and returns;
    *                the effect re-fires with kokio.sdk populated.
    *
-   *   Step 2   —   When sdk is ready and userWallet is absent,
+   *   Step 2:      When sdk is ready and userWallet is absent,
    *                read GET /account/wallet's walletState to distinguish:
    *                - New registration, or a deployment still in progress :
    *                  walletState is NOT_DEPLOYED or DEPLOYING -> skip
@@ -347,7 +339,7 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
    *                  persist via setupKokioUserWallet.
    *
    *                GET /account/wallet needs only DPoP auth, no step-up, so
-   *                this never prompts for biometrics on its own — unlike
+   *                this never prompts for biometrics on its own, unlike
    *                GET /account, which does require step-up and must not be
    *                used here.
    */
@@ -380,7 +372,7 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
             return;
           }
           if (walletState !== 'DEPLOYED') {
-            // New registration — nothing deployed or in progress yet.
+            // New registration: nothing deployed or in progress yet.
             logger.debug('WALLET_AUTO_DERIVE_SKIPPED', { reason: 'not_deployed', walletState });
             return;
           }
@@ -420,7 +412,7 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
   ]);
 
   /**
-   * ── Smart account upgrade for returning users ─────────────────────────────
+   * Smart account upgrade for returning users.
    *
    * setupKokio's `createKokioClient(...)` above binds no smart account, so the constructor
    * never receives `smartAccountClient` / `deviceWalletAddress` and leaves
@@ -431,7 +423,7 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
    * derives a smart account client and rebuilds `Kokio` with the two extra
    * args bound, replacing the in-memory instance via SET_KOKIO.
    *
-   * `getSmartWallet`/`getSmartWalletClient` only derive the account/client —
+   * `getSmartWallet`/`getSmartWalletClient` only derive the account/client;
    * no passkey or biometric prompt fires here (that only happens on
    * sendUserOperation, which this deliberately never calls).
    *
@@ -439,7 +431,7 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
    * because the attempt is best-effort and non-fatal: if it fails once (a
    * transient RPC hiccup deriving the client) or simply hasn't finished yet
    * by the time a screen needs `kokio.sdk.deviceWallet`, there was previously
-   * no way to retry within the session short of restarting the app — every
+   * no way to retry within the session short of restarting the app, and every
    * `deviceWallet`-dependent write (e.g. the eSIM top-up toggle) would keep
    * failing with "Wallet not ready..." until then. Idempotent: a no-op
    * whenever `deviceWallet` is already set or an attempt is already in
@@ -447,7 +439,7 @@ export const KokioProvider: React.FC<KokioProviderProps> = ({ children }) => {
    *
    * Returns the current/updated `Kokio` instance (or `null` if unavailable)
    * rather than relying on callers to re-read `kokio.sdk` from context after
-   * awaiting — a caller's own `kokio` closure captured before this resolves
+   * awaiting: a caller's own `kokio` closure captured before this resolves
    * would otherwise still be looking at the pre-upgrade instance until their
    * component's next render.
    */

@@ -11,6 +11,7 @@ import { PASSKEY_LABEL } from "@/lib/constants/app";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/button";
+import { NO_VALUE } from "@/lib/format";
 
 interface WalletProps {
   isWalletAdded: boolean;
@@ -104,7 +105,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
                     lightColor={LIGHT_TOKENS.cardForeground}
                     darkColor={DARK_TOKENS.cardForeground}
                   >
-                    {balance === undefined ? "—" : `$${balance}`}
+                    {balance === undefined ? NO_VALUE : `$${balance}`}
                   </ThemedText>
                 )}
                 {onRefreshBalance && (

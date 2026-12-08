@@ -13,7 +13,7 @@ interface ReceiveAddressCardProps {
 }
 
 // The QR + address + copy block shared by ReceiveSheet and DepositSheet's
-// "From another wallet" option — both are the same action (show this wallet's
+// "From another wallet" option. Both are the same action (show this wallet's
 // address so funds can be sent to it from elsewhere).
 export function ReceiveAddressCard({ address }: ReceiveAddressCardProps) {
   const colors = useColors();

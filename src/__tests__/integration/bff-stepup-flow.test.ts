@@ -27,7 +27,7 @@ import { useAuthStore }           from '@/lib/auth/auth-store';
 const mockClearTokens  = jest.fn<Promise<void>, []>();
 const mockSetTokens    = jest.fn<Promise<void>, [unknown]>();
 
-// Stable token object — tests check it is NOT nullified after step-up cancel.
+// Stable token object: tests check it is NOT nullified after step-up cancel.
 const mockLiveTokens = {
   access_token:  'at-live-1',
   refresh_token: 'rt-live-1',
@@ -57,8 +57,6 @@ jest.mock('@/lib/api/http-client', () => ({
 
 const mockGet  = api.get  as jest.MockedFunction<typeof api.get>;
 const mockPost = api.post as jest.MockedFunction<typeof api.post>;
-
-// ─── Fixtures ─────────────────────────────────────────────────────────────────
 
 const PLAN_ID = 'us-5gb-30d';
 const ESIM_ID = 'esim-ref-01234';
@@ -98,8 +96,6 @@ function plansEnvelope() {
   };
 }
 
-// ─── Setup ────────────────────────────────────────────────────────────────────
-
 beforeEach(() => {
   jest.clearAllMocks();
   // Reset getState to always return mockLiveTokens (some tests may override)
@@ -109,8 +105,6 @@ beforeEach(() => {
     setTokens:   mockSetTokens,
   });
 });
-
-// ─── StepUpCancelledError propagation ────────────────────────────────────────
 
 describe('StepUpCancelledError propagation from BFF order calls', () => {
   it('createOrder propagates StepUpCancelledError (new eSIM)', async () => {
@@ -140,8 +134,6 @@ describe('StepUpCancelledError propagation from BFF order calls', () => {
     });
   });
 });
-
-// ─── Session intact after cancellation ───────────────────────────────────────
 
 describe('session is intact after step-up cancellation', () => {
   it('clearTokens is NOT called when the user cancels step-up', async () => {
@@ -177,10 +169,8 @@ describe('session is intact after step-up cancellation', () => {
   });
 });
 
-// ─── Retry after step-up completes ───────────────────────────────────────────
-
 describe('order succeeds when retried after step-up completes', () => {
-  it('user cancels first attempt, then completes biometrics — retry succeeds', async () => {
+  it('user cancels first attempt, then completes biometrics, and the retry succeeds', async () => {
     mockPost
       .mockRejectedValueOnce(new StepUpCancelledError())  // first: user cancels
       .mockResolvedValueOnce(orderEnvelope());             // second: step-up done
@@ -231,8 +221,6 @@ describe('order succeeds when retried after step-up completes', () => {
   });
 });
 
-// ─── Step-up does not affect unrelated BFF calls ─────────────────────────────
-
 describe('step-up cancellation does not affect unrelated BFF operations', () => {
   it('catalogue browsing succeeds immediately after a step-up cancellation', async () => {
     mockPost.mockRejectedValueOnce(new StepUpCancelledError());
@@ -270,7 +258,7 @@ describe('step-up cancellation does not affect unrelated BFF operations', () => 
     // 2. Attempt order → step-up → user cancels
     await expect(submitOrder(NEW_ORDER_REQ)).rejects.toBeInstanceOf(StepUpCancelledError);
 
-    // 3. Check compatibility again — works fine
+    // 3. Check compatibility again, which works
     const second = await checkEsimCompatibility({ planId: PLAN_ID }, ESIM_ID);
     expect(second.results.filter((r: any) => r.compatible)).toHaveLength(1);
   });

@@ -18,7 +18,7 @@ export class MissingSignupDataError extends Error {
 
 // Deployment is processed by a backend cron (every 5 minutes, up to 6-7
 // minutes worst case), so this only submits the request and returns
-// immediately — it never blocks waiting for completion. providers/kokio-provider.tsx's
+// immediately. It never blocks waiting for completion. providers/kokio-provider.tsx's
 // beginWalletDeploymentWatch takes over confirming it in the background,
 // which keeps working even if the caller navigates away right after this
 // resolves.

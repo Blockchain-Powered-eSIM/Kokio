@@ -2,9 +2,9 @@
 // The single sanctioned logging seam is the logger (allowlisted below).
 //
 // Scope: only `src/` is scanned. Excluded, by design:
-//   - **/generated/**            — generated OpenAPI types (never hand-edited)
-//   - **/__tests__/**, *.test.*, *.spec.*  — test code
-//   - the logger                 — the one allowed console site
+//   - **/generated/**: generated OpenAPI types (never hand-edited)
+//   - **/__tests__/**, *.test.*, *.spec.*: test code
+//   - the logger: the one allowed console site
 //
 // Comment handling: block comments and `//` line comments are stripped before
 // matching, so commented-out console lines are ignored.

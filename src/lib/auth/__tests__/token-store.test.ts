@@ -6,8 +6,6 @@
  * jest.resetModules() so the SecureStore mock always starts empty.
  */
 
-// ─── Mock expo-secure-store ───────────────────────────────────────────────────
-
 const mockStore: Record<string, string> = {};
 
 jest.mock('expo-secure-store', () => ({
@@ -16,9 +14,7 @@ jest.mock('expo-secure-store', () => ({
   deleteItemAsync: jest.fn(async (key: string) => { delete mockStore[key]; }),
 }));
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-// A real base64url-encoded JWT with sub + auth_time — no valid signature, but
+// A real base64url-encoded JWT with sub + auth_time. No valid signature, but
 // decodeJwt() only needs the header and payload segments.
 const MOCK_ID_TOKEN =
   'eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9' +
@@ -47,8 +43,6 @@ beforeEach(() => {
   // Wipe the in-memory store before each test
   Object.keys(mockStore).forEach((k) => delete mockStore[k]);
 });
-
-// ─── Persistence round-trip ───────────────────────────────────────────────────
 
 describe('saveTokens / loadTokens', () => {
   it('restores all five fields after a round-trip', async () => {
@@ -79,8 +73,6 @@ describe('saveTokens / loadTokens', () => {
   });
 });
 
-// ─── clearTokens ─────────────────────────────────────────────────────────────
-
 describe('clearTokens', () => {
   it('leaves SecureStore empty after a save+clear cycle', async () => {
     const { saveTokens, loadTokens, clearTokens } = freshModule();
@@ -103,8 +95,6 @@ describe('clearTokens', () => {
     expect(SecureStore.deleteItemAsync).toHaveBeenCalledWith('kokio.auth.tokens');
   });
 });
-
-// ─── parseIdToken ─────────────────────────────────────────────────────────────
 
 describe('parseIdToken', () => {
   it('extracts sub from the id_token payload', () => {

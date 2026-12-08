@@ -6,6 +6,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useColors } from '@/hooks/use-colors';
 import { useTheme } from '@/providers/theme-context';
+import { NO_VALUE } from '@/lib/format';
 
 export const SendAmountSection = ({
   amount,
@@ -75,7 +76,7 @@ export const SendAmountSection = ({
           <View>
             <ThemedText lightColor="#000000" light className='mt-2'>Token</ThemedText>
             <View className='flex-row mt-1 gap-x-2 items-center '>
-              <ThemedText lightColor="#000000" variant='xl' numberOfLines={1}>{selectedSymbol || '—'}</ThemedText>
+              <ThemedText lightColor="#000000" variant='xl' numberOfLines={1}>{selectedSymbol || NO_VALUE}</ThemedText>
             </View>
             <ThemedText variant='xsm' numberOfLines={1} style={{ color: colors.mutedForeground }}>
               {isBalanceLoading ? 'Loading…' : isBalanceKnown ? balance : selectedSymbol ? 'Unavailable' : 'No balance'}

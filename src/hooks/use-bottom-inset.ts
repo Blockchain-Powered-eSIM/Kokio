@@ -21,7 +21,7 @@ export function useBottomInset(floor: number = Theme.spacing.md): number {
  * the opaque 3-button nav bar but should sit flush under gesture nav.
  *
  * NOTE: 
- * This is a heuristic by necessity — nav type isn't exposed by safe-area-context. 
+ * A best guess by necessity: safe-area-context doesn't expose the navigation type.
  * Inset magnitude is a reliable-enough proxy.
  */
 export function useNavBarInset(): number {

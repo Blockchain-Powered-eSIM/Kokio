@@ -1,5 +1,3 @@
-// ─── User-facing message map ──────────────────────────────────────────────────
-
 const BFF_ERROR_MESSAGES: Record<string, string> = {
   // Generic
   INTERNAL_SERVER_ERROR:  'Something went wrong. Please try again.',
@@ -84,8 +82,6 @@ export function resolveBffErrorMessage(code: string, httpStatus?: number): strin
   return 'Something went wrong. Please try again.';
 }
 
-// ─── BffError ─────────────────────────────────────────────────────────────────
-
 export class BffError extends Error {
   readonly code: string;
   readonly httpStatus?: number;
@@ -107,7 +103,6 @@ export function isAccountDeletedError(e: unknown): boolean {
   return e instanceof BffError && e.code === 'ACCOUNT_DELETED';
 }
 
-// ─── formatBffError ───────────────────────────────────────────────────────────
 // Pass the caught value directly; returns a string ready for showMessage().
 
 export function formatBffError(error: unknown): string {

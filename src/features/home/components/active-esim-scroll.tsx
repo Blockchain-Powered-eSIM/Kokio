@@ -26,16 +26,12 @@ import { Button } from "@/components/ui/button";
 import { HOME_CARD_SPACING, createHomeStyles } from "../home-styles";
 import ContinueBuyingCard from "./continue-buying-card";
 
-// ─── Constants ────────────────────────────────────────────────────────────────
-
 // Cards in the row take 90% of the window, so the next one peeks in.
 const ITEM_WIDTH_RATIO = 0.9;
 // Loading key and list key of the Continue buying card. eSIM cards use their eSimRef.
 const CONTINUE_BUYING_KEY = "continue-buying";
 
 type HomeCard = { kind: "esim"; doc: ESimDocument } | { kind: "continue"; item: LastBrowsed };
-
-// ─── Styles ───────────────────────────────────────────────────────────────────
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
@@ -79,8 +75,6 @@ const createStyles = (colors: Palette) =>
       marginTop: 6,
     },
   });
-
-// ─── HomeEsimCard ─────────────────────────────────────────────────────────────
 
 // Extends ESIMItem, for the home page only, with install affordances (iOS
 // "Quick install" button / Android LPA string) when not yet installed, or
@@ -177,9 +171,7 @@ const HomeEsimCard = ({
   );
 };
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
-// No props — self-fetching via useEsims().
+// No props: it loads its own data through useEsims().
 const ActiveESIMsScroll = () => {
   const styles = useThemedStyles(createStyles);
   const homeStyles = useThemedStyles(createHomeStyles);
@@ -201,7 +193,7 @@ const ActiveESIMsScroll = () => {
   );
 
   // Navigate to the Orders tab, expanding the card for this eSIM.
-  // Uses eSimRef as the expand key — orders.tsx matches on eSimRef.
+  // Uses eSimRef as the expand key, because the Orders screen matches on eSimRef.
   const handleESIMPress = (doc: ESimDocument) => {
     return () => {
       router.push({
@@ -241,7 +233,7 @@ const ActiveESIMsScroll = () => {
     );
 
   // Show the same empty-state card while loading and when there is nothing to show.
-  // Silent on error — the user can check the Orders tab for the authoritative list.
+  // Silent on error: the Orders tab has the full list.
   if (isLoading || _isEmpty(cards)) {
     return (
       <View style={homeStyles.section}>

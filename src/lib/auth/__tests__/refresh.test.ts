@@ -9,7 +9,6 @@
  * tests so the module-level _inFlight mutex always starts null.
  */
 
-// ─── Shared mutable mock state ────────────────────────────────────────────────
 // Defined outside freshModule() so the mock factories can close over them and
 // tests can mutate the initial token bundle between calls.
 
@@ -52,8 +51,6 @@ function invalidGrantResp() {
   return { success: false, code: 'INVALID_GRANT' };
 }
 
-// ─── Fresh module helper ──────────────────────────────────────────────────────
-
 function freshModule() {
   jest.resetModules();
 
@@ -83,8 +80,6 @@ function freshModule() {
   return require('../refresh') as typeof import('../refresh');
 }
 
-// ─── Setup ────────────────────────────────────────────────────────────────────
-
 beforeEach(() => {
   mockStore.tokens = makeBundle(0); // initial bundle: at-0 / rt-0
   jest.clearAllMocks();
@@ -92,8 +87,6 @@ beforeEach(() => {
   mockClearTokens.mockImplementation(async () => { mockStore.tokens = null; });
   mockBuildDpopProof.mockResolvedValue('mock-proof');
 });
-
-// ─── Token rotation ───────────────────────────────────────────────────────────
 
 describe('token rotation', () => {
   it('returns the new token bundle on a successful refresh', async () => {
@@ -166,8 +159,6 @@ describe('token rotation', () => {
   });
 });
 
-// ─── invalid_grant → family revocation ───────────────────────────────────────
-
 describe('invalid_grant handling', () => {
   it('throws TokenFamilyRevokedError on invalid_grant', async () => {
     const { refreshAccessToken, TokenFamilyRevokedError } = freshModule();
@@ -214,7 +205,7 @@ describe('invalid_grant handling', () => {
     await refreshAccessToken();
     expect(mockStore.tokens?.refresh_token).toBe('rt-1');
 
-    // Replay: pretend the old RT is replayed — server responds invalid_grant
+    // Replay: pretend the old RT is replayed, so the server responds invalid_grant
     mockToken.mockResolvedValueOnce(invalidGrantResp());
     await expect(refreshAccessToken()).rejects.toBeInstanceOf(TokenFamilyRevokedError);
     expect(mockStore.tokens).toBeNull();
@@ -228,8 +219,6 @@ describe('invalid_grant handling', () => {
     expect(mockClearTokens).not.toHaveBeenCalled();
   });
 });
-
-// ─── Concurrent deduplication ─────────────────────────────────────────────────
 
 describe('mutex: concurrent refresh deduplication', () => {
   it('deduplicates three concurrent calls to a single server request', async () => {
@@ -268,8 +257,6 @@ describe('mutex: concurrent refresh deduplication', () => {
     expect(mockToken).toHaveBeenCalledTimes(2);
   });
 });
-
-// ─── DPoP proof — no ath claim ────────────────────────────────────────────────
 
 describe('DPoP proof shape', () => {
   it('does not pass accessToken to buildDpopProof (no ath claim)', async () => {
@@ -336,8 +323,6 @@ describe('DPoP proof shape', () => {
     );
   });
 });
-
-// ─── Guard: no tokens in store ────────────────────────────────────────────────
 
 describe('no tokens in store', () => {
   it('throws TokenFamilyRevokedError when token store is empty', async () => {

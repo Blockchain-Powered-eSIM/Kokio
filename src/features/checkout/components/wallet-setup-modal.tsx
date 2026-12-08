@@ -154,7 +154,7 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
     onClose();
   }, [onClose]);
 
-  // Step-up only signs an already-registered user back in — it can't help
+  // Step-up only signs an already-registered user back in. It can't help
   // someone who never completed passkey signup. Relaunching restarts the JS
   // context from scratch, which is what actually gets them back in front of
   // the auth modal (it auto-expands on mount whenever state.authenticated is
