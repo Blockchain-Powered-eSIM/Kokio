@@ -18,6 +18,7 @@ import FullScreenLoader from "@/components/ui/full-screen-loader";
 import { KokioSplash, useIntroShown } from "@/components/kokio-loader";
 import { AuthenticationModal } from "@/features/auth/components/authentication-modal";
 import { StepUpPromptModal } from "@/features/auth/components/step-up-prompt-modal";
+import { AppUpdateGate } from "@/features/app-update/app-update-gate";
 import { ServiceStatusPill } from "@/components/service-status/service-status-pill";
 import { setUnauthenticatedHandler } from "@/lib/api/http-client";
 import { useAuthStore } from "@/lib/auth/auth-store";
@@ -84,6 +85,7 @@ export default function RootLayout() {
       <ServiceStatusPill />
       <AuthenticationModal />
       <StepUpPromptModal />
+      <AppUpdateGate />
     </Providers>
     );
 

@@ -6,13 +6,10 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORE_URL } from '@/lib/constants/app';
 import { DISMISSED_UPDATE_VERSION_KEY } from '@/lib/storage/keys';
 import { logger } from '@/lib/logger';
+import type { ClientVersions } from '@/lib/api/bff/health';
 import { updateKind, type UpdateKind } from '../app-version';
 
-/** The two versions the backend sends with its health check. */
-export interface ClientVersions {
-  minClientVersion?: string | null;
-  latestClientVersion?: string | null;
-}
+export type { ClientVersions };
 
 export interface AppUpdate {
   kind: UpdateKind;

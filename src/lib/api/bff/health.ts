@@ -1,11 +1,35 @@
+import { Platform } from 'react-native';
 import api from '@/lib/api/http-client';
 
-export async function checkBffHealth(): Promise<boolean> {
+/** The app versions the backend asks this platform to run. */
+export interface ClientVersions {
+  minClientVersion?: string | null;
+  latestClientVersion?: string | null;
+}
+
+export interface BffHealth {
+  healthy: boolean;
+  /** Missing when the check failed or the backend sent none. */
+  clientVersions?: ClientVersions;
+}
+
+// Only the part of the reply the app reads. The generated types do not list `client` yet.
+type PlatformVersions = { minimumClientVersion?: string; latestClientVersion?: string };
+type ReadyReply = { data?: { checks?: { client?: Partial<Record<string, PlatformVersions>> } } };
+
+export async function checkBffHealth(): Promise<BffHealth> {
   try {
     // skipAuth: public endpoint - no DPoP proof needed
-    await api.get('/health/ready', {}, { skipAuth: true, timeout: 3_000 });
-    return true;
+    const reply: ReadyReply = await api.get('/health/ready', {}, { skipAuth: true, timeout: 3_000 });
+    const versions = reply?.data?.checks?.client?.[Platform.OS];
+    return {
+      healthy: true,
+      clientVersions: versions && {
+        minClientVersion: versions.minimumClientVersion,
+        latestClientVersion: versions.latestClientVersion,
+      },
+    };
   } catch {
-    return false;
+    return { healthy: false };
   }
 }
