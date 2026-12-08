@@ -17,10 +17,11 @@ const USE_GLASS = Platform.OS === "ios" && isLiquidGlassAvailable();
 // Native headers draw a 44pt glass circle around their 36pt buttons.
 const GLASS_SIZE = 44;
 
-// iOS draws Liquid Glass around native header buttons: a circle for one, a capsule for a group.
-// This header is drawn in JS, so it adds the same glass itself. Render it only when something shows,
-// or an empty glass circle appears.
-function HeaderGlass({ children }: { children: ReactNode }) {
+/**
+ * The 44pt Liquid Glass circle (or capsule) iOS draws around native header buttons, for buttons drawn in JS.
+ * Render it only when something shows inside, or an empty glass circle appears. No glass on Android.
+ */
+export function HeaderGlass({ children }: { children: ReactNode }) {
   const { isDark } = useTheme();
   if (!USE_GLASS) return <>{children}</>;
   return (

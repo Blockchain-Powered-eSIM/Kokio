@@ -24,6 +24,14 @@ export const DEFAULT_DEVICE_WALLET_PAYMENT_ASSET: DeviceWalletPaymentAsset = __D
 // Minimum gap between two pull-to-refresh requests on the same screen.
 export const PULL_REFRESH_COOLDOWN_MS = 30_000;
 
+/** Kokio's store page for this platform. null on iOS until the App Store listing exists. */
+export const STORE_URL: string | null = Platform.select({
+  android: "https://play.google.com/store/apps/details?id=app.kokio.mobile",
+  // Set to https://apps.apple.com/app/id<APP_ID> once the iOS app is published.
+  ios: null,
+  default: null,
+});
+
 export const PROMO_CODE_PATTERN = /^[A-Za-z0-9]{4,16}$/;
 
 // Display copy for the platform biometric, e.g. "Your Kokio wallet lives on this
