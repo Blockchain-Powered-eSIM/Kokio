@@ -49,6 +49,15 @@ describe('KokioSplash', () => {
     expect(onFinish).toHaveBeenCalledTimes(1);
   });
 
+  it('closes as soon as the app is ready when there is no intro', () => {
+    const onFinish = jest.fn();
+    act(() => {
+      TestRenderer.create(<KokioSplash ready intro={false} onFinish={onFinish} />);
+    });
+    act(() => jest.advanceTimersByTime(500));
+    expect(onFinish).toHaveBeenCalledTimes(1);
+  });
+
   it('waits for the intro, even when the app is ready at once', () => {
     const onFinish = jest.fn();
     act(() => {

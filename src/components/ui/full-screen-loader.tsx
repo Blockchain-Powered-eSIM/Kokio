@@ -1,12 +1,12 @@
 import React from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { ThemedText } from "@/components/themed-text";
+import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
 import { Button } from "./button";
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 
 interface FullScreenLoaderProps {
-  color?: string;
   containerStyle?: object;
   /** When set, renders an error state (with Retry/Continue actions) instead of the spinner. */
   error?: unknown;
@@ -41,7 +41,6 @@ const styles = StyleSheet.create({
 });
 
 const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
-  color,
   containerStyle,
   error,
   onRetry,
@@ -73,7 +72,7 @@ const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
           )}
         </View>
       ) : (
-        <ActivityIndicator size="large" color={color ?? colors.highlight} />
+        <KokioLoader size={96} />
       )}
     </View>
   );

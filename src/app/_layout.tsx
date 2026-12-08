@@ -15,6 +15,7 @@ import "../../global.css";
 import useBootstrap from "@/lib/bootstrap/use-bootstrap";
 import { Providers } from "@/providers";
 import FullScreenLoader from "@/components/ui/full-screen-loader";
+import { KokioSplash, useIntroShown } from "@/components/kokio-loader/kokio-splash";
 import { AuthenticationModal } from "@/features/auth/components/authentication-modal";
 import { StepUpPromptModal } from "@/features/auth/components/step-up-prompt-modal";
 import { ServiceStatusPill } from "@/components/service-status/service-status-pill";
@@ -48,12 +49,14 @@ export default function RootLayout() {
     setUnauthenticatedHandler(() => router.replace("/"));
   }, []);
 
-  // Hide splash screen after fonts and bootstrap complete
+  // The native splash is the plain background. Hand over to the animated splash as soon as it can draw: fonts
+  // in (for its wordmark) and the intro flag read. It then covers the app until start-up finishes.
+  const { introShown, markIntroShown } = useIntroShown();
+  const [splashDone, setSplashDone] = useState(false);
+  const canDrawSplash = loaded && introShown !== null;
   useEffect(() => {
-    if (loaded && !isLoading) {
-      SplashScreen.hideAsync();
-    }
-  }, [loaded, isLoading]);
+    if (canDrawSplash) SplashScreen.hideAsync();
+  }, [canDrawSplash]);
 
   const showLoader = !bootstrapDismissed && (!loaded || isLoading || !!bootstrapError);
 
@@ -84,5 +87,21 @@ export default function RootLayout() {
     </Providers>
     );
 
-  return <ThemeModeProvider>{inner}</ThemeModeProvider>;
+  return (
+    <ThemeModeProvider>
+      {inner}
+      {canDrawSplash && !splashDone && (
+        <KokioSplash
+          // The full drop-in intro only on the first launch after install; afterwards the pills loop until ready.
+          intro={!introShown}
+          // A start-up error is ready too: the splash fades to reveal the Retry screen.
+          ready={!isLoading}
+          onFinish={() => {
+            if (!introShown) markIntroShown();
+            setSplashDone(true);
+          }}
+        />
+      )}
+    </ThemeModeProvider>
+  );
 }
