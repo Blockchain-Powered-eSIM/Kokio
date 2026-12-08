@@ -78,15 +78,14 @@ module.exports = ({ config }) => {
         },
       ],
       [
+        // Plain background, no logo: the app's animated splash (KokioSplash) takes over with the mascot, and a
+        // logo here would jump when it does. Keep the colour the same as KokioSplash's background.
         "expo-splash-screen",
         {
           backgroundColor: "#242427",
-          image: "./assets/images/splash.png",
           dark: {
-            image: "./assets/images/splash.png",
             backgroundColor: "#242427",
           },
-          imageWidth: 200,
         },
       ],
       "expo-router",
