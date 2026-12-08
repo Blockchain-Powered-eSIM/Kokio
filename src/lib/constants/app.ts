@@ -24,11 +24,11 @@ export const DEFAULT_DEVICE_WALLET_PAYMENT_ASSET: DeviceWalletPaymentAsset = __D
 // Minimum gap between two pull-to-refresh requests on the same screen.
 export const PULL_REFRESH_COOLDOWN_MS = 30_000;
 
-/** Kokio's store page for this platform. null on iOS until the App Store listing exists. */
+/** Kokio's store page for this platform. */
 export const STORE_URL: string | null = Platform.select({
   android: "https://play.google.com/store/apps/details?id=app.kokio.mobile",
-  // Set to https://apps.apple.com/app/id<APP_ID> once the iOS app is published.
-  ios: null,
+  // No country in the path, so Apple opens each user's own App Store.
+  ios: "https://apps.apple.com/app/id6799362847",
   default: null,
 });
 
