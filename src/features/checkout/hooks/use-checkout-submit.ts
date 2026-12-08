@@ -36,6 +36,12 @@ import type { TopupSelection } from "./use-topup-selection";
 const STEP_UP_WINDOW_MS = 5 * 60 * 1000;
 
 // Only picks the loading text; the backend still decides whether to ask.
+// Closes the shop screens above the first one before leaving checkout. When checkout is the only screen (opened
+// from Home's Continue card), there is nothing to close and dismissAll would fail.
+function closeShopScreens(): void {
+  if (router.canDismiss()) router.dismissAll();
+}
+
 function needsIdentityCheck(): boolean {
   const authTime = useAuthStore.getState().tokens?.auth_time;
   return !authTime || Date.now() - authTime * 1000 > STEP_UP_WINDOW_MS;
@@ -377,7 +383,7 @@ export function useCheckoutSubmit({
 
   const handleInstallESIM = useCallback(() => {
     setShowSuccessModal(false);
-    router.dismissAll();
+    closeShopScreens();
     router.push({
       pathname: "/(tabs)/installation",
       params: {
@@ -391,7 +397,7 @@ export function useCheckoutSubmit({
 
   const handleGoToOrders = useCallback(() => {
     setShowSuccessModal(false);
-    router.dismissAll();
+    closeShopScreens();
     router.navigate({
       pathname: "/(tabs)/orders",
       // Empty when there is no finished order, which also clears an earlier target.
