@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { BlurView } from 'expo-blur';
 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { useThemedStyles } from '@/hooks/use-themed-styles';
 import { useBottomInset } from '@/hooks/use-bottom-inset';
+import { useTheme } from '@/providers/theme-context';
 import { MAX_CONTENT_WIDTH } from '@/lib/constants/layout';
 import type { Palette } from '@/theme/colors';
 
@@ -30,15 +32,24 @@ const MASCOT_ASPECT = 345 / 360;
  */
 export function UpdateSheet({ visible, required, installedVersion, requiredVersion, onUpdate, onDismiss }: UpdateSheetProps) {
   const styles = useThemedStyles(createStyles);
+  const { isDark } = useTheme();
   const bottomInset = useBottomInset(20);
   const close = required ? doNothing : onDismiss;
   // The mascot is drawn exactly as wide as the "Kokio" label under it, measured so it follows the text size setting.
   const [brandWidth, setBrandWidth] = useState(56);
 
   return (
-    <Modal visible={visible} transparent animationType='slide' onRequestClose={close} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType='fade' onRequestClose={close} statusBarTranslucent>
       <View style={styles.overlay}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} />
+        {/* Same frosted backdrop as the sign-in popup. */}
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false}>
+          <BlurView
+            intensity={100}
+            tint={isDark ? 'systemChromeMaterialDark' : 'systemChromeMaterial'}
+            blurMethod='none'
+            style={StyleSheet.absoluteFill}
+          />
+        </Pressable>
         <View style={[styles.sheet, { paddingBottom: bottomInset }]} accessibilityViewIsModal>
           <Image
             source={require('@/assets/images/kokio-mascot.png')}
@@ -81,7 +92,6 @@ const createStyles = (colors: Palette) =>
     overlay: {
       flex: 1,
       justifyContent: 'flex-end',
-      backgroundColor: colors.overlayMedium,
     },
     sheet: {
       width: '100%',
