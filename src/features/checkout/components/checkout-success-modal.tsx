@@ -3,8 +3,8 @@ import {
   View,
   StyleSheet,
   Modal,
-  ActivityIndicator,
 } from "react-native";
+import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import Animated, {
   useSharedValue,
@@ -162,7 +162,7 @@ const CheckoutSuccessModal: React.FC<CheckoutSuccessModalProps> = ({
 
   const loadingContent = (
     <View style={styles.loadingContainer}>
-      <ActivityIndicator size={90} color={colors.highlight} />
+      <KokioLoader size={96} accessibilityLabel="Placing the order" />
       <ThemedText style={styles.loadingText}>Placing the order.</ThemedText>
       <ThemedText style={styles.loadingSubText}>
         Do not go back or close the app while loading...

@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
+import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
 import {
-  ActivityIndicator,
   RefreshControl,
   ScrollView,
   Share,
@@ -157,7 +157,7 @@ export default function ReferAndEarnModal() {
 
       {referral.isLoading ? (
         <View style={styles.centerFill}>
-          <ActivityIndicator color={colors.primary} />
+          <KokioLoader />
         </View>
       ) : referral.isError || !referral.data ? (
         <View style={styles.centerFill}>

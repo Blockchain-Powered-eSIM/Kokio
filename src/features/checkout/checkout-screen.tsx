@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, View, Platform, Text, TouchableOpacity } from "react-native";
+import { View, Platform, Text, TouchableOpacity } from "react-native";
+import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
@@ -374,7 +375,8 @@ const Checkout = () => {
         // The overlay starts below the tall checkout header. Padding its bottom by the header's height
         // puts the spinner in the middle of the whole screen rather than the middle of the area under the header.
         <View style={[styles.loadingOverlay, { paddingBottom: headerHeight }]}>
-          <ActivityIndicator size="large" color="#FFFFFF" />
+          {/* No ground shadow: it would be lost on the dark overlay. */}
+          <KokioLoader size={96} shadowColor="transparent" accessibilityLabel={submit.loadingMessage} />
           <Text style={styles.loadingText}>{submit.loadingMessage}</Text>
         </View>
       )}

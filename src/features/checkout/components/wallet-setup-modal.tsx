@@ -4,13 +4,13 @@ import {
   StyleSheet,
   Modal,
   Text,
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Updates from "expo-updates";
 import { ThemedText } from "@/components/themed-text";
+import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
 import { Button, ButtonRow } from "@/components/ui/button";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
@@ -185,7 +185,7 @@ const WalletSetupModal: React.FC<WalletSetupModalProps> = ({
 
   const loadingContent = (
     <View style={styles.loadingContainer}>
-      <ActivityIndicator size={90} color={colors.primary} />
+      <KokioLoader size={96} accessibilityLabel="Requesting wallet" />
       <Text style={[styles.loadingText, { color: foregroundColor }]}>
         Requesting wallet...
       </Text>

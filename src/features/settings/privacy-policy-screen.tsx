@@ -1,6 +1,6 @@
 import React, { useState } from "react";
+import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
 import {
-  ActivityIndicator,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -92,7 +92,7 @@ export default function PrivacyPolicyModal() {
         />
         {loading && (
           <View style={styles.loaderOverlay}>
-            <ActivityIndicator size="large" color={textColor} />
+            <KokioLoader />
           </View>
         )}
       </View>

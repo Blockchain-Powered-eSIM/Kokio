@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
+import { KokioLoader } from "@/components/kokio-loader/kokio-loader";
 import {
-  ActivityIndicator,
   Modal,
   StyleSheet,
   Text,
@@ -141,7 +141,7 @@ export function StepUpPromptModal() {
 
           {loading ? (
             <View style={styles.loadingRow}>
-              <ActivityIndicator color={colors.highlight} />
+              <KokioLoader size={40} accessibilityLabel="Confirming" />
               <Text style={[styles.loadingText, !isDark && { color: colors.text }]}>Confirming…</Text>
             </View>
           ) : (
