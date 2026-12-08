@@ -137,6 +137,19 @@ export function selectGridTokens(tokens: WalletToken[], customAddresses: Readonl
   );
 }
 
+/**
+ * Drops a custom token whose contract is also a built-in one. Built-ins come first in `tokens`. A built-in's
+ * address is only known once its balance is read, so until then a copy can still show.
+ */
+export function withoutCustomCopies(tokens: WalletToken[], builtInCount: number): WalletToken[] {
+  const builtInAddresses = new Set(
+    tokens.slice(0, builtInCount).flatMap((token) => (token.address ? [token.address.toLowerCase()] : [])),
+  );
+  return tokens.filter(
+    (token, index) => index < builtInCount || !token.address || !builtInAddresses.has(token.address.toLowerCase()),
+  );
+}
+
 export function useWalletTokens(address?: string, customTokens: CustomToken[] = []) {
   const { kokio } = useKokio();
   const isActive = useIsAppActive();
@@ -210,7 +223,7 @@ export function useWalletTokens(address?: string, customTokens: CustomToken[] = 
 
   const balances = query.data;
 
-  const tokens: WalletToken[] = allDefinitions.map((definition, index) => {
+  const allTokens: WalletToken[] = allDefinitions.map((definition, index) => {
     const balance = balances?.[index];
     if (!balance) {
       return {
@@ -238,8 +251,9 @@ export function useWalletTokens(address?: string, customTokens: CustomToken[] = 
       address: balance.address,
     };
   });
+  const tokens = withoutCustomCopies(allTokens, BUILT_IN_TOKEN_DEFINITIONS.length);
 
-  const stablecoinBalances = balances?.filter((_, index) => allDefinitions[index].isStablecoin);
+  const stablecoinBalances =balances?.filter((_, index) => allDefinitions[index].isStablecoin);
 
   return {
     tokens,

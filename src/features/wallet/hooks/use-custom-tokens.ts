@@ -51,14 +51,16 @@ export function useCustomTokens() {
     }, [refetch])
   );
 
-  const addToken = useCallback(async (rawAddress: string): Promise<CustomToken> => {
+  /** `listedAddresses`: tokens already shown, built-in ones included, so none is added twice. */
+  const addToken = useCallback(async (rawAddress: string, listedAddresses: string[] = []): Promise<CustomToken> => {
     const address = rawAddress.trim();
     if (!isAddress(address)) {
       throw new CustomTokenError('Enter a valid contract address');
     }
 
     const existing = await readStoredTokens();
-    if (existing.some((t) => t.address.toLowerCase() === address.toLowerCase())) {
+    const taken = [...existing.map((t) => t.address), ...listedAddresses];
+    if (taken.some((a) => a.toLowerCase() === address.toLowerCase())) {
       throw new CustomTokenError("This token is already added");
     }
 

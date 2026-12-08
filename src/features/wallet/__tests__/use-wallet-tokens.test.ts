@@ -1,4 +1,4 @@
-import { selectGridTokens, tokenId, type WalletToken } from '../hooks/use-wallet-tokens';
+import { selectGridTokens, tokenId, withoutCustomCopies, type WalletToken } from '../hooks/use-wallet-tokens';
 
 const CUSTOM_USDC = '0x1111111111111111111111111111111111111111';
 
@@ -32,5 +32,17 @@ describe('selectGridTokens', () => {
 
     expect(grid).toHaveLength(4);
     expect(grid.map(tokenId)).toEqual([CUSTOM_USDC, '0xb0b8000000000000000000000000000000000000', '0xc0b8000000000000000000000000000000000000', 'ETH']);
+  });
+});
+
+describe('withoutCustomCopies', () => {
+  it('hides a custom token with the same contract as a built-in, whatever its symbol or case', () => {
+    const copy = token('USDC', '2.00', '0xA0B8000000000000000000000000000000000000');
+    expect(withoutCustomCopies([...builtIns('2.00'), copy], 4).map(tokenId)).toEqual(builtIns('2.00').map(tokenId));
+  });
+
+  it('keeps a custom token with its own contract', () => {
+    const own = token('USDC', '10.00', CUSTOM_USDC);
+    expect(withoutCustomCopies([...builtIns('2.00'), own], 4)).toContain(own);
   });
 });

@@ -6,7 +6,7 @@ import { HeaderIconButton } from '@/components/navigation/stack-header';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { useColors } from "@/hooks/use-colors";
-import { sortTokensByBalance, useWalletTokens } from './hooks/use-wallet-tokens';
+import { sortTokensByBalance, tokenId, useWalletTokens } from './hooks/use-wallet-tokens';
 import { useCustomTokens } from './hooks/use-custom-tokens';
 import { useKokio } from '@/hooks/use-kokio';
 import { AddTokenSheet } from './components/add-token-sheet';
@@ -41,7 +41,7 @@ const Tokens = () => {
 
             <View className='gap-y-3 mt-5 mb-3'>
               {sortTokensByBalance(tokens).map((token) => (
-                <View key={token.symbol} className='flex-row items-center justify-between mx-3'>
+                <View key={tokenId(token)} className='flex-row items-center justify-between mx-3'>
                   <View className='flex-row items-center flex-1'>
                     <TokenIcon symbol={token.symbol} icon={token.icon} size={48} />
                     <ThemedText bold variant='xl' numberOfLines={1} className='ml-3 mr-3' style={{ flexShrink: 1 }}>{token.symbol}</ThemedText>
@@ -56,7 +56,7 @@ const Tokens = () => {
           </View>
         </ThemedView>
       </ScrollView>
-      <AddTokenSheet ref={addTokenSheetRef} onAdd={addToken} onAdded={() => addTokenSheetRef.current?.close()} />
+      <AddTokenSheet ref={addTokenSheetRef} onAdd={(address) => addToken(address, tokens.flatMap((t) => (t.address ? [t.address] : [])))}onAdded={() => addTokenSheetRef.current?.close()} />
     </ThemedView>
   )
 }

@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { ThemedText } from "@/components/themed-text";
 import { useColors } from "@/hooks/use-colors";
 import { TokenIcon } from "./token-icon";
-import type { WalletToken } from "../hooks/use-wallet-tokens";
+import { tokenId, type WalletToken } from "../hooks/use-wallet-tokens";
 
 // The four built-in tokens; empty slots keep every token in the same place whatever the count.
 const TOKEN_SLOTS = 4;
@@ -53,7 +53,7 @@ export function TokenGrid({ tokens, width, iconInset, iconSize }: TokenGridProps
       }}
     >
       {shown.map((token) => (
-        <TokenCell key={token.symbol} token={token} iconSize={iconSize} />
+        <TokenCell key={tokenId(token)} token={token} iconSize={iconSize} />
       ))}
       {Array.from({ length: TOKEN_SLOTS - shown.length }, (_, i) => <View key={i} style={{ flex: 1 }} />)}
     </View>
