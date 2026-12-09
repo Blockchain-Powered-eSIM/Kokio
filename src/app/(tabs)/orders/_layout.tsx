@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
 
-import { TopHeader } from "@/components/header";
+import { TopHeader } from "@/components/navigation/header";
 import { stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
 

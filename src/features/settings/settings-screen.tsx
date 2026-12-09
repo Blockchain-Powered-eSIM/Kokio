@@ -8,7 +8,7 @@ import { useKokio } from "@/hooks/use-kokio";
 import { useIsShortWindow } from "@/hooks/use-is-short-window";
 import { useAuthRelay } from "@/hooks/use-auth-relayer";
 import { SafeAreaView } from "react-native-safe-area-context";
-import Header from '@/components/header';
+import Header from '@/components/navigation/header';
 import { HeaderBackControl } from '@/components/navigation/stack-header';
 import { purgeAccountLocalState } from '@/lib/auth/purge-account-local-state';
 import { CONTACT_SUPPORT_VIEW } from "@/lib/constants/routes";

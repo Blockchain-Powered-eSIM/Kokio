@@ -1,7 +1,7 @@
 import { ScrollView, Keyboard } from 'react-native'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import BottomSheet from '@gorhom/bottom-sheet'
-import { KeyboardScreen } from '@/components/keyboard-screen'
+import { KeyboardScreen } from '@/components/ui/keyboard-screen'
 import { BottomActionBar } from '@/components/ui/bottom-action-bar'
 import { Button } from '@/components/ui/button'
 import { router, useLocalSearchParams } from 'expo-router'

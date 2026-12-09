@@ -3,7 +3,7 @@ import { View, TextInput, Keyboard } from 'react-native'
 import React, { useState, useEffect, useMemo } from 'react'
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
-import { KeyboardScreen, useKeyboardVisible } from '@/components/keyboard-screen';
+import { KeyboardScreen, useKeyboardVisible } from '@/components/ui/keyboard-screen';
 import { Button, ButtonRow } from '@/components/ui/button';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { v4 as uuidv4 } from 'uuid';

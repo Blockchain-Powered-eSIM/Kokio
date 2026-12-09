@@ -7,7 +7,7 @@ import _trim from "lodash/trim";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import DataPackTabGroup from "./components/data-pack-tab-group";
-import SearchInput from "@/components/search-input";
+import SearchInput from "@/components/ui/search-input";
 import { Theme } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
 import { useMultiCountryPlans } from "./hooks/use-multi-country-plans";

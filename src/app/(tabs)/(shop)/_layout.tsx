@@ -4,7 +4,7 @@ import { View } from "react-native";
 import _get from "lodash/get";
 
 import { HEADER_BUTTON_SIZE, HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
-import { TopHeader } from "@/components/header";
+import { TopHeader } from "@/components/navigation/header";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 import { ROUTE_NAMES } from "@/lib/constants/routes";
 import { routeParam } from "@/lib/navigation";

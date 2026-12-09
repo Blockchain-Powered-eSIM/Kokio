@@ -13,7 +13,7 @@ import { useContentFrame } from "@/hooks/use-content-width";
 import { getRouteNameFromSegments, getIsTabBarVisible } from "@/lib/navigation";
 import { TabBarIcon } from "@/components/navigation/tab-bar-icon";
 import { HeaderBackControl } from "@/components/navigation/stack-header";
-import { HeaderGlass } from "@/components/header";
+import { HeaderGlass } from "@/components/navigation/header";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 import { useBffHealth } from "@/hooks/use-bff-health";
 

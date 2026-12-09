@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { useColors } from "@/hooks/use-colors";
-import { useKeyboardHeight } from "@/components/keyboard-screen";
+import { useKeyboardHeight } from "@/components/ui/keyboard-screen";
 
 type MessageVariant = 'error' | 'info';
 

@@ -9,7 +9,7 @@ import { useLocalSearchParams } from "expo-router";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
-import SearchBar from "@/components/search-input";
+import SearchBar from "@/components/ui/search-input";
 import { CoverageRow, type CountryNetworkEntry } from "./components/coverage-row";
 
 const SEARCH_THRESHOLD = 3;

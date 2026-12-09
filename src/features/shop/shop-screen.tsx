@@ -10,7 +10,7 @@ import { Theme } from "@/theme/colors";
 import { useTheme } from "@/providers/theme-context";
 import { useColors } from "@/hooks/use-colors";
 import { useContentWidth } from "@/hooks/use-content-width";
-import SearchInput from "@/components/search-input";
+import SearchInput from "@/components/ui/search-input";
 import TabBar from "./components/tab-bar";
 import ShopFilterButton from "./components/shop-filter-button";
 import { useShopFilters } from "./shop-filters-context";

@@ -5,7 +5,7 @@ import BottomSheet, { BottomSheetBackdrop, BottomSheetView } from '@gorhom/botto
 import Ionicons from '@expo/vector-icons/Ionicons';
 
 import { ThemedText } from '@/components/themed-text';
-import { TopHeader } from '@/components/header';
+import { TopHeader } from '@/components/navigation/header';
 import { HeaderIconButton } from '@/components/navigation/stack-header';
 import { useColors } from '@/hooks/use-colors';
 import { useKokio } from '@/hooks/use-kokio';
