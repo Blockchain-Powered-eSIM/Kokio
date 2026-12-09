@@ -115,8 +115,9 @@ export const DARK_TOKENS = {
   handleArrow: "rgba(235, 235, 245, 0.6)",
   flagOutline: "rgba(255, 255, 255, 0.16)",
   // Two yellows only: amber for actions and links, bright yellow for Pay, the active tab and highlights.
-  shopCta: "#4A3813",
-  shopCtaForeground: "#FFC247",
+  shopCta: "transparent",           // View is an amber outline, so it stays quieter than Pay
+  shopCtaBorder: "#FFAF01",
+  shopCtaForeground: "#FFAF01",
   commitButton: "#FFD60A",
   commitForeground: "#000000",
   ctaBackground: "#FFAF01",
@@ -148,6 +149,7 @@ export const LIGHT_TOKENS = {
   secondaryBackground: "#FFFFFF",   // white tab bar
   goldenYellow: "#E8614A",          // coral, as the light theme has no yellow
   shopCta: "#7ABCCC",               // light: muted sky blue
+  shopCtaBorder: "#7ABCCC",
   shopCtaForeground: "#1A3D4F",
   commitButton: "#E8614A",          // light: coral for Pay, Send and sign-in buttons
   commitForeground: "#1A3D4F",

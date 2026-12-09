@@ -104,6 +104,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: Theme.spacing.sm,
     borderRadius: Theme.borderRadius.large,
+    borderWidth: 1.5,
     marginTop: Theme.spacing.sm,
   },
   buyButtonText: {
@@ -201,7 +202,7 @@ const ESIMItem = ({
           </View>
           {showBuyButton && (
             <TouchableOpacity
-              style={[styles.buyButton, { backgroundColor: colors.shopCta }]}
+              style={[styles.buyButton, { backgroundColor: colors.shopCta, borderColor: colors.shopCtaBorder }]}
               onPress={handleBuyCTAClick(item.catalogueId)}
               accessibilityRole="button"
               accessibilityLabel={`View ${item.serviceRegionName || "plan"} for $${(item.actualSellingPrice || 0).toFixed(2)}`}
