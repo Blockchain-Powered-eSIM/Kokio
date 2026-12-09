@@ -104,7 +104,7 @@ const ContactsScreen = () => {
           </ThemedView>
         )}
         ListEmptyComponent={
-          <ThemedText lightColor="#000000" darkColor={colors.foreground} className='text-center mt-10'>
+          <ThemedText lightColor={colors.text} darkColor={colors.foreground} className='text-center mt-10'>
             No contacts yet
           </ThemedText>
         }

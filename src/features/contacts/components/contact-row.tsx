@@ -43,8 +43,8 @@ export function ContactRow({
           <ContactAvatar seed={contact.id} colorKey={contact.avatarColorKey} alias={contact.alias} size={AVATAR_SIZE} />
         )}
         <View style={styles.text}>
-          <ThemedText lightColor="#000000" bold numberOfLines={1}>{contact.alias}</ThemedText>
-          <ThemedText lightColor="#000000" darkColor={colors.foreground} style={styles.address} numberOfLines={1}>
+          <ThemedText lightColor={colors.text} bold numberOfLines={1}>{contact.alias}</ThemedText>
+          <ThemedText lightColor={colors.text} darkColor={colors.foreground} style={styles.address} numberOfLines={1}>
             {shortenAddress(contact.walletAddress)}
           </ThemedText>
         </View>

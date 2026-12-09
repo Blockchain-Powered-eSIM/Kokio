@@ -55,15 +55,15 @@ export const TokenPickerSheet = forwardRef<BottomSheet, TokenPickerSheetProps>(
           />
           <TokenIcon symbol={item.symbol} icon={item.icon} size={36} />
           <View style={{ flex: 1, marginLeft: 12 }}>
-            <ThemedText lightColor="#000000" darkColor={colors.foreground} bold>{item.symbol}</ThemedText>
-            <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} variant="sm" numberOfLines={1}>
+            <ThemedText lightColor={colors.text} darkColor={colors.foreground} bold>{item.symbol}</ThemedText>
+            <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} variant="sm" numberOfLines={1}>
               {item.name}
             </ThemedText>
           </View>
           <View style={{ alignItems: "flex-end", marginLeft: 8 }}>
-            <ThemedText lightColor="#000000" darkColor={colors.foreground}>{item.amount}</ThemedText>
+            <ThemedText lightColor={colors.text} darkColor={colors.foreground}>{item.amount}</ThemedText>
             {item.usd !== undefined && (
-              <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} variant="sm">{`$${item.usd}`}</ThemedText>
+              <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} variant="sm">{`$${item.usd}`}</ThemedText>
             )}
           </View>
         </Pressable>
@@ -88,12 +88,12 @@ export const TokenPickerSheet = forwardRef<BottomSheet, TokenPickerSheetProps>(
           renderItem={renderItem}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
-            <ThemedText lightColor="#000000" darkColor={colors.foreground} bold variant="xl" style={{ marginBottom: 12 }}>
+            <ThemedText lightColor={colors.text} darkColor={colors.foreground} bold variant="xl" style={{ marginBottom: 12 }}>
               Select token
             </ThemedText>
           }
           ListEmptyComponent={
-            <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ paddingVertical: 24, textAlign: "center" }}>
+            <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} style={{ paddingVertical: 24, textAlign: "center" }}>
               No tokens with a balance available
             </ThemedText>
           }

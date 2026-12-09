@@ -14,7 +14,6 @@ import {
 import { useContacts, contactNameError, findContactConflict } from './hooks/use-contacts';
 import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
 import { useColors } from "@/hooks/use-colors";
-import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
 import { ContactAddressField } from './components/contact-address-field';
 import { parseAddressInput } from '@/features/wallet/address';
@@ -29,8 +28,7 @@ const AddContactScreen = () => {
     const navigation = useNavigation();
     const params = useLocalSearchParams();
     const colors = useColors();
-    const { isDark } = useTheme();
-    const inputTextColor = isDark ? 'white' : '#000000';
+    const inputTextColor = colors.text;
     const isKeyboardVisible = useKeyboardVisible();
     const { contacts } = useContacts();
     // Computed once against the current contact list, then reused for both
@@ -120,7 +118,7 @@ const AddContactScreen = () => {
     return (
         <KeyboardScreen>
                 {/* Tighter while the keyboard is open, so the fields and buttons fit above it without scrolling. */}
-                <ThemedView darkColor='black' className='flex-1'>
+                <ThemedView darkColor={colors.background} className='flex-1'>
                     <View className='w-auto items-center' style={{ marginTop: isKeyboardVisible ? 12 : 32 }}>
                         <ContactAvatar
                             seed={alias}
@@ -131,7 +129,7 @@ const AddContactScreen = () => {
                     </View>
                     <View className='flex-1 gap-y-3' style={{ marginTop: isKeyboardVisible ? 16 : 50 }}>
                         <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2  py-3 rounded-3xl '>
-                            <ThemedText lightColor="#000000" darkColor={colors.foreground} className=' ml-6'>Alias</ThemedText>
+                            <ThemedText lightColor={colors.text} darkColor={colors.foreground} className=' ml-6'>Alias</ThemedText>
                             <TextInput
                                 value={alias}
                                 placeholder='Enter a name for this contact'

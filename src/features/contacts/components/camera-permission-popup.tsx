@@ -49,10 +49,10 @@ export function CameraPermissionPopup({
       <View style={styles.permissionModalOverlay}>
         <View style={styles.permissionCard}>
           <PulsingIconBadge iconName={permanentlyDenied ? 'camera-outline' : 'camera'} color={colors.primary} />
-          <ThemedText lightColor="#000000" bold variant="xl" style={{ textAlign: 'center', marginTop: 18 }}>
+          <ThemedText lightColor={colors.text} bold variant="xl" style={{ textAlign: 'center', marginTop: 18 }}>
             {permanentlyDenied ? 'Camera access is off' : 'Scan a QR code'}
           </ThemedText>
-          <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
+          <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} style={{ textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
             {permanentlyDenied
               ? 'Camera access was turned off for Kokio. Enable it in Settings to scan a QR code.'
               : 'Scanning a QR code needs camera access. "Only This Time" is recommended, so access lasts for this scan only.'}

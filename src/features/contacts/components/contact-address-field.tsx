@@ -5,7 +5,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { useColors } from "@/hooks/use-colors";
-import { useTheme } from "@/providers/theme-context";
 import { useToast } from "@/providers/toast-context";
 import { normalizeAddressInput } from "@/features/wallet/address";
 import { logger } from "@/lib/logger";
@@ -53,9 +52,8 @@ export function ContactAddressField({
   onScan: () => void;
 }) {
   const colors = useColors();
-  const { isDark } = useTheme();
   const { showMessage } = useToast();
-  const textColor = isDark ? "white" : "#000000";
+  const textColor = colors.text;
 
   const applyInput = (text: string) => {
     const address = normalizeAddressInput(text);
@@ -90,7 +88,7 @@ export function ContactAddressField({
   return (
     <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} style={styles.card}>
       <View style={styles.header}>
-        <ThemedText lightColor="#000000" darkColor={colors.foreground}>Wallet Address</ThemedText>
+        <ThemedText lightColor={colors.text} darkColor={colors.foreground}>Wallet Address</ThemedText>
         <Pressable onPress={handleScan} hitSlop={8} accessibilityRole="button" accessibilityLabel="Scan address QR code">
           <Ionicons name="scan-outline" size={24} color={textColor} />
         </Pressable>

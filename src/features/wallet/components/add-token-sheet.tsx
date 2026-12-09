@@ -66,7 +66,7 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
       <BottomSheetView>
         {/* A tap anywhere in the sheet, outside the address box, closes the keyboard. */}
         <Pressable onPress={Keyboard.dismiss} accessible={false} style={{ padding: 20 }}>
-        <ThemedText lightColor="#000000" darkColor={colors.foreground} bold variant="xl">Add a token</ThemedText>
+        <ThemedText lightColor={colors.text} darkColor={colors.foreground} bold variant="xl">Add a token</ThemedText>
 
         <View
           style={{
@@ -82,12 +82,12 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
           }}
         >
           <Ionicons name="warning-outline" size={20} color={colors.warning} />
-          <ThemedText lightColor="#000000" darkColor={colors.foreground} style={{ flex: 1 }}>
+          <ThemedText lightColor={colors.text} darkColor={colors.foreground} style={{ flex: 1 }}>
             Only add verified tokens. Scam tokens can look identical to real ones.
           </ThemedText>
         </View>
 
-        <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} variant="sm" style={{ marginTop: 20, marginBottom: 6 }}>
+        <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} variant="sm" style={{ marginTop: 20, marginBottom: 6 }}>
           Network
         </ThemedText>
         <View
@@ -101,11 +101,11 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
             backgroundColor: colors.itemBackground,
           }}
         >
-          <ThemedText lightColor="#000000" darkColor={colors.foreground}>Base</ThemedText>
+          <ThemedText lightColor={colors.text} darkColor={colors.foreground}>Base</ThemedText>
           <Ionicons name="lock-closed-outline" size={16} color={colors.mutedForeground} />
         </View>
 
-        <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} variant="sm" style={{ marginTop: 16, marginBottom: 6 }}>
+        <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} variant="sm" style={{ marginTop: 16, marginBottom: 6 }}>
           Token contract address
         </ThemedText>
         <BottomSheetTextInput

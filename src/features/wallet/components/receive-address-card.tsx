@@ -24,7 +24,7 @@ export function ReceiveAddressCard({ address }: ReceiveAddressCardProps) {
       <View style={{ width: 176, height: 176, borderRadius: 14, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" }}>
         {!!address && <QRCode value={address} size={156} />}
       </View>
-      <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ marginTop: 16, textAlign: "center" }} numberOfLines={2}>
+      <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} style={{ marginTop: 16, textAlign: "center" }} numberOfLines={2}>
         {withBasePrefix(address)}
       </ThemedText>
       <TouchableOpacity

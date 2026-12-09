@@ -43,7 +43,7 @@ export const SendRecipientSection = ({
 }) => {
   const colors = useColors();
   const { isDark } = useTheme();
-  const pastedAddressTextColor = isDark ? colors.text : '#000000';
+  const pastedAddressTextColor = colors.text;
 
   return (
     <View className='mt-4 px-4'>
@@ -57,7 +57,7 @@ export const SendRecipientSection = ({
         <View className='h-[40px] w-[40px] rounded-full items-center justify-center' style={{ backgroundColor: colors.surfaceElevated }}>
           <Ionicons name="people-outline" size={19} color={colors.primary} />
         </View>
-        <ThemedText lightColor="#000000" bold numberOfLines={1} className='ml-3' style={{ flex: 1 }}>
+        <ThemedText lightColor={colors.text} bold numberOfLines={1} className='ml-3' style={{ flex: 1 }}>
           {activeContact ? activeContact.alias : 'Send to a contact'}
         </ThemedText>
         <Ionicons name={showContactPicker ? 'chevron-up' : 'chevron-down'} size={18} color={colors.mutedForeground} />
@@ -66,7 +66,7 @@ export const SendRecipientSection = ({
       {showContactPicker && (
         <View className='mb-2 p-2 rounded-2xl' style={{ backgroundColor: colors.surface }}>
           {contacts.length === 0 ? (
-            <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} className='px-3 py-2'>
+            <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} className='px-3 py-2'>
               No contacts yet.
             </ThemedText>
           ) : (
@@ -84,7 +84,7 @@ export const SendRecipientSection = ({
               >
                 <ContactAvatar seed={c.id} colorKey={c.avatarColorKey} alias={c.alias} size={42} />
                 <View className='ml-3 flex-1'>
-                  <ThemedText lightColor="#000000" bold numberOfLines={1}>{c.alias}</ThemedText>
+                  <ThemedText lightColor={colors.text} bold numberOfLines={1}>{c.alias}</ThemedText>
                 </View>
                 {selectedContactId === c.id && (
                   <View style={{ marginLeft: 'auto' }}>
@@ -106,7 +106,7 @@ export const SendRecipientSection = ({
         <View className='h-[40px] w-[40px] rounded-full items-center justify-center' style={{ backgroundColor: colors.surfaceElevated }}>
           <Ionicons name="qr-code-outline" size={19} color={colors.primary} />
         </View>
-        <ThemedText lightColor="#000000" bold className='ml-3' style={{ flex: 1 }}>Scan QR</ThemedText>
+        <ThemedText lightColor={colors.text} bold className='ml-3' style={{ flex: 1 }}>Scan QR</ThemedText>
         <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
       </Pressable>
 

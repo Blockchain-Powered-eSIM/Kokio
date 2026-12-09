@@ -5,8 +5,6 @@ import { Theme } from "@/theme/colors";
 import type { Palette } from "@/theme/colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 
-const SELECTED_LABEL_COLOR = "#000000";
-
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
     row: {
@@ -33,7 +31,8 @@ const createStyles = (colors: Palette) =>
       color: colors.text,
     },
     chipLabelSelected: {
-      color: SELECTED_LABEL_COLOR,
+      // The selected chip uses the Pay button colour, so its text does too.
+      color: colors.commitForeground,
       fontWeight: "600",
     },
   });

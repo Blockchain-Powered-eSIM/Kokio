@@ -14,7 +14,6 @@ import { useContacts, contactNameError, deleteContactsText, findContactConflict 
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
 import { useColors } from "@/hooks/use-colors";
-import { useTheme } from '@/providers/theme-context';
 import { useToast } from '@/providers/toast-context';
 import { parseAddressInput } from '@/features/wallet/address';
 import { ContactAddressField } from './components/contact-address-field';
@@ -23,8 +22,7 @@ import { contactKey } from '@/lib/storage/keys';
 
 const EditContact = () => {
     const colors = useColors();
-    const { isDark } = useTheme();
-    const inputTextColor = isDark ? 'white' : '#000000';
+    const inputTextColor = colors.text;
     const isKeyboardVisible = useKeyboardVisible();
     const { showMessage } = useToast();
     const [alias, setAlias] = useState("");
@@ -144,7 +142,7 @@ const EditContact = () => {
     return (
         <KeyboardScreen>
                 {/* Tighter while the keyboard is open, so the fields and buttons fit above it without scrolling. */}
-                <ThemedView darkColor='black' className='flex-1'>
+                <ThemedView darkColor={colors.background} className='flex-1'>
                     <View className='w-auto items-center' style={{ marginTop: isKeyboardVisible ? 12 : 32 }}>
                         <ContactAvatar
                             seed={params.id as string}
@@ -155,7 +153,7 @@ const EditContact = () => {
                     </View>
                     <View className='flex-1 gap-y-3' style={{ marginTop: isKeyboardVisible ? 16 : 65 }}>
                         <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2  py-3 rounded-3xl '>
-                            <ThemedText lightColor="#000000" darkColor={colors.foreground} className=' ml-6'>Alias</ThemedText>
+                            <ThemedText lightColor={colors.text} darkColor={colors.foreground} className=' ml-6'>Alias</ThemedText>
                             <TextInput
                                 value={alias}
                                 placeholder='Enter a name for this contact'
@@ -175,7 +173,7 @@ const EditContact = () => {
                         >
                             <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2 flex-row  py-5 rounded-3xl '>
                                 <Image source={require('@/assets/images/wallet/trashIcon.png')} className='h-[24] w-[24] ml-6'/>
-                                <ThemedText lightColor="#000000" className='ml-4'  darkColor={colors.pink}>Delete Contact</ThemedText>
+                                <ThemedText lightColor={colors.text} className='ml-4'  darkColor={colors.pink}>Delete Contact</ThemedText>
                             </ThemedView>
                         </Pressable>
                         <ConfirmModal

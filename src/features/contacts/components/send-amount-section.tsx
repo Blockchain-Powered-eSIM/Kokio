@@ -35,14 +35,14 @@ export const SendAmountSection = ({
 }) => {
   const colors = useColors();
   const { isDark } = useTheme();
-  const amountTextColor = isDark ? 'white' : '#000000';
+  const amountTextColor = colors.text;
 
   return (
     <View className='mt-8 items-center'>
       <ThemedText bold className='mb-2 self-start ml-6' style={{ color: isDark ? colors.mutedForeground : colors.text }}>Amount</ThemedText>
       <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-[95%] flex-row py-3 rounded-3xl '>
         <View className='w-[67%]'>
-          <ThemedText lightColor="#000000" light className='ml-6 mt-2'>Amount</ThemedText>
+          <ThemedText lightColor={colors.text} light className='ml-6 mt-2'>Amount</ThemedText>
           <View className='flex-row items-center mb-2 ml-6 mt-1 mr-2'>
             <TextInput
               value={amount}
@@ -74,9 +74,9 @@ export const SendAmountSection = ({
           className='w-[32%] flex-row items-center justify-between pr-3'
         >
           <View>
-            <ThemedText lightColor="#000000" light className='mt-2'>Token</ThemedText>
+            <ThemedText lightColor={colors.text} light className='mt-2'>Token</ThemedText>
             <View className='flex-row mt-1 gap-x-2 items-center '>
-              <ThemedText lightColor="#000000" variant='xl' numberOfLines={1}>{selectedSymbol || NO_VALUE}</ThemedText>
+              <ThemedText lightColor={colors.text} variant='xl' numberOfLines={1}>{selectedSymbol || NO_VALUE}</ThemedText>
             </View>
             <ThemedText variant='xsm' numberOfLines={1} style={{ color: colors.mutedForeground }}>
               {isBalanceLoading ? 'Loading…' : isBalanceKnown ? balance : selectedSymbol ? 'Unavailable' : 'No balance'}

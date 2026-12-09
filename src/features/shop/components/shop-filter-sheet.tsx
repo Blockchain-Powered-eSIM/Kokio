@@ -24,8 +24,6 @@ import {
 
 export type { ShopFilterSheetHandle };
 
-const SELECTED_LABEL_COLOR = "#000000";
-
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
     backdrop: {
@@ -86,7 +84,8 @@ const createStyles = (colors: Palette) =>
       color: colors.text,
     },
     chipLabelSelected: {
-      color: SELECTED_LABEL_COLOR,
+      // The selected chip uses the Pay button colour, so its text does too.
+      color: colors.commitForeground,
       fontWeight: "600",
     },
     footerRow: {

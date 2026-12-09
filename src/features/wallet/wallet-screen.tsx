@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { useRouter } from 'expo-router';
 import { useColors } from "@/hooks/use-colors";
 import { cardBorderStyle } from "@/components/ui/card";
-import { useTheme } from '@/providers/theme-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import BottomSheet from '@gorhom/bottom-sheet';
 
@@ -50,12 +49,7 @@ const WALLET_BENEFITS: { icon: keyof typeof Ionicons.glyphMap; title: string; de
 
 const WalletPage = () => {
   const colors = useColors();
-  const { isDark } = useTheme();
-  // walletAccent is teal in light mode (fine on a white card) but yellow in
-  // dark mode, which now matches the card's own yellow background exactly -
-  // an icon/border/chip in that color would be invisible. Fall back to
-  // cardForeground (black) for on-card accents specifically in dark mode only.
-  const accentOnCardColor = isDark ? colors.cardForeground : colors.walletAccent;
+  const accentOnCardColor = colors.walletAccent;
   const router = useRouter();
   const contentWidth = useContentWidth();
   const cardWidth = contentWidth - 2 * WALLET_CARD_MARGIN;
@@ -94,7 +88,7 @@ const WalletPage = () => {
 
   if (acct === 'fiat') {
     return (
-      <ThemedView className='flex-1 h-full w-full bg-black'>
+      <ThemedView className='flex-1 h-full w-full'>
         <ScrollView contentContainerStyle={{ padding: 16 }}>
           <ThemedView darkColor={colors.card} lightColor={colors.card} style={[cardBorderStyle(colors), { borderRadius: 21, padding: 18 }]}>
             <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold variant='xl'>What a Kokio wallet adds</ThemedText>
@@ -183,7 +177,7 @@ const WalletPage = () => {
   }
 
   return (
-    <ThemedView className='flex-1 h-full w-full bg-black'>
+    <ThemedView className='flex-1 h-full w-full'>
       <ScrollView
         className='flex-1'
         contentContainerStyle={{ paddingBottom: SECTION_GAP }}
@@ -214,7 +208,7 @@ const WalletPage = () => {
         >
           <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='flex-1 flex-row items-center py-4 px-6 rounded-3xl'>
             <View className='w-[38] h-[38] rounded-2xl items-center justify-center' style={{ backgroundColor: accentOnCardColor }}>
-              <Ionicons name='flash' size={19} color='#fff' />
+              <Ionicons name='flash' size={19} color={colors.ctaForeground} />
             </View>
             <View className='ml-3 flex-1'>
               <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold>Buy eSIMs with stablecoins</ThemedText>

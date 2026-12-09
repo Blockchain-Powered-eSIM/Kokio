@@ -20,7 +20,7 @@ const Tokens = () => {
   const { tokens } = useWalletTokens(kokio.deviceWalletAddress, customTokens);
   const addTokenSheetRef = useRef<BottomSheet>(null);
   return (
-    <ThemedView lightColor={colors.background} darkColor="#000000" className='flex-1'>
+    <ThemedView lightColor={colors.background} darkColor={colors.background} className='flex-1'>
       <Stack.Screen
         options={{
           headerRight: () => (

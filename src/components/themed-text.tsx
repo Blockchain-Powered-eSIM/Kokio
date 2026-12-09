@@ -32,7 +32,6 @@ export function ThemedText({
     <Text
       className={cn(
         `
-        text-black
         text-base
         font-Lexend
         `,

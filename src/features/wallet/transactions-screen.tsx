@@ -18,7 +18,7 @@ const Transactions = () => {
   const transactions = entries.filter((tx) => tx.status === 'completed');
 
   return (
-    <ThemedView lightColor={colors.background} darkColor="#000000" className='flex-1'>
+    <ThemedView lightColor={colors.background} darkColor={colors.background} className='flex-1'>
       <ScrollView className='flex-1' contentContainerStyle={{ paddingBottom: 140 }}>
         <ThemedView lightColor={colors.itemBackground} darkColor={colors.itemBackground} className='mx-2 py-3 rounded-3xl mt-5'>
           <ThemedText darkColor={colors.foreground} className='ml-6'>Completed</ThemedText>

@@ -24,7 +24,7 @@ export const ReceiveSheet = forwardRef<BottomSheet, ReceiveSheetProps>(({ addres
       )}
     >
       <BottomSheetView style={{ padding: 20, alignItems: "center" }}>
-        <ThemedText lightColor="#000000" bold variant="xl">Receive</ThemedText>
+        <ThemedText lightColor={colors.text} bold variant="xl">Receive</ThemedText>
         <ReceivePanel address={address} marginTop={8} />
       </BottomSheetView>
     </BottomSheet>

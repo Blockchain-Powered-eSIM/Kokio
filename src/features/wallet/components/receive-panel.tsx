@@ -30,7 +30,7 @@ export function ReceivePanel({ address, marginTop = 0 }: ReceivePanelProps) {
         }}
       >
         <Ionicons name="warning-outline" size={20} color={colors.warning} />
-        <ThemedText lightColor="#000000" darkColor={colors.foreground} bold style={{ flex: 1 }}>
+        <ThemedText lightColor={colors.text} darkColor={colors.foreground} bold style={{ flex: 1 }}>
           Only send Base assets to this address.
         </ThemedText>
       </View>

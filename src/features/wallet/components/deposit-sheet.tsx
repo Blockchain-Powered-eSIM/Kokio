@@ -50,14 +50,14 @@ export const DepositSheet = forwardRef<BottomSheet, DepositSheetProps>(({ addres
               >
                 <Ionicons name="chevron-back" size={22} color={colors.text} />
               </Pressable>
-              <ThemedText lightColor="#000000" bold variant="xl">From another wallet</ThemedText>
+              <ThemedText lightColor={colors.text} bold variant="xl">From another wallet</ThemedText>
             </View>
             <ReceivePanel address={address} />
           </>
         ) : (
           <>
-            <ThemedText lightColor="#000000" bold variant="xl" style={{ marginBottom: 4 }}>Add funds</ThemedText>
-            <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ marginBottom: 16 }}>
+            <ThemedText lightColor={colors.text} bold variant="xl" style={{ marginBottom: 4 }}>Add funds</ThemedText>
+            <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} style={{ marginBottom: 16 }}>
               Add any tokens from Base chain.
             </ThemedText>
             <Pressable
@@ -76,8 +76,8 @@ export const DepositSheet = forwardRef<BottomSheet, DepositSheetProps>(({ addres
                 <Ionicons name="arrow-down-outline" size={19} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
-                <ThemedText lightColor="#000000" bold>From another wallet</ThemedText>
-                <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ fontSize: 12.5, marginTop: 1 }}>Send to this address</ThemedText>
+                <ThemedText lightColor={colors.text} bold>From another wallet</ThemedText>
+                <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} style={{ fontSize: 12.5, marginTop: 1 }}>Send to this address</ThemedText>
               </View>
             </Pressable>
             <View
@@ -95,11 +95,11 @@ export const DepositSheet = forwardRef<BottomSheet, DepositSheetProps>(({ addres
                 <Ionicons name="card-outline" size={19} color={colors.primary} />
               </View>
               <View style={{ flex: 1 }}>
-                <ThemedText lightColor="#000000" bold>Debit or credit card</ThemedText>
-                <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ fontSize: 12.5, marginTop: 1 }}>Apple Pay, Visa, Mastercard</ThemedText>
+                <ThemedText lightColor={colors.text} bold>Debit or credit card</ThemedText>
+                <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} style={{ fontSize: 12.5, marginTop: 1 }}>Apple Pay, Visa, Mastercard</ThemedText>
               </View>
               <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: colors.surfaceElevated }}>
-                <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ fontSize: 11, fontWeight: "700" }}>Coming soon</ThemedText>
+                <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} style={{ fontSize: 11, fontWeight: "700" }}>Coming soon</ThemedText>
               </View>
             </View>
           </>

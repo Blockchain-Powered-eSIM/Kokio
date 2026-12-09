@@ -65,7 +65,7 @@ export const EsimTopupPickerSheet = forwardRef<BottomSheet, EsimTopupPickerSheet
             />
           )}
           <ThemedText
-            lightColor={isSelected ? colors.primaryForeground : "#000000"}
+            lightColor={isSelected ? colors.primaryForeground : colors.text}
             darkColor={isSelected ? colors.primaryForeground : colors.foreground}
             bold
             numberOfLines={1}
@@ -96,7 +96,7 @@ export const EsimTopupPickerSheet = forwardRef<BottomSheet, EsimTopupPickerSheet
           renderItem={renderItem}
           keyboardShouldPersistTaps="handled"
           ListHeaderComponent={
-            <ThemedText lightColor="#000000" darkColor={colors.foreground} bold variant="xl" style={{ marginBottom: 12 }}>
+            <ThemedText lightColor={colors.text} darkColor={colors.foreground} bold variant="xl" style={{ marginBottom: 12 }}>
               Top up an eSIM
             </ThemedText>
           }

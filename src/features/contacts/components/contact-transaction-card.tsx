@@ -24,16 +24,16 @@ export const ContactTransactionCard = ({
 
   return (
     <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='mx-2 py-3 rounded-3xl mt-5'>
-      <ThemedText lightColor="#000000" darkColor={colors.foreground} className='ml-6'>{title}</ThemedText>
+      <ThemedText lightColor={colors.text} darkColor={colors.foreground} className='ml-6'>{title}</ThemedText>
       {transactions.length > 0 ? (
         <View className='gap-y-6 mt-5 mb-3'>
           {transactions.map((item, index) => (
             <TransactionRow
               key={`${item.id}-${index}`}
               item={item}
-              color={isDark ? colors.text : '#000000'}
-              detailColor={isDark ? colors.foreground : '#000000'}
-              sentColor={isDark ? colors.primary : '#000000'}
+              color={colors.text}
+              detailColor={isDark ? colors.foreground : colors.text}
+              sentColor={isDark ? colors.primary : colors.text}
               onPress={() => router.push({
                 pathname: '/(tabs)/(wallet)/transaction-details',
                 params: { transaction: JSON.stringify(item), from: TRANSACTION_FROM_CONTACT },
@@ -42,7 +42,7 @@ export const ContactTransactionCard = ({
           ))}
         </View>
       ) : (
-        <ThemedText lightColor="#000000" darkColor={colors.foreground} className='mt-5 ml-6 mb-2'>
+        <ThemedText lightColor={colors.text} darkColor={colors.foreground} className='mt-5 ml-6 mb-2'>
           {emptyText}
         </ThemedText>
       )}

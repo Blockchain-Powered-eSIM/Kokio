@@ -16,7 +16,7 @@ import { useTheme } from '@/providers/theme-context';
 const ContactDetails = () => {
   const colors = useColors();
   const { isDark } = useTheme();
-  const iconTintColor = isDark ? 'white' : '#000000';
+  const iconTintColor = colors.text;
   const { id, alias, avatarColorKey, walletAddress } = useLocalSearchParams<{
     id: string; alias: string; avatarColorKey?: string; walletAddress?: string;
   }>();
@@ -25,11 +25,11 @@ const ContactDetails = () => {
   const hasTransactions = transactions.length > 0;
 
   return (
-    <ThemedView darkColor='black' className='flex-1  '>
+    <ThemedView darkColor={colors.background} className='flex-1  '>
       <ScrollView className='flex-1 pb-5'>
       <View className='w-auto mt-4   items-center '>
         <ContactAvatar seed={id} colorKey={avatarColorKey} alias={alias} size={120} />
-        <ThemedText lightColor="#000000" variant='xxl' numberOfLines={2} className='text-center mt-4 mx-5'>{alias}</ThemedText>
+        <ThemedText lightColor={colors.text} variant='xxl' numberOfLines={2} className='text-center mt-4 mx-5'>{alias}</ThemedText>
 
       </View>
       <View className='w-full h-auto  mt-10 gap-x-2 flex-row  mx-2 '>
@@ -37,13 +37,13 @@ const ContactDetails = () => {
           <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-[70%] ml-[-30] rounded-3xl py-5  justify-center items-center'>
 
             <Image source={require("@/assets/images/wallet/sendImg.png")} className='h-[32] w-[32]' />
-            <ThemedText lightColor="#000000" variant='sm' className='text-white mt-2' bold>Send</ThemedText>
+            <ThemedText lightColor={colors.text} variant='sm' className='text-white mt-2' bold>Send</ThemedText>
           </ThemedView>
         </Pressable>
         <Pressable onPress={() => router.replace({ pathname: "/(tabs)/(wallet)/(contacts)/edit-contact", params: { alias: alias, id: id, walletAddress: walletAddress } })} className='flex-1'>
           <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-[70%] ml-7  rounded-3xl py-5  justify-center items-center'>
             <Ionicons name="create-outline" size={28} color={iconTintColor} />
-            <ThemedText lightColor="#000000" variant='sm' className='text-white mt-2' bold>Edit</ThemedText>
+            <ThemedText lightColor={colors.text} variant='sm' className='text-white mt-2' bold>Edit</ThemedText>
           </ThemedView>
         </Pressable>
       </View>
@@ -59,9 +59,9 @@ const ContactDetails = () => {
       >
         <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className=' h-auto mx-2  py-3 rounded-3xl mt-[20] '>
           <View className='flex-row justify-between'>
-            <ThemedText lightColor="#000000" darkColor={colors.foreground} className=' ml-6'>Transactions</ThemedText>
+            <ThemedText lightColor={colors.text} darkColor={colors.foreground} className=' ml-6'>Transactions</ThemedText>
             {hasTransactions &&
-              <ThemedText lightColor="#000000" darkColor={colors.foreground} className=' mr-5'>See all</ThemedText>}
+              <ThemedText lightColor={colors.text} darkColor={colors.foreground} className=' mr-5'>See all</ThemedText>}
           </View>
           {hasTransactions ?
             <View className='w-full gap-y-6 mt-5 mb-3'>
@@ -69,13 +69,13 @@ const ContactDetails = () => {
                 <TransactionRow
                   key={`${item.id}-${index}`}
                   item={item}
-                  color={isDark ? colors.text : '#000000'}
-                  detailColor={isDark ? colors.foreground : '#000000'}
-                  sentColor={isDark ? colors.primary : '#000000'}
+                  color={colors.text}
+                  detailColor={isDark ? colors.foreground : colors.text}
+                  sentColor={isDark ? colors.primary : colors.text}
                 />
               ))}
             </View> :
-            <ThemedText lightColor="#000000" darkColor={colors.foreground} className=' mt-5 ml-6 mb-2' >No Transactions to show</ThemedText>}
+            <ThemedText lightColor={colors.text} darkColor={colors.foreground} className=' mt-5 ml-6 mb-2' >No Transactions to show</ThemedText>}
 
         </ThemedView>
       </Pressable>
