@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Platform } from "react-native";
 import { Tabs, router, useSegments } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Theme } from "@/theme/colors";
 import { useNavBarInset } from "@/hooks/use-bottom-inset";
@@ -12,6 +13,7 @@ import { useContentFrame } from "@/hooks/use-content-width";
 import { getRouteNameFromSegments, getIsTabBarVisible } from "@/lib/navigation";
 import { TabBarIcon } from "@/components/navigation/tab-bar-icon";
 import { HeaderBackControl } from "@/components/navigation/stack-header";
+import { HeaderGlass } from "@/components/header";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 import { useBffHealth } from "@/hooks/use-bff-health";
 
@@ -27,8 +29,12 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
 });
 
+// Height of the native iOS navigation bar below the status bar, measured on an iPhone 14 Pro Max.
+const IOS_NATIVE_BAR_HEIGHT = 54;
+
 export default function TabLayout() {
   const navBarInset = useNavBarInset();
+  const insets = useSafeAreaInsets();
   const { isHealthy } = useBffHealth();
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
@@ -137,17 +143,23 @@ export default function TabLayout() {
           headerShown: true,
           title: "Install eSIM",
           headerTitleAlign: "center",
-          headerStyle: { backgroundColor: headerBackground },
+          // As tall as iOS's native bar, so the glass button clears the line under the header as it does on other screens.
+          headerStyle: {
+            backgroundColor: headerBackground,
+            ...(Platform.OS === "ios" && { height: insets.top + IOS_NATIVE_BAR_HEIGHT }),
+          },
           headerTintColor: headerText,
           headerTitleStyle: { fontFamily: "Lexend", fontSize: 18, fontWeight: "400", color: headerText },
+          // A tab header is drawn in JS, so iOS adds no glass of its own around these buttons.
           headerLeft: ({ tintColor }) => (
-            <HeaderBackControl
-              tintColor={tintColor}
-              onPress={() => router.navigate("/(tabs)/orders")}
-            />
+            <HeaderGlass>
+              <HeaderBackControl
+                tintColor={tintColor}
+                onPress={() => router.navigate("/(tabs)/orders")}
+              />
+            </HeaderGlass>
           ),
-          // Only while there is an issue: iOS draws an empty glass circle for any headerRight.
-          headerRight: isHealthy ? undefined : () => <ServiceStatusBadge />,
+          headerRight: isHealthy ? undefined : () => <HeaderGlass><ServiceStatusBadge /></HeaderGlass>,
         }}
       />
     </Tabs>

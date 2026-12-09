@@ -15,11 +15,13 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { useColors } from "@/hooks/use-colors";
+import { useBffHealth } from "@/hooks/use-bff-health";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { ESIM_EXTRA_DETAILS } from "@/lib/constants/checkout";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
-import { HeaderBackControl } from "@/components/navigation/stack-header";
+import { HeaderBackControl, HEADER_BUTTON_SIZE } from "@/components/navigation/stack-header";
+import { HeaderGlass, HEADER_GLASS_INSET } from "@/components/header";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 
 import DetailItem from "@/components/ui/detail-item";
@@ -30,6 +32,13 @@ const PILL_ROW_HEIGHT = (Platform.OS === "ios" ? 16 : 40) - 44;
 const HEADER_MIN_HEIGHT = 170 + PILL_ROW_HEIGHT;
 // The expanded header never covers more than this share of the window.
 const MAX_HEIGHT_RATIO = 0.6;
+
+// With glass, its circle sits on the page edge as in native headers. Without it, the arrow's visible edge
+// sits on the page edge: the iOS chevron is drawn about 11 pt inside its button, the Android arrow about 9 pt.
+const BACK_MARGIN_LEFT = HEADER_GLASS_INSET ? 0 : Platform.OS === "ios" ? -10 : -8;
+const TITLE_GAP = 12;
+// Where the country name starts, so the plan details below can start there too.
+const TITLE_INDENT = BACK_MARGIN_LEFT + HEADER_BUTTON_SIZE + 2 * HEADER_GLASS_INSET + TITLE_GAP;
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   header: {
@@ -44,10 +53,11 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     alignItems: "flex-start",
     justifyContent: "space-between",
   },
-  // Lines the back arrow's visible left edge up with the calendar icon's, measured from the Ionicons glyphs:
-  // the iOS chevron sits about 11 pt inside its button, the Android arrow about 9 pt, the calendar about 1 pt.
+  // The negative vertical margin keeps the glass from making the row taller.
   backButton: {
-    marginLeft: Platform.OS === "ios" ? -10 : -8,
+    marginLeft: BACK_MARGIN_LEFT,
+    marginRight: TITLE_GAP,
+    marginVertical: -HEADER_GLASS_INSET,
   },
   mainContent: {
     flexDirection: "row",
@@ -69,6 +79,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     marginTop: 20,
+    marginLeft: TITLE_INDENT,
   },
   detailItemsContainer: {
     flexDirection: "row",
@@ -189,6 +200,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { isHealthy } = useBffHealth();
   const maxAllowedHeight = useWindowDimensions().height * MAX_HEIGHT_RATIO;
 
   const computedHeaderHeight = useMemo(() => {
@@ -263,7 +275,9 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
     <View style={styles.countryFlagContainer}>
       <View style={styles.mainContent}>
         <View style={styles.backButton}>
-          <HeaderBackControl onPress={handleBack} tintColor={colors.background} />
+          <HeaderGlass>
+            <HeaderBackControl onPress={handleBack} tintColor={colors.background} />
+          </HeaderGlass>
         </View>
         <Text
           style={[styles.countryText, { color: colors.cardForeground }]}
@@ -285,7 +299,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
           c.countryCode ? [c.countryCode] : []
         )}
       />
-      <ServiceStatusBadge />
+      {!isHealthy && <HeaderGlass><ServiceStatusBadge /></HeaderGlass>}
     </View>
   );
 
