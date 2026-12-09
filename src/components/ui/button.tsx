@@ -20,7 +20,7 @@ export type ButtonSize = "large" | "medium" | "small";
  * and Install eSIM after buying.
  * Keep it to those, or it stops standing out. Deleting something uses `danger`, never `commit`.
  */
-export type ButtonVariant = "filled" | "outlined" | "danger" | "danger-outline" | "commit";
+export type ButtonVariant = "filled" | "outlined" | "danger" | "danger-outline" | "commit" | "plain";
 
 // Every button is a full capsule, so the corner radius is always half the height.
 const SIZES: Record<ButtonSize, { height: number; fontSize: number; iconSize: number; paddingHorizontal: number }> = {
@@ -36,6 +36,7 @@ const LOADING_OPACITY = 0.5;
 function variantColors(variant: ButtonVariant, colors: Palette, onCard: boolean, disabled: boolean) {
   // One grey for every disabled button, so it never reads as a dimmed but tappable action.
   if (disabled) {
+    if (variant === "plain") return { background: "transparent", border: "transparent", content: colors.disabledForeground };
     const filled = variant !== "outlined" && variant !== "danger-outline";
     return {
       background: filled ? colors.disabledBackground : "transparent",
@@ -43,6 +44,8 @@ function variantColors(variant: ButtonVariant, colors: Palette, onCard: boolean,
       content: colors.disabledForeground,
     };
   }
+  // Text only, for a light action such as loading more, so it does not compete with the buttons around it.
+  if (variant === "plain") return { background: "transparent", border: "transparent", content: colors.ctaBackground };
   if (variant === "outlined") {
     // On a card the outline takes the card's text colour, so it sits quieter than the filled action beside it.
     const outline = onCard ? colors.cardForeground : colors.ctaBackground;

@@ -22,7 +22,8 @@ const BackupPlansFooter = ({ onPress, isLoading, isError }: BackupPlansFooterPro
         </ThemedText>
       ) : null}
       <Button
-        variant="outlined"
+        variant="plain"
+        size="medium"
         onPress={onPress}
         loading={isLoading}
         icon={isError ? "refresh" : "add-circle-outline"}

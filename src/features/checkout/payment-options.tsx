@@ -39,7 +39,7 @@ export const createRadioButtons = (
       color: colors.secondary,
       containerStyle: [
         buttonStyles,
-        selectedId === key && { backgroundColor: colors.inputBackground },
+        selectedId === key && { borderColor: colors.ctaBackground },
       ],
     }));
 };

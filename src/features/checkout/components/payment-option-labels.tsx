@@ -21,7 +21,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   // The label wraps when space runs short, so the logos beside it never spill out of the row.
   textContent: {
-    color: colors.foreground,
+    color: colors.cardForeground,
     flexShrink: 1,
   },
   creditCards: {
@@ -43,7 +43,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     gap: 8,
   },
   tokenSymbol: {
-    color: colors.foreground,
+    color: colors.cardForeground,
     fontWeight: "600",
   },
   tokenBalance: {

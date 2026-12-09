@@ -298,7 +298,7 @@ const Checkout = () => {
             <Pressable
               onPress={payment.expandPaymentMethods}
               accessible={false}
-              style={[paymentRowStyle, styles.selectedPaymentRow, { borderColor: colors.primary, borderWidth: 2 }]}
+              style={[paymentRowStyle, styles.selectedPaymentRow, { borderColor: colors.ctaBackground }]}
             >
               <Ionicons name="checkmark-circle" size={20} color={colors.primary} style={{ marginRight: 8 }} />
               <View style={{ flex: 1, flexShrink: 1 }}>{selectedRadioButton?.label}</View>

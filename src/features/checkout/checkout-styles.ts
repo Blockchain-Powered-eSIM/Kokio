@@ -14,8 +14,10 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
   containerStyle:     { flex: 1, alignItems: "flex-start" },
   buttonStyle: {
     flexDirection: "row", justifyContent: "space-between",
-    backgroundColor: colors.inputBackground, paddingVertical: 16, paddingHorizontal: 24,
-    marginHorizontal: 0, marginVertical: 2, borderRadius: 12, borderWidth: 1,
+    backgroundColor: colors.card, paddingVertical: 16, paddingHorizontal: 24,
+    marginHorizontal: 0, marginVertical: 2, borderRadius: 12,
+    // Same width selected or not, so picking a row does not shift its content.
+    borderWidth: 1.5, borderColor: colors.cardBorder,
   },
   selectedPaymentRow:      { marginTop: 12, alignItems: "center", paddingRight: 16 },
   changePaymentMethodButton: {
