@@ -5,7 +5,7 @@ import { create } from 'zustand';
 import { logger } from '@/lib/logger';
 import { WALLET_BALANCE_HIDDEN_KEY, WALLET_VIEW_MODE_KEY } from '@/lib/storage/keys';
 
-/** Basic shows the wallet card, Send / Receive / Deposit, the stablecoin shortcut and Transactions; advanced adds the rest. */
+/** Basic shows the wallet card, Send / Receive, the stablecoin shortcut and Transactions; advanced adds the rest. */
 export type WalletViewMode = 'basic' | 'advanced';
 
 type WalletViewState = {

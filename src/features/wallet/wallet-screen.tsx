@@ -18,7 +18,6 @@ import { EsimWalletsCard } from './components/esim-wallets-card';
 import { WalletMenuSheet } from './components/wallet-menu-sheet';
 import { useWalletViewMode } from './hooks/use-wallet-view-mode';
 import { ReceiveSheet } from './components/receive-sheet';
-import { DepositSheet } from './components/deposit-sheet';
 import { useKokio } from '@/hooks/use-kokio';
 import { useEsims } from '@/features/esim/hooks/use-esims';
 import { selectGridTokens, useWalletTokens } from './hooks/use-wallet-tokens';
@@ -69,7 +68,6 @@ const WalletPage = () => {
   const gridTokens = selectGridTokens(tokens, new Set(customTokens.map((t) => t.address.toLowerCase())));
 
   const receiveSheetRef = useRef<BottomSheet>(null);
-  const depositSheetRef = useRef<BottomSheet>(null);
 
   const handleOpenHiddenCostBlog = useCallback(async () => {
     try {
@@ -196,7 +194,6 @@ const WalletPage = () => {
         <WalletActions
           onSend={() => router.push('/(tabs)/(wallet)/(contacts)/send-to-contact')}
           onReceive={() => receiveSheetRef.current?.snapToIndex(0)}
-          onDeposit={() => depositSheetRef.current?.snapToIndex(0)}
         />
 
         <Pressable
@@ -227,7 +224,6 @@ const WalletPage = () => {
         {isAdvanced && acct === 'esim' && <EsimWalletsCard esimWallets={esimWallets} inset={inset} />}
       </ScrollView>
       <ReceiveSheet ref={receiveSheetRef} address={kokio.deviceWalletAddress ?? ''} />
-      <DepositSheet ref={depositSheetRef} address={kokio.deviceWalletAddress ?? ''} />
       <WalletMenuSheet hasEsimWallets={esimWallets.length > 0} />
     </ThemedView>
   );

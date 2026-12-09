@@ -8,15 +8,17 @@ import { useColors } from '@/hooks/use-colors';
 import { cardBorderStyle } from '@/components/ui/card';
 import { WALLET_CARD_MARGIN, WALLET_ICON_CIRCLE, WALLET_ICON_SIZE } from '@/lib/constants/wallet';
 
-// Three equal columns with a round icon centred in each.
 const ACTION_GAP = 8;
+// The inset still comes from a three-column grid, so content kept its place when the action row
+// went from three buttons to two.
+const INSET_COLUMNS = 3;
 
 /**
- * Distance from a card's left edge to where the Send icon starts. The balance, tokens, transactions
- * and contacts all start there; headings use the BASE badge's edge instead (px-6 / ml-6).
+ * Distance from a card's left edge to where the balance, tokens, transactions and contacts start.
+ * Headings use the BASE badge's edge instead (px-6 / ml-6).
  */
 export function contentInset(contentWidth: number): number {
-  const column = (contentWidth - 2 * WALLET_CARD_MARGIN - 2 * ACTION_GAP) / 3;
+  const column = (contentWidth - 2 * WALLET_CARD_MARGIN - (INSET_COLUMNS - 1) * ACTION_GAP) / INSET_COLUMNS;
   return (column - WALLET_ICON_SIZE) / 2;
 }
 
@@ -42,18 +44,16 @@ function ActionButton({ label, icon, iconSize, background, onPress }: {
   );
 }
 
-/** Send / Receive / Deposit, under the wallet card. */
-export function WalletActions({ onSend, onReceive, onDeposit }: {
+/** Send and Receive, side by side under the wallet card, each half the width. */
+export function WalletActions({ onSend, onReceive }: {
   onSend: () => void;
   onReceive: () => void;
-  onDeposit: () => void;
 }) {
   const colors = useColors();
   return (
     <View className='flex-1 flex-row mx-2' style={{ gap: ACTION_GAP }}>
-      <ActionButton label='Send' icon='arrow-up' iconSize={20} background={colors.warning} onPress={onSend} />
+      <ActionButton label='Send' icon='arrow-up' iconSize={20} background={colors.systemBlue} onPress={onSend} />
       <ActionButton label='Receive' icon='arrow-down' iconSize={20} background={colors.success} onPress={onReceive} />
-      <ActionButton label='Deposit' icon='add-circle-outline' iconSize={22} background={colors.systemBlue} onPress={onDeposit} />
     </View>
   );
 }
