@@ -9,6 +9,7 @@ import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import { WALLET_CARD_TEXT, WALLET_CARD_TEXT_MUTED, WalletHeroCard } from "./components/wallet-hero-card";
 import { useColors } from "@/hooks/use-colors";
+import { cardBorderStyle } from "@/components/ui/card";
 import { useEsims } from "@/features/esim/hooks/use-esims";
 import { esimDocToDisplayItem } from "@/features/esim/esim-display";
 
@@ -76,7 +77,7 @@ export default function EsimWalletScreen() {
           }
         />
 
-        <ThemedView darkColor={colors.card} lightColor={colors.card} style={{ borderRadius: 21, paddingHorizontal: 16, marginTop: 14 }}>
+        <ThemedView darkColor={colors.card} lightColor={colors.card} style={[cardBorderStyle(colors), { borderRadius: 21, paddingHorizontal: 16, marginTop: 14 }]}>
           {meta.map(([k, v], i) => (
             <View
               key={k}

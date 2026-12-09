@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useColors } from '@/hooks/use-colors';
+import { cardBorderStyle } from '@/components/ui/card';
 import { isEsimWalletPending } from '@/features/esim/esim-display';
 import type { ESimDocument } from '@/lib/api/bff/esim';
 import { EsimWalletRow } from './esim-wallet-row';
@@ -17,7 +18,7 @@ export function EsimWalletsCard({ esimWallets, inset }: { esimWallets: ESimDocum
   const router = useRouter();
   const settingUpCount = esimWallets.filter(isEsimWalletPending).length;
   return (
-    <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 mx-2 py-3 rounded-3xl mt-5'>
+    <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='flex-1 mx-2 py-3 rounded-3xl mt-5'>
       <View className='flex-row justify-between items-center'>
         <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className='ml-6'>eSIM wallets</ThemedText>
         {esimWallets.length > ESIM_WALLETS_PREVIEW_COUNT && (

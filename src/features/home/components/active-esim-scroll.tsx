@@ -5,8 +5,8 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import _isEmpty from "lodash/isEmpty";
 
 import { useColors } from "@/hooks/use-colors";
+import { cardBorderStyle } from "@/components/ui/card";
 import { useContentWidth } from "@/hooks/use-content-width";
-import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { Palette } from "@/theme/colors";
 import { useEsims } from "@/features/esim/hooks/use-esims";
@@ -99,7 +99,6 @@ const HomeEsimCard = ({
   const styles = useThemedStyles(createStyles);
   const homeStyles = useThemedStyles(createHomeStyles);
   const colors = useColors();
-  const { isDark } = useTheme();
 
   const isInstalled = doc.activationStatus === "INSTALLED";
   const lpa = buildLpa(doc);
@@ -121,7 +120,7 @@ const HomeEsimCard = ({
         <Text
           style={[
             styles.remainingLabel,
-            { color: isDark ? "rgba(0, 0, 0, 0.6)" : colors.mutedForeground },
+            { color: colors.mutedForeground },
           ]}
         >
           {remaining.isLive ? "Data Remaining" : remaining.text}
@@ -238,7 +237,7 @@ const ActiveESIMsScroll = () => {
     return (
       <View style={homeStyles.section}>
         <Text style={homeStyles.sectionTitle}>eSIMs</Text>
-        <View style={[styles.emptyCard, { backgroundColor: colors.card }]}>
+        <View style={[styles.emptyCard, cardBorderStyle(colors), { backgroundColor: colors.card }]}>
           <Ionicons name="cellular-outline" size={28} color={colors.cardForeground} />
           <Text style={[styles.emptyTitle, { color: colors.cardForeground }]}>
             No active eSIMs

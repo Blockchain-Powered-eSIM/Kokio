@@ -22,6 +22,7 @@ import { ESIM_EXTRA_DETAILS } from "@/lib/constants/checkout";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
 import { HeaderBackControl, HEADER_BUTTON_SIZE } from "@/components/navigation/stack-header";
 import { HeaderGlass, HEADER_GLASS_INSET } from "@/components/header";
+import { cardBorderStyle } from "@/components/ui/card";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 
 import DetailItem from "@/components/ui/detail-item";
@@ -380,6 +381,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
         style={[
           styles.header,
           // iOS includes the notch/dynamic island height in insets.top
+          cardBorderStyle(colors),
           { paddingTop: insets.top + HEADER_PADDING_TOP, backgroundColor: colors.card },
           animatedHeaderStyle,
         ]}

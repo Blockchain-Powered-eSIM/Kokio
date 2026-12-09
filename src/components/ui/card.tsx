@@ -2,6 +2,7 @@ import {
   Text as DefaultText,
   View as DefaultView,
   StyleSheet,
+  type ViewStyle,
 } from "react-native";
 
 import type { ThemedTextProps } from "@/components/themed-text";
@@ -35,6 +36,15 @@ const staticStyles = StyleSheet.create({
   },
 });
 
+/**
+ * Hairline edge for anything painted with `colors.card`. Shows only in dark mode, where a card is
+ * one grey step above the black page; in light mode the colour is transparent.
+ */
+export const cardBorderStyle = (colors: Palette): ViewStyle => ({
+  borderWidth: StyleSheet.hairlineWidth,
+  borderColor: colors.cardBorder,
+});
+
 const createCardStyle = (colors: Palette) => StyleSheet.create({
   card: {
     width: "100%",
@@ -51,7 +61,7 @@ function Card(props: ThemedViewProps) {
   const backgroundColor = (isDark ? darkColor : lightColor) ?? colors.card;
   return (
     <DefaultView
-      style={[cardStyle.card, { backgroundColor }, style]}
+      style={[cardStyle.card, cardBorderStyle(colors), { backgroundColor }, style]}
       {...otherProps}
     >
       {children}

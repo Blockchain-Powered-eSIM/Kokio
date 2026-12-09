@@ -5,6 +5,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import ESIMItem, { type Esim } from "@/components/ui/esim-item";
 import { Button } from "@/components/ui/button";
 import { useColors } from "@/hooks/use-colors";
+import { cardBorderStyle } from "@/components/ui/card";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { createStyles } from "../orders-styles";
 
@@ -137,7 +138,7 @@ export const OrderCardShell = ({
       {item ? (
         <ESIMItem item={item} showBuyButton={false} footer={footer} title={title} />
       ) : (
-        <View style={[styles.fallbackCard, { backgroundColor: colors.card }]}>
+        <View style={[styles.fallbackCard, cardBorderStyle(colors), { backgroundColor: colors.card }]}>
           <Text style={styles.fallbackTitle}>{fallbackTitle}</Text>
           {footer}
         </View>

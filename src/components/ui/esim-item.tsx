@@ -4,6 +4,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Theme } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
+import { cardBorderStyle } from "@/components/ui/card";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
 import DetailItem from "./detail-item";
 
@@ -164,7 +165,7 @@ const ESIMItem = ({
             countryCodes={item?.coverageCountries?.flatMap((c) => (c.countryCode ? [c.countryCode] : []))}
           />
         </View>
-        <View style={[styles.esimItem, { backgroundColor: colors.card }]}>
+        <View style={[styles.esimItem, cardBorderStyle(colors), { backgroundColor: colors.card }]}>
           <View style={styles.titleContainer}>
             {title ?? (
               <Text style={[styles.country, { color: colors.cardForeground }]}>
@@ -208,10 +209,11 @@ const ESIMItem = ({
               <DetailItem
                 prefix="$"
                 value={(item.actualSellingPrice || 0).toFixed(2)}
+                color={colors.shopCtaForeground}
               />
               <View style={styles.buyButtonText}>
-                <Ionicons name="cart-outline" size={20} color={colors.cardForeground} />
-                <Text style={[styles.details, { color: colors.cardForeground }]}>View</Text>
+                <Ionicons name="cart-outline" size={20} color={colors.shopCtaForeground} />
+                <Text style={[styles.details, { color: colors.shopCtaForeground }]}>View</Text>
               </View>
             </TouchableOpacity>
           )}

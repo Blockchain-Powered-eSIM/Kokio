@@ -5,6 +5,7 @@ import { ThemedView } from '@/components/themed-view';
 import { selectEsimWallets } from '@/features/esim/esim-display';
 import { useEsims } from '@/features/esim/hooks/use-esims';
 import { useColors } from '@/hooks/use-colors';
+import { cardBorderStyle } from '@/components/ui/card';
 import { EsimWalletRow } from './components/esim-wallet-row';
 
 const EsimWalletsScreen = () => {
@@ -22,6 +23,7 @@ const EsimWalletsScreen = () => {
           marginTop: 20,
           paddingVertical: 20,
           borderRadius: 24,
+          ...cardBorderStyle(colors),
           backgroundColor: colors.card,
         }}
         ItemSeparatorComponent={() => <View style={{ height: 24 }} />}

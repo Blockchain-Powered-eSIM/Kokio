@@ -13,10 +13,6 @@ const CODE_VS_RESIZE_MODE = {
   DEFAULT: "cover",
 };
 
-// A faint edge so white parts of a flag (Finland, Japan) stay visible on white or yellow cards.
-// Not a theme colour: a light black reads on both themes' cards.
-const FLAG_OUTLINE: ViewStyle = { borderWidth: 1, borderColor: "rgba(0, 0, 0, 0.15)" };
-
 export type CoverageType = "LOCAL" | "REGIONAL" | "GLOBAL" | "CUSTOM_REGIONAL";
 
 interface CountryFlagWrapperProps {
@@ -87,6 +83,8 @@ const CountryFlagWrapper = ({
   countryCodes,
 }: CountryFlagWrapperProps) => {
   const colors = useColors();
+  // A faint edge so white parts of a flag (Finland, Japan) stay visible on cards.
+  const flagOutline: ViewStyle = { borderWidth: 1, borderColor: colors.flagOutline };
   const resizeMode = _get(CODE_VS_RESIZE_MODE, isoCode) || CODE_VS_RESIZE_MODE.DEFAULT;
 
   if (coverageType && coverageType !== "LOCAL") {
@@ -174,10 +172,10 @@ const CountryFlagWrapper = ({
         resizeMode={resizeMode}
       />
       {/* Drawn over the image so the edge is not covered by it. */}
-      <View pointerEvents="none" style={[StyleSheet.absoluteFill, FLAG_OUTLINE, { borderRadius: StyleSheet.flatten(style)?.borderRadius }]} />
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, flagOutline, { borderRadius: StyleSheet.flatten(style)?.borderRadius }]} />
     </View>
   ) : (
-    <CountryFlag style={[{ backgroundColor: "transparent" }, FLAG_OUTLINE, style]} isoCode={isoCode} size={size} />
+    <CountryFlag style={[{ backgroundColor: "transparent" }, flagOutline, style]} isoCode={isoCode} size={size} />
   );
 };
 

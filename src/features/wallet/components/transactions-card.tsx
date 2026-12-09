@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useColors } from '@/hooks/use-colors';
+import { cardBorderStyle } from '@/components/ui/card';
 import { TransactionRow } from './transaction-row';
 import type { WalletActivityDisplayItem } from '../wallet-activity-display';
 
@@ -17,7 +18,7 @@ export function TransactionsCard({ transactions, inset }: {
   const router = useRouter();
   return (
     <Pressable className='flex-1' onPress={() => router.push('/(tabs)/(wallet)/transactions')}>
-      <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 mx-2 py-3 rounded-3xl mt-5'>
+      <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='flex-1 mx-2 py-3 rounded-3xl mt-5'>
         <View className='flex-row justify-between'>
           <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} className='ml-6'>Transactions</ThemedText>
           {transactions.length > 0 &&

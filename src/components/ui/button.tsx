@@ -42,7 +42,7 @@ function variantColors(variant: ButtonVariant, colors: Palette, onCard: boolean)
   if (variant === "danger") return { background: colors.destructive, border: colors.destructive, content: colors.destructiveForeground };
   // Destructive but not the suggested choice, such as Delete account under a filled Cancel.
   if (variant === "danger-outline") return { background: "transparent", border: colors.destructive, content: colors.destructive };
-  if (variant === "commit") return { background: colors.commitButton, border: colors.commitButton, content: colors.cardForeground };
+  if (variant === "commit") return { background: colors.commitButton, border: colors.commitButton, content: colors.commitForeground };
   return { background: colors.ctaBackground, border: colors.ctaBackground, content: colors.ctaForeground };
 }
 

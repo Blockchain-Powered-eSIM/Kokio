@@ -23,6 +23,8 @@ type DetailItemProps = {
   suffix?: React.ReactNode;
   highlight?: boolean;
   containerStyles?: StyleProp<ViewStyle>;
+  /** Text and icon colour; defaults to the card's text colour. */
+  color?: string;
 };
 
 const DetailItem = ({
@@ -32,8 +34,10 @@ const DetailItem = ({
   suffix,
   highlight = true,
   containerStyles,
+  color,
 }: DetailItemProps) => {
   const colors = useColors();
+  const textColor = color ?? colors.cardForeground;
 
   if (_isNil(value)) {
     return null;
@@ -41,12 +45,12 @@ const DetailItem = ({
 
   return (
     <View style={[styles.detailItem, containerStyles]}>
-      {iconName && <Ionicons name={iconName} size={20} color={colors.cardForeground} />}
-      {prefix && <Text style={[styles.text, { color: colors.cardForeground }]}>{prefix}</Text>}
-      <Text style={[styles.details, { color: colors.cardForeground }, highlight && { fontWeight: "800" }]}>
+      {iconName && <Ionicons name={iconName} size={20} color={textColor} />}
+      {prefix && <Text style={[styles.text, { color: textColor }]}>{prefix}</Text>}
+      <Text style={[styles.details, { color: textColor }, highlight && { fontWeight: "800" }]}>
         {value ?? ""}
       </Text>
-      {suffix && <Text style={[styles.text, { color: colors.cardForeground }]}>{suffix}</Text>}
+      {suffix && <Text style={[styles.text, { color: textColor }]}>{suffix}</Text>}
     </View>
   );
 };

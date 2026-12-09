@@ -11,6 +11,7 @@ import { PASSKEY_LABEL } from "@/lib/constants/app";
 import { ThemedView } from "@/components/themed-view";
 import { ThemedText } from "@/components/themed-text";
 import { Button } from "@/components/ui/button";
+import { cardBorderStyle } from "@/components/ui/card";
 import { NO_VALUE } from "@/lib/format";
 
 interface WalletProps {
@@ -79,7 +80,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
       <ThemedView
         lightColor={LIGHT_TOKENS.card}
         darkColor={DARK_TOKENS.card}
-        style={styles.card}
+        style={[styles.card, cardBorderStyle(colors)]}
       >
         {isWalletAdded ? (
           <>

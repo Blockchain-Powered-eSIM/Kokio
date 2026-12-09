@@ -4,10 +4,10 @@ export const Colors = {
     background: "#A8D8E8",     // sky blue, app background
     tint: "#2A8FA0",
     icon: "#2A8FA0",
-    tabIconDefault: "#7ABCCC",
+    tabIconDefault: "#5A95A5",
     tabIconSelected: "#2A8FA0",
     headerText: "#4A8090",
-    foreground: "#4A8090",     // slate, secondary text
+    foreground: "#437888",     // slate, secondary text; same as mutedForeground
     card: "#FFFFFF",           // white, main cards
     cardForeground: "#1A3D4F",
     popover: "#FFFFFF",
@@ -17,7 +17,7 @@ export const Colors = {
     secondary: "#E8614A",      // coral, CTA
     secondaryForeground: "#FFFFFF",
     muted: "#C5E8F2",          // sky muted
-    mutedForeground: "#7ABCCC",
+    mutedForeground: "#437888",
     accent: "#2A8FA0",         // deep teal, icons and active items
     accentForeground: "#FFFFFF",
     destructive: "#FF453A",
@@ -25,39 +25,41 @@ export const Colors = {
     border: "#C5E8F2",
     input: "#EEF8FC",          // cloud white, inputs
     ring: "#2A8FA0",
-    inactive: "#9BA1A6",
+    inactive: "#5A95A5",
   },
 
+  // Grey steps, darkest first: page #000000, cards and sheets #1C1C1E, rows in sheets and
+  // centred popups #2C2C2E, inputs, icon circles and disabled #3A3A3C, skeleton highlight #48484A.
   dark: {
-    text: "white",
-    background: "#000",
+    text: "#FFFFFF",
+    background: "#000000",
     tint: "#fff",
-    headerText:  "#9BA1A6",
+    headerText: "#AEAEB2",
     icon: "#9BA1A6",
-    tabIconDefault: "#9BA1A6",
+    tabIconDefault: "#8E8E93",
     tabIconSelected: "#fff",
-    highlight: "#FFCC00",
-    secondaryBackground: "#242427",
-    inactive: "#777777",
-    foreground: "#AEAEB2",
-    card: "#FFD60A",
-    cardForeground: "#000000",
+    highlight: "#FFD60A",
+    secondaryBackground: "#1C1C1E",
+    inactive: "#8E8E93",
+    foreground: "#98989F",
+    card: "#1C1C1E",
+    cardForeground: "#FFFFFF",
     goldenYellow: "#FFAF01",
-    popover: "#242427",
-    popoverForeground: "#E5E5EA",
-    primary: "#FF9F0A",
+    popover: "#2C2C2E",
+    popoverForeground: "#FFFFFF",
+    primary: "#FFAF01",
     primaryForeground: "#000000",
     secondary: "#FFD60A",
     secondaryForeground: "#000000",
-    muted: "#46464B",
-    mutedForeground: "#AEAEB2",
-    accent: "#767680",
-    accentForeground: "#8E8E93",
+    muted: "#38383A",
+    mutedForeground: "#98989F",
+    accent: "#FFAF01",
+    accentForeground: "#000000",
     destructive: "#FF453A",
     destructiveForeground: "#ffffff",
-    border: "#3A3A3C",
-    input: "#46464B",
-    ring: "#006FEE",
+    border: "#38383A",
+    input: "#3A3A3C",
+    ring: "#FFAF01",
     success: "#30D158",
   },
 };
@@ -89,18 +91,35 @@ export const DARK_TOKENS = {
   ...Colors.dark,
   ...EXTRA_TOKENS,
   background: "#000000",
-  inputBackground: "#7676803D",
-  surface: "#1a1a1a",
-  surfaceElevated: "#2a2a2a",
-  skeletonBase: "#5C5C61",
-  skeletonHighlight: "#E0E0E0",
-  shopCta: "#FFAF01",               // dark: keeps current goldenYellow
-  commitButton: "#FFD60A",          // dark: bright yellow for Pay, Send and sign-in buttons
-  walletModalBackground: "rgba(60, 60, 60, 0.9)", // dark: same as modalBackground
-  ctaBackground: "#FFAF01",         // dark: goldenYellow/shopCta (deliberately muted yellow, distinct from brighter #FFD60A)
-  ctaForeground: "#000000",         // dark: black text/icon, matching the commit buttons (commitButton bg + cardForeground text)
-  walletAccent: "#FFCC00",          // dark: yellow accent for wallet icons/borders (matches highlight)
-  topup: "#003A8C",                 // dark: dark blue, readable on the yellow card
+  highlight: "#FFD60A",
+  inactive: "#8E8E93",
+  info: "#64D2FF",
+  link: "#FFAF01",
+  // Cards sit one grey step above the black page, so a hairline edge keeps them apart.
+  cardBorder: "#38383A",
+  inputBackground: "#3A3A3C",
+  surface: "#2C2C2E",               // rows inside sheets
+  surfaceElevated: "#3A3A3C",       // icon circles inside those rows
+  contentBackground: "#2C2C2E",
+  sheetBackground: "rgba(28, 28, 30, 0.96)",
+  modalBackground: "rgba(44, 44, 46, 0.96)", // centred popups
+  walletModalBackground: "rgba(28, 28, 30, 0.96)",
+  skeletonBase: "#3A3A3C",
+  skeletonHighlight: "#48484A",
+  disabledBackground: "#3A3A3C",
+  disabledForeground: "#8E8E93",
+  handle: "rgba(235, 235, 245, 0.3)",
+  handleArrow: "rgba(235, 235, 245, 0.6)",
+  flagOutline: "rgba(255, 255, 255, 0.16)",
+  // Two yellows only: amber for actions and links, bright yellow for Pay, the active tab and highlights.
+  shopCta: "#4A3813",
+  shopCtaForeground: "#FFC247",
+  commitButton: "#FFD60A",
+  commitForeground: "#000000",
+  ctaBackground: "#FFAF01",
+  ctaForeground: "#000000",
+  walletAccent: "#FFD60A",
+  topup: "#64D2FF",
 };
 
 export const LIGHT_TOKENS = {
@@ -108,27 +127,36 @@ export const LIGHT_TOKENS = {
   ...EXTRA_TOKENS,
   headerText: Colors.light.text,    // override inherited #4A8090 (too low-contrast on sky-blue background)
   background: "#A8D8E8",
+  cardBorder: "transparent",
   inputBackground: "#EEF8FC",
   surface: "#EEF8FC",
   surfaceElevated: "#FFFFFF",
   skeletonBase: "#C5E8F2",
   skeletonHighlight: "#EEF8FC",
+  disabledBackground: "#E4E9EB",
+  disabledForeground: "#7D8C92",
+  flagOutline: "rgba(0, 0, 0, 0.15)",
   destructive: "#FF453A",
   secondaryBackground: "#FFFFFF",   // white tab bar
   goldenYellow: "#E8614A",          // coral, as the light theme has no yellow
   shopCta: "#7ABCCC",               // light: muted sky blue
+  shopCtaForeground: "#1A3D4F",
   commitButton: "#E8614A",          // light: coral for Pay, Send and sign-in buttons
+  commitForeground: "#1A3D4F",
   cardForeground: "#1A3D4F",
   highlight: "#E8614A",             // coral active tab tint
-  inactive: "#7ABCCC",
-  link: "#2A8FA0",
+  inactive: "#5A95A5",
+  link: "#1F7685",
+  // Darker than the dark theme's values so they stay readable as text on white.
+  success: "#16763A",
+  info: "#1572A0",
   gradientDark: "#FFFFFF",          // wallet card gradient start: white → sky
   modalBackground: "rgba(255, 255, 255, 0.95)",
   walletModalBackground: "rgba(168, 216, 232, 0.75)",
   contentBackground: "#FFFFFF",
   itemBackground: "#FFFFFF",
   sheetBackground: "rgba(255, 255, 255, 0.95)",
-  topup: EXTRA_TOKENS.info,
+  topup: "#1572A0",
   ctaBackground: Colors.light.primary,  // light: solid-CTA buttons stay on-brand teal
   ctaForeground: Colors.light.primaryForeground,
   walletAccent: Colors.light.primary,    // light: same teal used elsewhere (no yellow in light theme)

@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useColors } from '@/hooks/use-colors';
+import { cardBorderStyle } from '@/components/ui/card';
 import { WALLET_CARD_MARGIN, WALLET_ICON_CIRCLE, WALLET_ICON_SIZE } from '@/lib/constants/wallet';
 
 // Three equal columns with a round icon centred in each.
@@ -29,7 +30,7 @@ function ActionButton({ label, icon, iconSize, background, onPress }: {
   const colors = useColors();
   return (
     <Pressable onPress={onPress} className='flex-1' accessibilityRole="button" accessibilityLabel={label}>
-      <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 rounded-3xl py-5 justify-center items-center'>
+      <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='flex-1 rounded-3xl py-5 justify-center items-center'>
         <View style={[WALLET_ICON_CIRCLE, { backgroundColor: background }]}>
           <Ionicons name={icon} size={iconSize} color='#fff' />
         </View>

@@ -5,6 +5,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'expo-router';
 import { useColors } from "@/hooks/use-colors";
+import { cardBorderStyle } from "@/components/ui/card";
 import { useTheme } from '@/providers/theme-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import BottomSheet from '@gorhom/bottom-sheet';
@@ -95,7 +96,7 @@ const WalletPage = () => {
     return (
       <ThemedView className='flex-1 h-full w-full bg-black'>
         <ScrollView contentContainerStyle={{ padding: 16 }}>
-          <ThemedView darkColor={colors.card} lightColor={colors.card} style={{ borderRadius: 21, padding: 18 }}>
+          <ThemedView darkColor={colors.card} lightColor={colors.card} style={[cardBorderStyle(colors), { borderRadius: 21, padding: 18 }]}>
             <ThemedText lightColor={colors.cardForeground} darkColor={colors.cardForeground} bold variant='xl'>What a Kokio wallet adds</ThemedText>
             <ThemedText
               lightColor={colors.cardForeground}
@@ -211,7 +212,7 @@ const WalletPage = () => {
             router.navigate('/(tabs)/(shop)');
           }}
         >
-          <ThemedView lightColor={colors.card} darkColor={colors.card} className='flex-1 flex-row items-center py-4 px-6 rounded-3xl'>
+          <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='flex-1 flex-row items-center py-4 px-6 rounded-3xl'>
             <View className='w-[38] h-[38] rounded-2xl items-center justify-center' style={{ backgroundColor: accentOnCardColor }}>
               <Ionicons name='flash' size={19} color='#fff' />
             </View>
