@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useColors } from '@/hooks/use-colors';
+import { cardBorderStyle } from '@/components/ui/card';
 import { NO_VALUE } from '@/lib/format';
 
 export const SendAmountSection = ({
@@ -38,7 +39,7 @@ export const SendAmountSection = ({
   return (
     <View className='mt-8 items-center'>
       <ThemedText bold className='mb-2 self-start ml-6' style={{ color: colors.pageMutedForeground }}>Amount</ThemedText>
-      <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-[95%] flex-row py-3 rounded-3xl '>
+      <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='w-[95%] flex-row py-3 rounded-3xl '>
         <View className='w-[67%]'>
           <ThemedText lightColor={colors.text} light className='ml-6 mt-2'>Amount</ThemedText>
           <View className='flex-row items-center mb-2 ml-6 mt-1 mr-2'>

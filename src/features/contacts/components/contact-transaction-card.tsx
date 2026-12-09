@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { useColors } from '@/hooks/use-colors';
+import { cardBorderStyle } from '@/components/ui/card';
 import { useTheme } from '@/providers/theme-context';
 import { TransactionRow } from '@/features/wallet/components/transaction-row';
 import type { WalletActivityDisplayItem } from '@/features/wallet/wallet-activity-display';
@@ -23,7 +24,7 @@ export const ContactTransactionCard = ({
   const { isDark } = useTheme();
 
   return (
-    <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='mx-2 py-3 rounded-3xl mt-5'>
+    <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='mx-2 py-3 rounded-3xl mt-5'>
       <ThemedText lightColor={colors.text} darkColor={colors.foreground} className='ml-6'>{title}</ThemedText>
       {transactions.length > 0 ? (
         <View className='gap-y-6 mt-5 mb-3'>

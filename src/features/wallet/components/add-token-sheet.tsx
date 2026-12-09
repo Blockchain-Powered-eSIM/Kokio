@@ -98,7 +98,7 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
             paddingHorizontal: 14,
             minHeight: 50,
             borderRadius: 14,
-            backgroundColor: colors.itemBackground,
+            backgroundColor: colors.inputBackground,
           }}
         >
           <ThemedText lightColor={colors.text} darkColor={colors.foreground}>Base</ThemedText>
@@ -122,7 +122,7 @@ export const AddTokenSheet = forwardRef<BottomSheet, AddTokenSheetProps>(({ onAd
             borderWidth: 1,
             borderColor: showInvalid ? colors.destructive : colors.mutedForeground,
             color: colors.foreground,
-            backgroundColor: colors.itemBackground,
+            backgroundColor: colors.inputBackground,
           }}
         />
         {showInvalid && (

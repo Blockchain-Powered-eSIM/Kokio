@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useColors } from '@/hooks/use-colors';
+import { cardBorderStyle } from '@/components/ui/card';
 
 export const SendReview = ({
   recipientLabel,
@@ -24,7 +25,7 @@ export const SendReview = ({
   return (
     <>
       <ThemedText bold className='mb-2 ml-1' style={{ color: colors.pageMutedForeground }}>Review</ThemedText>
-      <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-full mb-3 px-5 py-4 rounded-3xl'>
+      <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='w-full mb-3 px-5 py-4 rounded-3xl'>
         <View className='flex-row justify-between'>
           <ThemedText lightColor={colors.text}>To:</ThemedText>
           <ThemedText lightColor={colors.text} bold numberOfLines={1} className='ml-3' style={{ flexShrink: 1 }}>{recipientLabel}</ThemedText>

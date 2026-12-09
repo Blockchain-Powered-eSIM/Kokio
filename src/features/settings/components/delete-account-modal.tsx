@@ -43,7 +43,7 @@ const createStyles = (colors: Palette) =>
       flex: 1,
       justifyContent: 'center',
       padding: SCRIM_PADDING,
-      backgroundColor: 'rgba(0,0,0,0.40)',
+      backgroundColor: colors.overlay,
     },
     card: {
       width: '100%',

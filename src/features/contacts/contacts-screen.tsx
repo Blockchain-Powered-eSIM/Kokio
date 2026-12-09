@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import { router, Stack } from 'expo-router';
 import { HeaderBackControl, HeaderIconButton } from '@/components/navigation/stack-header';
 import { ServiceStatusBadge } from '@/components/service-status/service-status-badge';
@@ -7,6 +7,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { useColors } from '@/hooks/use-colors';
+import { cardBorderStyle } from '@/components/ui/card';
 import { useToast } from '@/providers/toast-context';
 import { ContactRow } from './components/contact-row';
 import { useContactSelection } from './hooks/use-contact-selection';
@@ -84,9 +85,13 @@ const ContactsScreen = () => {
         contentContainerStyle={{ padding: 8, paddingBottom: 100 }}
         renderItem={({ item, index }) => (
           <ThemedView
-            lightColor="#FFFFFF"
-            darkColor={colors.itemBackground}
+            lightColor={colors.card}
+            darkColor={colors.card}
+            // Rows join into one card, so only its outer edge gets the border.
             style={{
+              ...cardBorderStyle(colors),
+              borderTopWidth: index === 0 ? StyleSheet.hairlineWidth : 0,
+              borderBottomWidth: index === contacts.length - 1 ? StyleSheet.hairlineWidth : 0,
               borderTopLeftRadius: index === 0 ? 21 : 0,
               borderTopRightRadius: index === 0 ? 21 : 0,
               borderBottomLeftRadius: index === contacts.length - 1 ? 21 : 0,

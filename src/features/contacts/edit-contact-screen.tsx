@@ -14,6 +14,7 @@ import { useContacts, contactNameError, deleteContactsText, findContactConflict 
 import { ConfirmModal } from '@/components/ui/confirm-modal';
 import { MAX_CONTACT_NAME_LENGTH } from '@/lib/constants/wallet';
 import { useColors } from "@/hooks/use-colors";
+import { cardBorderStyle } from "@/components/ui/card";
 import { useToast } from '@/providers/toast-context';
 import { parseAddressInput } from '@/features/wallet/address';
 import { ContactAddressField } from './components/contact-address-field';
@@ -152,7 +153,7 @@ const EditContact = () => {
                         />
                     </View>
                     <View className='flex-1 gap-y-3' style={{ marginTop: isKeyboardVisible ? 16 : 65 }}>
-                        <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2  py-3 rounded-3xl '>
+                        <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='w-auto mx-2  py-3 rounded-3xl '>
                             <ThemedText lightColor={colors.text} darkColor={colors.foreground} className=' ml-6'>Alias</ThemedText>
                             <TextInput
                                 value={alias}
@@ -171,7 +172,7 @@ const EditContact = () => {
                             accessibilityRole="button"
                             accessibilityLabel="Delete contact"
                         >
-                            <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-auto mx-2 flex-row  py-5 rounded-3xl '>
+                            <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='w-auto mx-2 flex-row  py-5 rounded-3xl '>
                                 <Image source={require('@/assets/images/wallet/trashIcon.png')} className='h-[24] w-[24] ml-6'/>
                                 <ThemedText lightColor={colors.text} className='ml-4'  darkColor={colors.pink}>Delete Contact</ThemedText>
                             </ThemedView>

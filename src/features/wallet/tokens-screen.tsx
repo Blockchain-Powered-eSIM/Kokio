@@ -6,6 +6,7 @@ import { HeaderIconButton } from '@/components/navigation/stack-header';
 import { ThemedView } from '@/components/themed-view';
 import { ThemedText } from '@/components/themed-text';
 import { useColors } from "@/hooks/use-colors";
+import { cardBorderStyle } from '@/components/ui/card';
 import { sortTokensByBalance, tokenId, useWalletTokens } from './hooks/use-wallet-tokens';
 import { useCustomTokens } from './hooks/use-custom-tokens';
 import { useKokio } from '@/hooks/use-kokio';
@@ -33,7 +34,7 @@ const Tokens = () => {
         }}
       />
       <ScrollView className='flex-1' contentContainerStyle={{ paddingBottom: 100 }}>
-        <ThemedView lightColor={colors.itemBackground} darkColor={colors.itemBackground} className='mx-2 py-3 rounded-3xl mt-5 w-auto'>
+        <ThemedView lightColor={colors.card} darkColor={colors.card} style={cardBorderStyle(colors)} className='mx-2 py-3 rounded-3xl mt-5 w-auto'>
           <View className="px-4">
             <View className='flex-row justify-between'>
               <ThemedText darkColor={colors.foreground} className='ml-2'>Tokens</ThemedText>
