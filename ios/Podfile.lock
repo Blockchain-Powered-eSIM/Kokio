@@ -8,7 +8,7 @@ PODS:
   - EXJSONUtils (58.0.1)
   - EXManifests (58.0.1):
     - ExpoModulesCore
-  - Expo (58.1.1):
+  - Expo (58.1.2):
     - boost
     - DoubleConversion
     - ExpoModulesCore
@@ -167,7 +167,7 @@ PODS:
     - ExpoModulesCore
   - ExpoDomWebView (58.0.2):
     - ExpoModulesCore
-  - ExpoFileSystem (58.0.16):
+  - ExpoFileSystem (58.0.17):
     - ExpoModulesCore
   - ExpoFont (58.0.12):
     - ExpoModulesCore
@@ -179,7 +179,7 @@ PODS:
     - ExpoModulesCore
   - ExpoLinking (58.0.17):
     - ExpoModulesCore
-  - ExpoLogBox (58.0.15):
+  - ExpoLogBox (58.0.16):
     - React-Core
   - ExpoModulesCore (58.2.1):
     - boost
@@ -223,14 +223,14 @@ PODS:
     - ExpoModulesJSI
     - ExpoModulesWorklets
     - RNWorklets
-  - ExpoRouter (58.0.34):
+  - ExpoRouter (58.0.35):
     - ExpoModulesCore
     - RNScreens
-  - ExpoSecureStore (58.0.3):
+  - ExpoSecureStore (58.0.4):
     - ExpoModulesCore
   - ExpoSplashScreen (58.0.15):
     - ExpoModulesCore
-  - ExpoStatusBar (58.0.5):
+  - ExpoStatusBar (58.0.6):
     - ExpoModulesCore
   - ExpoSystemUI (58.0.7):
     - ExpoModulesCore
@@ -3441,7 +3441,7 @@ PODS:
     - RNWorklets
     - SocketRocket
     - Yoga
-  - RNScreens (4.30.1):
+  - RNScreens (4.31.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -3469,10 +3469,10 @@ PODS:
     - React-utils
     - ReactCodegen
     - ReactCommon/turbomodule/core
-    - RNScreens/common (= 4.30.1)
+    - RNScreens/common (= 4.31.0)
     - SocketRocket
     - Yoga
-  - RNScreens/common (4.30.1):
+  - RNScreens/common (4.31.0):
     - boost
     - DoubleConversion
     - fast_float
@@ -4206,7 +4206,7 @@ SPEC CHECKSUMS:
   EXConstants: aeda76f4be923fc719522ae162dd0b8c6483f9cc
   EXJSONUtils: d59bf6b18639752631a81818559b2675a46f99e2
   EXManifests: b0b83ad894166f7e080b18814c5e73aed46e366e
-  Expo: 1796eed2f70f211dfc7e2b9c3ba29b5de3f5c7fc
+  Expo: a231787a91b7d2474f39373b006732da76319d78
   expo-dev-client: d4efe3277e9ba7753e85ba0e8da02782097f68d8
   expo-dev-launcher: b822300aed819294f15eed087794639186f2c61b
   expo-dev-menu: 7c7a7bda59655c2c1038df0bd84145ff0ffd362a
@@ -4219,21 +4219,21 @@ SPEC CHECKSUMS:
   ExpoClipboard: 244adf0a38b60ec7105e217042dd266a722f5a5e
   ExpoCrypto: 49e5fad004c5aa19f9fda1266315f3a50d6d5a68
   ExpoDomWebView: b2a6d681b9d34c23b1f584321386ca8da1d36afb
-  ExpoFileSystem: de2e3209736aae3ca55899e8aaf62f267b7d61b5
+  ExpoFileSystem: cf2795dc64022f42baa95ba5b71eabe8835e94e6
   ExpoFont: daea737a2e3742f9a946f2884518e70dd37011f3
   ExpoGlassEffect: 08d1ca0dd20c907c4248522627461872e6bdc0a9
   ExpoKeepAwake: 3dc7cce59bdc13796f772ac54d3af1ca6b6954cd
   ExpoLinearGradient: e81cbb3fa10d99d8fd855bbe78a464ab395a8f44
   ExpoLinking: 62836d27eef5815b20abaebfa7683b18a32bafd1
-  ExpoLogBox: 9bfba7bb99c806b678703e6c62323f3c4785e706
+  ExpoLogBox: c7e2e4bca00b75284c188d39c6c3b951ea3430c0
   ExpoModulesCore: 89f2e660ff46014b8ee64601d521e558511cb14a
   ExpoModulesJSI: bb7cee52e0461934e852c23383c36a5d11168c00
   ExpoModulesWorklets: 7dd0ec40ea4a63a77666827d91c360413892574d
   ExpoModulesWorkletsAdapter: 022338923e1016e3ffcf7a8ae85659c8646b14e6
-  ExpoRouter: 568da1f07a37743f94a575ceaec2ff6cbaf5d688
-  ExpoSecureStore: 76bccb307911bd866852e6161dda9b1e8e281b99
+  ExpoRouter: 5c4e6a5462dbeb0f6abe2e6e9760d10551611a5e
+  ExpoSecureStore: d2b79661c39643665b44a2fb1369031badb9fccd
   ExpoSplashScreen: 8faa4bb34aa5deee97b024ac1060167cf2b25305
-  ExpoStatusBar: 38eff05a54229c9a388cb56cef29117b8dc77eb1
+  ExpoStatusBar: 2c483956629695fe37c84629ba590c7e5025a8b0
   ExpoSystemUI: bfbae2409cccd81019ac00a8f57a8724f0534cfd
   ExpoWebBrowser: f70b404ac8e3a522e0757cb2b64b175e01cc47c5
   EXStructuredHeaders: d38b81fb2ff838c15bf28135deb247e76293d2b9
@@ -4330,7 +4330,7 @@ SPEC CHECKSUMS:
   RNCAsyncStorage: 6bcb1c6daf2dd961b23fa7b7acc75ceb3517f61c
   RNGestureHandler: 6aa83c00d78de7f988a89fab7bd0017a651161ed
   RNReanimated: 9193e64bd3b772855cae6662e599514c6bcf2403
-  RNScreens: 1300f6c92e6fe1a58f19bff4155f6daa6a312edb
+  RNScreens: 84a92012c0ba15cd2f1534eb3658306779d0fe5f
   RNShare: 5a48bdd5e66a1aa636a938a05ae8da8da75ea3b1
   RNSVG: d10e5c9fb6ce170efb5f47d8cfe38a29f740e0a2
   RNWorklets: efcee735370b17c283c26771dde752a08815fb1a
