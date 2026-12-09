@@ -1,5 +1,5 @@
 import React, { Children, Fragment } from "react";
-import { Platform, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import type { Palette } from "@/theme/colors";
@@ -7,8 +7,6 @@ import { useColors } from "@/hooks/use-colors";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useTheme } from "@/providers/theme-context";
-
-const MONO = Platform.OS === "ios" ? "Menlo" : "monospace";
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
@@ -34,22 +32,22 @@ const createStyles = (colors: Palette) =>
     body: {
       flex: 1,
     },
-    copyLabel: {
+    // Info and copy rows share the label and value styles, so a card mixing them reads as one list.
+    stackedLabel: {
       fontSize: 12,
       color: colors.inactive,
       marginBottom: 4,
+    },
+    stackedValue: {
+      fontSize: 14,
+      lineHeight: 20,
+      fontWeight: "500",
+      color: colors.text,
     },
     copyValueRow: {
       flexDirection: "row",
       alignItems: "center",
       gap: 12,
-    },
-    copyValue: {
-      fontSize: 13,
-      lineHeight: 19,
-      paddingTop: 2,
-      color: colors.text,
-      fontFamily: MONO,
     },
     inlineRow: {
       flexDirection: "row",
@@ -132,8 +130,10 @@ export const InfoRow = ({
   const styles = useThemedStyles(createStyles);
   return (
     <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={[styles.rowValue, valueColor ? { color: valueColor } : null]}>{value}</Text>
+      <View style={styles.body}>
+        <Text style={styles.stackedLabel}>{label}</Text>
+        <Text style={[styles.stackedValue, valueColor ? { color: valueColor } : null]}>{value}</Text>
+      </View>
     </View>
   );
 };
@@ -201,11 +201,11 @@ export const CopyRow = ({
       accessibilityLabel={`Copy ${label}`}
     >
       <View style={styles.body}>
-        <Text style={styles.copyLabel}>{label}</Text>
+        <Text style={styles.stackedLabel}>{label}</Text>
         <View style={styles.copyValueRow}>
           <Text
             style={[
-              inline ? styles.inlineValue : styles.copyValue,
+              inline ? styles.inlineValue : styles.stackedValue,
               styles.body,
               valueColor ? { color: valueColor } : null,
             ]}
