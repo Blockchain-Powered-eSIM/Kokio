@@ -32,6 +32,14 @@ const PILL_ROW_HEIGHT = (Platform.OS === "ios" ? 16 : 40) - 44;
 const HEADER_MIN_HEIGHT = 170 + PILL_ROW_HEIGHT;
 // The expanded header never covers more than this share of the window.
 const MAX_HEIGHT_RATIO = 0.6;
+// Added below the safe area at the top.
+const HEADER_PADDING_TOP = Platform.OS === "ios" ? 8 : 16;
+const HEADER_PADDING_BOTTOM = 16;
+// The title and plan details fill the collapsed header, so spare room sits between them, not at the bottom.
+const SUMMARY_HEIGHT = HEADER_MIN_HEIGHT - HEADER_PADDING_TOP - HEADER_PADDING_BOTTOM;
+// Space between the plan details and the expanded list below them, split around a divider.
+const EXPANDED_GAP = 16;
+const DIVIDER_HEIGHT = 1;
 
 // With glass, its circle sits on the page edge as in native headers. Without it, the arrow's visible edge
 // sits on the page edge: the iOS chevron is drawn about 11 pt inside its button, the Android arrow about 9 pt.
@@ -45,8 +53,18 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
     paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingBottom: HEADER_PADDING_BOTTOM,
     overflow: "hidden",
+  },
+  summary: {
+    height: SUMMARY_HEIGHT,
+    justifyContent: "space-between",
+  },
+  // Marks the plan details and the list as separate groups, since they start at different left edges.
+  divider: {
+    height: DIVIDER_HEIGHT,
+    marginVertical: EXPANDED_GAP / 2,
+    backgroundColor: colors.border,
   },
   countryFlagContainer: {
     flexDirection: "row",
@@ -217,7 +235,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
   // Derived value instantly updates the max height when contentHeight finishes measuring
   const headerMaxHeight = useDerivedValue(() => {
     return Math.min(
-      contentHeight.value + computedHeaderHeight + 40, // 40 for pill + margins
+      contentHeight.value + computedHeaderHeight + EXPANDED_GAP + DIVIDER_HEIGHT,
       maxAllowedHeight
     );
   });
@@ -362,13 +380,13 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
         style={[
           styles.header,
           // iOS includes the notch/dynamic island height in insets.top
-          { paddingTop: insets.top + (Platform.OS === "ios" ? 8 : 16), backgroundColor: colors.card },
+          { paddingTop: insets.top + HEADER_PADDING_TOP, backgroundColor: colors.card },
           animatedHeaderStyle,
         ]}
       >
         {/* A plain Pressable, not a gesture-handler tap, so buttons inside (back, service badge, network) keep their taps to themselves. */}
         <Pressable onPress={toggleExpanded} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel="Show or hide plan details">
-        <View style={{ marginBottom: 8 }}>
+        <View style={styles.summary}>
           {countryAndFlagWithGoBack}
           <View style={styles.detailsRow}>
             {detailItems}
@@ -386,6 +404,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
         </View>
 
         <Animated.View style={animatedContentStyle}>
+          <View style={styles.divider} />
           <ExpandableContent
             eSimItem={eSimItem}
             onNetworkPress={handleNetworkPress}
