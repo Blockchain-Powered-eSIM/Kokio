@@ -12,6 +12,7 @@ import { openAddressInExplorer, openTxInExplorer } from "./explorer-links";
 import { useColors } from "@/hooks/use-colors";
 import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { capitalizeFirst } from "@/lib/format";
 
 interface TransactionParams {
   id?: string;
@@ -188,7 +189,7 @@ const TransactionDetails = () => {
       <DetailSection title="Details">
         {tx.walletId ? <CopyRow label={addressLabel} value={tx.walletId} /> : null}
         {tx.dateTime ? <InfoRow label="Date and Time" value={tx.dateTime} /> : null}
-        {tx.status ? <InfoRow label="Status" value={tx.status} /> : null}
+        {tx.status ? <InfoRow label="Status" value={capitalizeFirst(tx.status)} /> : null}
         {txHash ? <CopyRow label="Transaction ID" value={txHash} /> : null}
       </DetailSection>
 
