@@ -5,6 +5,7 @@ import { parseIdToken } from './token-store';
 import { AuthError } from './errors';
 import { useAuthStore } from './auth-store';
 import { tagAuthChallenge } from './challenge-tag';
+import { toAllowCredentials } from './passkey-allow-credentials';
 import { PASSKEY_CONFIG } from '@/lib/constants/auth';
 import { logger } from '@/lib/logger';
 
@@ -51,8 +52,7 @@ export async function performStepUp(): Promise<void> {
       challenge:        tagAuthChallenge(opts.challenge),
       rpId:             PASSKEY_CONFIG.RP_ID,
       timeout:          opts.timeout,
-      // @ts-expect-error react-native-passkey does not export matched type PublicKeyCredentialDescriptor[]
-      allowCredentials: opts.allowCredentials,
+      allowCredentials: toAllowCredentials(opts.allowCredentials),
       userVerification: opts.userVerification,
     });
 

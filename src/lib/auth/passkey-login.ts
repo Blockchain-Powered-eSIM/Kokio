@@ -10,6 +10,7 @@ import { parseIdToken } from './token-store';
 import { AuthError } from './errors';
 import { useAuthStore } from './auth-store';
 import { tagAuthChallenge } from './challenge-tag';
+import { toAllowCredentials } from './passkey-allow-credentials';
 import { Config } from '@/lib/config';
 import { PASSKEY_CONFIG } from '@/lib/constants/auth';
 import { logger } from '@/lib/logger';
@@ -118,8 +119,7 @@ async function performLoginCeremony(credentialIdHint?: string, deviceWalletAddre
       challenge:        tagAuthChallenge(beginData.challenge),
       rpId:             PASSKEY_CONFIG.RP_ID,
       timeout:          beginData.timeout,
-      // @ts-expect-error react-native-passkey does not export matched type PublicKeyCredentialDescriptor[]
-      allowCredentials: allowCredentials,
+      allowCredentials: toAllowCredentials(allowCredentials),
       userVerification: beginData.userVerification,
     });
     logger.debug('PASSKEY_GOT_ASSERTION');

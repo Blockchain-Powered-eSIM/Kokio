@@ -5,6 +5,7 @@ import { PASSKEY_CONFIG } from '@/lib/constants/auth';
 import { CREDENTIAL_ID_KEY } from '@/lib/storage/keys';
 import { isUserCancelledPasskeyError } from '@/lib/chain/format-on-chain-error';
 import { logger } from '@/lib/logger';
+import { toAllowCredentials } from './passkey-allow-credentials';
 
 const CONFIRM_TIMEOUT_MS = 60_000;
 const CHALLENGE_BYTES = 32;
@@ -22,8 +23,9 @@ export async function confirmUser(): Promise<boolean> {
       challenge,
       rpId: PASSKEY_CONFIG.RP_ID,
       timeout: CONFIRM_TIMEOUT_MS,
-      // @ts-expect-error react-native-passkey does not export matched type PublicKeyCredentialDescriptor[]
-      allowCredentials: credentialId ? [{ id: credentialId, type: 'public-key', transports: ['internal'] }] : [],
+      allowCredentials: toAllowCredentials(
+        credentialId ? [{ id: credentialId, type: 'public-key', transports: ['internal'] }] : [],
+      ),
       userVerification: 'required',
     });
     return true;
