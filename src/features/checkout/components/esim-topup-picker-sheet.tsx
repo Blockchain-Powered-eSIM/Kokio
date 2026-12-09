@@ -58,6 +58,7 @@ export const EsimTopupPickerSheet = forwardRef<BottomSheet, EsimTopupPickerSheet
           {display && (
             <CountryFlag
               size={28}
+              style={{ borderRadius: 3 }}
               flagUrl={display.serviceRegionFlag ?? ""}
               coverageType={display.coverageType as CoverageType}
               serviceRegionName={display.serviceRegionName}

@@ -79,7 +79,7 @@ export const CoverageRow = ({
       {/* Left: flag + country name */}
       <View style={styles.leftCol}>
         {entry.countryCode ? (
-          <CountryFlag isoCode={entry.countryCode} size={18} />
+          <CountryFlag isoCode={entry.countryCode} size={18} style={{ borderRadius: 2 }} />
         ) : (
           <View style={{ width: 30, height: 18 }} />
         )}

@@ -67,6 +67,7 @@ export const TopupSection = ({
               return (
                 <CountryFlag
                   size={24}
+                  style={{ borderRadius: 2 }}
                   flagUrl={display.serviceRegionFlag ?? ""}
                   coverageType={display.coverageType as CoverageType}
                   serviceRegionName={display.serviceRegionName}
