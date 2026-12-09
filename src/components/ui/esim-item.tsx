@@ -66,10 +66,13 @@ const styles = StyleSheet.create({
     right: 40,
     zIndex: 10,
   },
+  // Rounded on every card; only cards with a Buy button get the bigger flag.
   flag: {
+    borderRadius: 4,
+  },
+  buyCardFlag: {
     width: 85,
     height: 50,
-    borderRadius: 4,
   },
   titleContainer: {
     marginBottom: 5,
@@ -151,7 +154,7 @@ const ESIMItem = ({
       <>
         <View style={styles.flagContainer}>
           <CountryFlag
-            style={[showBuyButton && styles.flag]}
+            style={[styles.flag, showBuyButton && styles.buyCardFlag]}
             isoCode={item?.serviceRegionCode ?? ""}
             flagUrl={item?.serviceRegionFlag}
             size={40}
