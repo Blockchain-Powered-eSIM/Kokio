@@ -1,11 +1,11 @@
-import React, { Children, Fragment, useMemo } from "react";
+import React, { useMemo } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import type { Palette } from "@/theme/colors";
 import { ContactAvatar } from "@/features/contacts/components/contact-avatar";
-import { CopyRow } from "@/components/ui/detail-rows";
+import { CopyRow, DetailSection, InfoRow } from "@/components/ui/detail-rows";
 import { Button } from "@/components/ui/button";
 import { shortenAddress } from "./address";
 import { openAddressInExplorer, openTxInExplorer } from "./explorer-links";
@@ -92,47 +92,6 @@ const createStyles = (colors: Palette) =>
       fontSize: 12,
       textTransform: "capitalize",
     },
-    section: {
-      gap: 8,
-    },
-    sectionTitle: {
-      fontFamily: "Lexend-SemiBold",
-      fontSize: 12,
-      letterSpacing: 0.4,
-      textTransform: "uppercase",
-      color: colors.inactive,
-      marginLeft: 4,
-    },
-    card: {
-      borderRadius: 16,
-      backgroundColor: colors.surface,
-      overflow: "hidden",
-    },
-    divider: {
-      height: StyleSheet.hairlineWidth,
-      backgroundColor: colors.muted,
-      marginHorizontal: 16,
-    },
-    row: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
-      paddingHorizontal: 16,
-      paddingVertical: 14,
-      gap: 12,
-    },
-    rowLabel: {
-      fontFamily: "Lexend",
-      fontSize: 14,
-      color: colors.inactive,
-    },
-    rowValue: {
-      flexShrink: 1,
-      fontFamily: "Lexend-Medium",
-      fontSize: 14,
-      color: colors.text,
-      textAlign: "right",
-    },
   });
 
 // Only a real on-chain transaction hash (32 bytes) can be opened on a block
@@ -152,38 +111,6 @@ function parseTransaction(raw: string | undefined): TransactionParams | null {
     return null;
   }
 }
-
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => {
-  const styles = useThemedStyles(createStyles);
-  const colors = useColors();
-  const { isDark } = useTheme();
-  const rows = Children.toArray(children);
-  if (rows.length === 0) return null;
-
-  return (
-    <View style={styles.section}>
-      <Text style={[styles.sectionTitle, !isDark && { color: colors.text }]}>{title}</Text>
-      <View style={styles.card}>
-        {rows.map((row, index) => (
-          <Fragment key={index}>
-            {index > 0 ? <View style={styles.divider} /> : null}
-            {row}
-          </Fragment>
-        ))}
-      </View>
-    </View>
-  );
-};
-
-const InfoRow = ({ label, value }: { label: string; value: string }) => {
-  const styles = useThemedStyles(createStyles);
-  return (
-    <View style={styles.row}>
-      <Text style={styles.rowLabel}>{label}</Text>
-      <Text style={styles.rowValue}>{value}</Text>
-    </View>
-  );
-};
 
 const TransactionDetails = () => {
   const colors = useColors();
@@ -258,12 +185,12 @@ const TransactionDetails = () => {
         ) : null}
       </View>
 
-      <Section title="Details">
+      <DetailSection title="Details">
         {tx.walletId ? <CopyRow label={addressLabel} value={tx.walletId} /> : null}
         {tx.dateTime ? <InfoRow label="Date and Time" value={tx.dateTime} /> : null}
         {tx.status ? <InfoRow label="Status" value={tx.status} /> : null}
         {txHash ? <CopyRow label="Transaction ID" value={txHash} /> : null}
-      </Section>
+      </DetailSection>
 
       {openExplorer ? (
         <Button variant="outlined" onPress={openExplorer}>

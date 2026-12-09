@@ -1,11 +1,12 @@
-import React from "react";
-import { Platform, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import React, { Children, Fragment } from "react";
+import { Platform, StyleSheet, Text, TouchableOpacity, View, type StyleProp, type ViewStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import type { Palette } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
 import { useCopyFeedback } from "@/hooks/use-copy-feedback";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { useTheme } from "@/providers/theme-context";
 
 const MONO = Platform.OS === "ios" ? "Menlo" : "monospace";
 
@@ -67,7 +68,57 @@ const createStyles = (colors: Palette) =>
       color: colors.inactive,
       marginTop: 2,
     },
+    sectionTitle: {
+      fontSize: 12,
+      fontWeight: "600",
+      letterSpacing: 0.4,
+      textTransform: "uppercase",
+      color: colors.inactive,
+      marginBottom: 8,
+      marginLeft: 4,
+    },
+    card: {
+      borderRadius: 16,
+      backgroundColor: colors.surface,
+      overflow: "hidden",
+    },
+    divider: {
+      height: StyleSheet.hairlineWidth,
+      backgroundColor: colors.muted,
+      marginHorizontal: 16,
+    },
   });
+
+/** A titled card holding detail rows, with a line between rows. Renders nothing when it has no rows. */
+export const DetailSection = ({
+  title,
+  style,
+  children,
+}: {
+  title: string;
+  style?: StyleProp<ViewStyle>;
+  children: React.ReactNode;
+}) => {
+  const styles = useThemedStyles(createStyles);
+  const colors = useColors();
+  const { isDark } = useTheme();
+  const rows = Children.toArray(children);
+  if (rows.length === 0) return null;
+
+  return (
+    <View style={style}>
+      <Text style={[styles.sectionTitle, !isDark && { color: colors.text }]}>{title}</Text>
+      <View style={styles.card}>
+        {rows.map((row, index) => (
+          <Fragment key={index}>
+            {index > 0 ? <View style={styles.divider} /> : null}
+            {row}
+          </Fragment>
+        ))}
+      </View>
+    </View>
+  );
+};
 
 export const InfoRow = ({
   label,

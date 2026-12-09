@@ -1,4 +1,4 @@
-import React, { Children, Fragment } from "react";
+import React from "react";
 import {
   Linking,
   Modal,
@@ -20,7 +20,7 @@ import { openInstallation } from "@/features/esim/esim-install";
 import { colorForStatus, isTopupOrder, labelForStatus, labelForPricing } from "../order-status";
 import { formatCents } from "@/lib/format";
 import type { PlanHistoryEntry } from "@/lib/api/bff/esim";
-import { CopyRow, InfoRow, LinkRow, TitleRow } from "@/components/ui/detail-rows";
+import { CopyRow, DetailSection, InfoRow, LinkRow, TitleRow } from "@/components/ui/detail-rows";
 import { logger } from "@/lib/logger";
 import type { EnrichedOrder } from "../enriched-order";
 import { MAX_CONTENT_WIDTH } from "@/lib/constants/layout";
@@ -86,52 +86,11 @@ const createStyles = (colors: Palette) =>
     section: {
       marginTop: 20,
     },
-    sectionTitle: {
-      fontSize: 12,
-      fontWeight: "600",
-      letterSpacing: 0.4,
-      textTransform: "uppercase",
-      color: colors.inactive,
-      marginBottom: 8,
-      marginLeft: 4,
-    },
-    card: {
-      borderRadius: 16,
-      backgroundColor: colors.surface,
-      overflow: "hidden",
-    },
-    divider: {
-      height: StyleSheet.hairlineWidth,
-      backgroundColor: colors.muted,
-      marginHorizontal: 16,
-    },
   });
 
 function openUrl(url: string) {
   Linking.openURL(url).catch((err) => logger.error("PURCHASE_LINK_OPEN_FAILED", { err }));
 }
-
-const Section = ({ title, children }: { title: string; children: React.ReactNode }) => {
-  const styles = useThemedStyles(createStyles);
-  const colors = useColors();
-  const { isDark } = useTheme();
-  const rows = Children.toArray(children);
-  if (rows.length === 0) return null;
-
-  return (
-    <View style={styles.section}>
-      <Text style={[styles.sectionTitle, !isDark && { color: colors.text }]}>{title}</Text>
-      <View style={styles.card}>
-        {rows.map((row, index) => (
-          <Fragment key={index}>
-            {index > 0 ? <View style={styles.divider} /> : null}
-            {row}
-          </Fragment>
-        ))}
-      </View>
-    </View>
-  );
-};
 
 const PlanRow = ({ entry }: { entry: PlanHistoryEntry }) => {
   const dataText = entry.isUnlimited ? "Unlimited" : entry.data ? `${entry.data} GB` : null;
@@ -200,7 +159,7 @@ export default function PurchaseDetailsSheet({
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
-            <Section title="Identifiers">
+            <DetailSection title="Identifiers" style={styles.section}>
               {order.iccid ? <CopyRow label="ICCID" value={order.iccid} /> : null}
               {supportRef ? <CopyRow label="Reference" value={supportRef} /> : null}
               {lpa ? (
@@ -212,9 +171,9 @@ export default function PurchaseDetailsSheet({
                   }}
                 />
               ) : null}
-            </Section>
+            </DetailSection>
 
-            <Section title="Payment">
+            <DetailSection title="Payment" style={styles.section}>
               {order.paymentMethod ? (
                 <InfoRow label="Method" value={labelForPricing(order.pricing, order.paymentMethod)} />
               ) : null}
@@ -241,14 +200,14 @@ export default function PurchaseDetailsSheet({
                 />
               ) : null}
               {invoiceUrl ? <LinkRow label="Invoice" onPress={() => openUrl(invoiceUrl)} /> : null}
-            </Section>
+            </DetailSection>
 
-            <Section title="Plan">
+            <DetailSection title="Plan" style={styles.section}>
               {order.isNewESim != null ? (
                 <InfoRow label="Type" value={isTopupOrder(order) ? "Top-up" : "New eSIM"} />
               ) : null}
               {plan ? <PlanRow entry={plan} /> : null}
-            </Section>
+            </DetailSection>
           </ScrollView>
         </View>
       </View>
