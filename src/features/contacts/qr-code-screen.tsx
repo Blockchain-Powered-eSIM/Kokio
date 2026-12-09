@@ -1,16 +1,12 @@
-import { ThemedText } from '@/components/themed-text';
-import { Button } from '@/components/ui/button';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { StyleSheet, View, Linking, Modal, StatusBar } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View, Linking, StatusBar } from 'react-native';
 import { KokioLoader } from '@/components/kokio-loader';
-import Animated, { useSharedValue, useAnimatedStyle, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { useThemedStyles } from "@/hooks/use-themed-styles";
-import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
 import { logger } from '@/lib/logger';
+import { CameraPermissionPopup } from './components/camera-permission-popup';
 
 const createStyles = (colors: Palette) => StyleSheet.create({
   container: {
@@ -98,122 +94,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     paddingVertical: 10,
     borderRadius: 20,
   },
-  permissionModalOverlay: {
-    flex: 1,
-    backgroundColor: colors.overlay,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 24,
-  },
-  permissionCard: {
-    width: '100%',
-    maxWidth: 340,
-    borderRadius: 28,
-    padding: 24,
-    alignItems: 'center',
-    backgroundColor: colors.popover,
-  },
-  iconWrap: {
-    width: 72,
-    height: 72,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  iconRing: {
-    position: 'absolute',
-    width: 72,
-    height: 72,
-    borderRadius: 999,
-  },
-  iconBadge: {
-    width: 56,
-    height: 56,
-    borderRadius: 999,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  permissionButton: {
-    marginTop: 22,
-  },
-  notNowButton: {
-    marginTop: 12,
-  },
 });
-
-// A soft, endlessly-breathing ring behind the camera icon - the one bit of
-// "cool" motion this popup gets, since everything else about it is a plain
-// permission dialog.
-function PulsingIconBadge({ iconName, color }: { iconName: keyof typeof Ionicons.glyphMap; color: string }) {
-  const styles = useThemedStyles(createStyles);
-  const colors = useColors();
-  const pulse = useSharedValue(1);
-
-  useEffect(() => {
-    pulse.value = withRepeat(
-      withSequence(
-        withTiming(1.25, { duration: 900 }),
-        withTiming(1, { duration: 900 }),
-      ),
-      -1,
-      true,
-    );
-  }, [pulse]);
-
-  const ringStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: pulse.value }],
-    opacity: 2 - pulse.value,
-  }));
-
-  return (
-    <View style={styles.iconWrap}>
-      <Animated.View style={[styles.iconRing, ringStyle, { backgroundColor: color }]} />
-      <View style={[styles.iconBadge, { backgroundColor: color }]}>
-        <Ionicons name={iconName} size={26} color={colors.primaryForeground} />
-      </View>
-    </View>
-  );
-}
-
-function CameraPermissionPopup({
-  permanentlyDenied,
-  onRequest,
-  onOpenSettings,
-  onCancel,
-}: {
-  permanentlyDenied: boolean;
-  onRequest: () => void;
-  onOpenSettings: () => void;
-  onCancel: () => void;
-}) {
-  const styles = useThemedStyles(createStyles);
-  const colors = useColors();
-
-  return (
-    <Modal visible transparent animationType="fade" statusBarTranslucent onRequestClose={onCancel}>
-      <View style={styles.permissionModalOverlay}>
-        <View style={styles.permissionCard}>
-          <PulsingIconBadge iconName={permanentlyDenied ? 'camera-outline' : 'camera'} color={colors.primary} />
-          <ThemedText lightColor="#000000" bold variant="xl" style={{ textAlign: 'center', marginTop: 18 }}>
-            {permanentlyDenied ? 'Camera access is off' : 'Scan a QR code'}
-          </ThemedText>
-          <ThemedText lightColor="#000000" darkColor={colors.mutedForeground} style={{ textAlign: 'center', marginTop: 8, lineHeight: 20 }}>
-            {permanentlyDenied
-              ? 'Camera access was turned off for Kokio. Enable it in Settings to scan a QR code.'
-              : 'Scanning a QR code needs camera access. "Only This Time" is recommended, so access lasts for this scan only.'}
-          </ThemedText>
-          <Button
-            icon={permanentlyDenied ? 'settings-outline' : 'camera-outline'}
-            onPress={permanentlyDenied ? onOpenSettings : onRequest}
-            style={styles.permissionButton}
-          >
-            {permanentlyDenied ? 'Open Settings' : 'Allow Camera Access'}
-          </Button>
-          <Button variant="outlined" onPress={onCancel} style={styles.notNowButton}>Not now</Button>
-        </View>
-      </View>
-    </Modal>
-  );
-}
 
 export default function QrCodeScreen() {
   const styles = useThemedStyles(createStyles);

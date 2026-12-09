@@ -12,7 +12,6 @@ import ViewShot, { captureRef } from "react-native-view-shot";
 import Share from "react-native-share";
 import _head from "lodash/head";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import * as Clipboard from "expo-clipboard";
 import QRCode from "react-native-qrcode-svg";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
@@ -25,6 +24,7 @@ import { useTheme } from "@/providers/theme-context";
 import { useColors } from "@/hooks/use-colors";
 import { logger } from "@/lib/logger";
 import { LockedCode } from "./components/locked-code";
+import { TextWithCopy } from "./components/text-with-copy";
 import { useCodeUnlock } from "./hooks/use-code-unlock";
 
 type TabType = "Direct" | "QR" | "Manual";
@@ -145,29 +145,6 @@ const styles = StyleSheet.create({
     padding: 16,
     marginBottom: 16,
   },
-  manualDetailsHeader: {
-    fontSize: 12,
-    fontWeight: "600",
-    marginBottom: 12,
-    letterSpacing: 0.5,
-  },
-  manualDetailsContent: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-  },
-  manualDetailsTextContainer: {
-    flex: 1,
-  },
-  manualDetailsText: {
-    fontSize: 16,
-    fontWeight: "500",
-    marginBottom: 4,
-  },
-  copyButton: {
-    padding: 8,
-    marginLeft: 12,
-  },
   divider: {
     height: 1,
     marginVertical: 16,
@@ -176,9 +153,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
   },
-  textCopyContainer: {
-    marginBottom: 12,
-  },
   missingQrContainer: {
     alignItems: "center",
     justifyContent: "center",
@@ -186,30 +160,6 @@ const styles = StyleSheet.create({
     gap: 16,
   },
 });
-
-const TextWithCopy = ({ label, text }: {label: string, text: string}) => {
-  const colors = useColors();
-  const handleCopyQRData = async () => {
-    try {
-      await Clipboard.setStringAsync(text);
-    } catch (error) {
-      logger.error('CLIPBOARD_COPY_FAILED', { error });
-    }
-  };
-  return (
-    <View style={styles.textCopyContainer}>
-      <Text style={[styles.manualDetailsHeader, { color: colors.inactive }]}>{label}</Text>
-      <View style={styles.manualDetailsContent}>
-        <View style={styles.manualDetailsTextContainer}>
-          <Text style={[styles.manualDetailsText, { color: colors.text }]}>{text}</Text>
-        </View>
-        <TouchableOpacity style={styles.copyButton} onPress={handleCopyQRData}>
-          <Ionicons name="copy-outline" size={16} color={colors.text} />
-        </TouchableOpacity>
-      </View>
-    </View>
-  );
-};
 
 const EsimInstallation = () => {
   const { isDark } = useTheme();
