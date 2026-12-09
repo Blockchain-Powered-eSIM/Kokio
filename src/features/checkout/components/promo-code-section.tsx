@@ -3,14 +3,11 @@ import { ActivityIndicator, TextInput, TouchableOpacity, View } from "react-nati
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { ThemedText } from "@/components/themed-text";
 import { useColors } from "@/hooks/use-colors";
-import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { CodeLookupResponse } from "@/lib/api/bff/coupon";
 import type { OrderPricing } from "@/lib/api/bff/order";
 import { formatCents } from "@/lib/format";
 import { createStyles } from "../checkout-styles";
-
-const LIGHT_SUCCESS_TEXT = "#1B8A42";
 
 const describeCodeTerms = (lookup: CodeLookupResponse): string => {
   if (lookup.kind === 'REFERRAL' && lookup.referral) {
@@ -55,7 +52,6 @@ export const PromoCodeSection = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
-  const { isDark } = useTheme();
 
   return (
     <View style={{ marginTop: 16 }}>
@@ -114,7 +110,7 @@ export const PromoCodeSection = ({
           <View style={styles.promoAppliedCodeRow}>
             <ThemedText style={styles.promoAppliedCode} numberOfLines={1}>{discountCode}</ThemedText>
             <ThemedText
-              style={[styles.promoAppliedAmount, { color: isDark ? colors.success : LIGHT_SUCCESS_TEXT }]}
+              style={[styles.promoAppliedAmount, { color: colors.success }]}
               numberOfLines={1}
             >
               {quoteInPlay && quoteInPlay.codeDiscountCents > 0

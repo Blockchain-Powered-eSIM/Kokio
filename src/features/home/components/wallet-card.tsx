@@ -5,7 +5,6 @@ import { useRouter } from "expo-router";
 
 import { useColors } from "@/hooks/use-colors";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
-import { useTheme } from "@/providers/theme-context";
 import { DARK_TOKENS, LIGHT_TOKENS } from "@/theme/colors";
 import { PASSKEY_LABEL } from "@/lib/constants/app";
 import { ThemedView } from "@/components/themed-view";
@@ -67,12 +66,7 @@ const Wallet = ({ isWalletAdded, isWalletDeploying, walletDeploymentError, balan
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const router = useRouter();
-  const { isDark } = useTheme();
-  // walletAccent is teal in light mode (fine on a white card) but yellow in
-  // dark mode, which now matches the card's own yellow background exactly -
-  // an icon/spinner in that color would be invisible. Fall back to
-  // cardForeground (black) for on-card icons specifically in dark mode only.
-  const iconOnCardColor = isDark ? colors.cardForeground : colors.walletAccent;
+  const iconOnCardColor = colors.walletAccent;
 
   return (
     <View style={{ marginVertical: 12 }}>

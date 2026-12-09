@@ -27,11 +27,6 @@ import { formatCents } from "@/lib/format";
 
 import { OFFICIAL_URLS } from "@/lib/constants/app";
 
-// colors.success is a single bright green shared across themes; against a
-// light, pale-tinted card it reads as nearly invisible, so light mode gets a
-// darker shade of the same hue for contrast (same fix as the checkout promo card).
-const LIGHT_SUCCESS_TEXT = "#1B8A42";
-
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
     safeArea: { flex: 1 },
@@ -115,7 +110,7 @@ export default function ReferAndEarnModal() {
 
   const code = referral.data?.referralCode;
   const held = credit.data ? heldCreditCents(credit.data) : 0;
-  const successTextColor = isDark ? colors.success : LIGHT_SUCCESS_TEXT;
+  const successTextColor = colors.success;
 
   const onCopy = useCallback(() => {
     if (code) copy(code);

@@ -196,7 +196,7 @@ export default function PurchaseDetailsSheet({
                 <InfoRow
                   label="Status"
                   value={labelForStatus(order.orderStatus)}
-                  valueColor={colorForStatus(order.orderStatus)}
+                  valueColor={colorForStatus(order.orderStatus, colors)}
                 />
               ) : null}
               {invoiceUrl ? <LinkRow label="Invoice" onPress={() => openUrl(invoiceUrl)} /> : null}

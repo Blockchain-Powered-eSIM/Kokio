@@ -120,6 +120,11 @@ export const DARK_TOKENS = {
   ctaForeground: "#000000",
   walletAccent: "#FFD60A",
   topup: "#64D2FF",
+  // Order status text.
+  statusSuccess: "#22C55E",
+  statusWarning: "#F59E0B",
+  statusDanger: "#EF4444",
+  statusNeutral: "#8E8E93",
 };
 
 export const LIGHT_TOKENS = {
@@ -157,6 +162,11 @@ export const LIGHT_TOKENS = {
   itemBackground: "#FFFFFF",
   sheetBackground: "rgba(255, 255, 255, 0.95)",
   topup: "#1572A0",
+  // Order status text, darker than the dark theme's so it stays readable on white.
+  statusSuccess: "#16763A",
+  statusWarning: "#B45309",
+  statusDanger: "#B91C1C",
+  statusNeutral: "#6B7280",
   ctaBackground: Colors.light.primary,  // light: solid-CTA buttons stay on-brand teal
   ctaForeground: Colors.light.primaryForeground,
   walletAccent: Colors.light.primary,    // light: same teal used elsewhere (no yellow in light theme)

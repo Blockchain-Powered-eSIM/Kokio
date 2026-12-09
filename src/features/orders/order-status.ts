@@ -1,4 +1,5 @@
 import type { OrderListItem, OrderPricing } from '@/lib/api/bff/order';
+import type { Palette } from '@/theme/colors';
 
 const STATUS_LABELS: Record<string, string> = {
   // Order lifecycle
@@ -39,36 +40,35 @@ export function labelForStatus(status?: string | null): string {
   return STATUS_LABELS[status] ?? status.replace(/_/g, ' ');
 }
 
-const STATUS_COLORS: Record<string, string> = {
-  COMPLETED:                       '#22c55e',
-  ESIM_PROVISIONED:                '#22c55e',
-  ESIM_PROVISIONED_PENDING_CHAIN:  '#22c55e',
-  ACTIVE:                          '#22c55e',
-  PROCESSING:                      '#f59e0b',
-  PENDING:                         '#f59e0b',
-  PAYMENT_PENDING:                 '#f59e0b',
-  PAYMENT_VERIFIED:                '#f59e0b',
-  ON_CHAIN_SUBMITTED:              '#f59e0b',
-  VENDOR_PROCESSING:               '#f59e0b',
-  VENDOR_RETRY_PENDING:            '#f59e0b',
-  SUSPENDED:                       '#f59e0b',
-  FAILED:                          '#ef4444',
-  CANCELLED:                       '#ef4444',
-  PAYMENT_FAILED:                  '#ef4444',
-  ON_CHAIN_FAILED:                 '#ef4444',
-  VENDOR_FAILED:                   '#ef4444',
-  VENDOR_FULFILMENT_FAILED:        '#ef4444',
-  ESIM_PROVISION_FAILED:           '#ef4444',
-  ESIM_DELIVERY_FAILED:            '#ef4444',
-  REVOKED:                         '#ef4444',
-  ABANDONED:                       '#6b7280',
-  EXPIRED:                         '#6b7280',
-  CREATED:                         '#6b7280',
+type StatusTone = 'statusSuccess' | 'statusWarning' | 'statusDanger' | 'statusNeutral';
+
+const STATUS_TONES: Record<string, StatusTone> = {
+  COMPLETED:                       'statusSuccess',
+  ESIM_PROVISIONED:                'statusSuccess',
+  ESIM_PROVISIONED_PENDING_CHAIN:  'statusSuccess',
+  ACTIVE:                          'statusSuccess',
+  PROCESSING:                      'statusWarning',
+  PENDING:                         'statusWarning',
+  PAYMENT_PENDING:                 'statusWarning',
+  PAYMENT_VERIFIED:                'statusWarning',
+  ON_CHAIN_SUBMITTED:              'statusWarning',
+  VENDOR_PROCESSING:               'statusWarning',
+  VENDOR_RETRY_PENDING:            'statusWarning',
+  SUSPENDED:                       'statusWarning',
+  FAILED:                          'statusDanger',
+  CANCELLED:                       'statusDanger',
+  PAYMENT_FAILED:                  'statusDanger',
+  ON_CHAIN_FAILED:                 'statusDanger',
+  VENDOR_FAILED:                   'statusDanger',
+  VENDOR_FULFILMENT_FAILED:        'statusDanger',
+  ESIM_PROVISION_FAILED:           'statusDanger',
+  ESIM_DELIVERY_FAILED:            'statusDanger',
+  REVOKED:                         'statusDanger',
 };
 
-export function colorForStatus(status?: string | null): string {
-  if (!status) return '#6b7280';
-  return STATUS_COLORS[status] ?? '#6b7280';
+/** Text colour for an order status in the current theme. */
+export function colorForStatus(status: string | null | undefined, colors: Palette): string {
+  return colors[(status && STATUS_TONES[status]) || 'statusNeutral'];
 }
 
 const PAYMENT_METHOD_LABELS: Record<string, string> = {
