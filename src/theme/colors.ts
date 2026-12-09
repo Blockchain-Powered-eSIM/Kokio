@@ -95,6 +95,9 @@ export const DARK_TOKENS = {
   inactive: "#8E8E93",
   info: "#64D2FF",
   link: "#FFAF01",
+  // Secondary text and links straight on the page, not on a card.
+  pageMutedForeground: "#98989F",
+  pageLink: "#FFAF01",
   // Cards sit one grey step above the black page, so a hairline edge keeps them apart.
   cardBorder: "#38383A",
   inputBackground: "#3A3A3C",
@@ -152,6 +155,9 @@ export const LIGHT_TOKENS = {
   highlight: "#E8614A",             // coral active tab tint
   inactive: "#5A95A5",
   link: "#1F7685",
+  // Muted greys and teal are too faint on the sky-blue page, so text there stays navy.
+  pageMutedForeground: "#1A3D4F",
+  pageLink: "#1A3D4F",
   // Darker than the dark theme's values so they stay readable as text on white.
   success: "#16763A",
   info: "#1572A0",

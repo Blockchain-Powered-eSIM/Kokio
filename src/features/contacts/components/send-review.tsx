@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useColors } from '@/hooks/use-colors';
-import { useTheme } from '@/providers/theme-context';
 
 export const SendReview = ({
   recipientLabel,
@@ -21,11 +20,10 @@ export const SendReview = ({
   insufficientForGas: boolean;
 }) => {
   const colors = useColors();
-  const { isDark } = useTheme();
 
   return (
     <>
-      <ThemedText bold className='mb-2 ml-1' style={{ color: isDark ? colors.mutedForeground : colors.text }}>Review</ThemedText>
+      <ThemedText bold className='mb-2 ml-1' style={{ color: colors.pageMutedForeground }}>Review</ThemedText>
       <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-full mb-3 px-5 py-4 rounded-3xl'>
         <View className='flex-row justify-between'>
           <ThemedText lightColor={colors.text}>To:</ThemedText>

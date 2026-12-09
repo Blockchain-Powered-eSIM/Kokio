@@ -51,7 +51,7 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
       marginTop: 32,
     },
     refreshHint: {
-      color: colors.inactive,
+      color: colors.pageMutedForeground,
       fontSize: 12,
       textAlign: "center",
       marginTop: 24,

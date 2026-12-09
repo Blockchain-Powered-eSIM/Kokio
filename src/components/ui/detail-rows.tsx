@@ -20,7 +20,7 @@ const createStyles = (colors: Palette) =>
     },
     rowLabel: {
       fontSize: 14,
-      color: colors.inactive,
+      color: colors.mutedForeground,
     },
     rowValue: {
       flexShrink: 1,
@@ -35,7 +35,7 @@ const createStyles = (colors: Palette) =>
     // Info and copy rows share the label and value styles, so a card mixing them reads as one list.
     stackedLabel: {
       fontSize: 12,
-      color: colors.inactive,
+      color: colors.mutedForeground,
       marginBottom: 4,
     },
     stackedValue: {
@@ -63,7 +63,7 @@ const createStyles = (colors: Palette) =>
     },
     meta: {
       fontSize: 12,
-      color: colors.inactive,
+      color: colors.mutedForeground,
       marginTop: 2,
     },
     sectionTitle: {
@@ -71,7 +71,7 @@ const createStyles = (colors: Palette) =>
       fontWeight: "600",
       letterSpacing: 0.4,
       textTransform: "uppercase",
-      color: colors.inactive,
+      color: colors.mutedForeground,
       marginBottom: 8,
       marginLeft: 4,
     },

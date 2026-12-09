@@ -4,7 +4,6 @@ import { ThemedText } from "@/components/themed-text";
 import { KokioLoader } from "@/components/kokio-loader";
 import { Button } from "./button";
 import { useColors } from "@/hooks/use-colors";
-import { useTheme } from "@/providers/theme-context";
 
 interface FullScreenLoaderProps {
   containerStyle?: object;
@@ -47,7 +46,6 @@ const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
   onContinue,
 }) => {
   const colors = useColors();
-  const { isDark } = useTheme();
   return (
     <View
       style={[
@@ -61,7 +59,7 @@ const FullScreenLoader: React.FC<FullScreenLoaderProps> = ({
           <ThemedText bold style={styles.errorTitle}>
             Couldn&apos;t start the app
           </ThemedText>
-          <ThemedText style={[styles.errorDescription, { color: isDark ? colors.foreground : colors.text }]}>
+          <ThemedText style={[styles.errorDescription, { color: colors.pageMutedForeground }]}>
             Check the internet connection and try again.
           </ThemedText>
           {onRetry && (

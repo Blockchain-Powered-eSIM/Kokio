@@ -72,7 +72,7 @@ const createStyles = (colors: Palette) =>
     },
     subtitle: {
       fontSize: 13,
-      color: colors.inactive,
+      color: colors.mutedForeground,
       marginTop: 2,
     },
     closeBtn: {

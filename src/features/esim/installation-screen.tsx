@@ -189,7 +189,7 @@ const EsimInstallation = () => {
         <ThemedText style={[styles.sectionTitle, { color: colors.text }]}>
           Installation details unavailable
         </ThemedText>
-        <Text style={[styles.sectionDescription, { color: isDark ? colors.inactive : colors.text, textAlign: "center", marginBottom: 0 }]}>
+        <Text style={[styles.sectionDescription, { color: colors.pageMutedForeground, textAlign: "center", marginBottom: 0 }]}>
           We couldn&apos;t find the installation QR code for this eSIM. Please go back and try again from Orders.
         </Text>
         <Button size="medium" variant="outlined" onPress={() => router.back()} style={styles.actionButton}>
@@ -233,7 +233,7 @@ const EsimInstallation = () => {
         {/* Install eSIM Section */}
         <View style={[styles.installSection, { backgroundColor: colors.surface }]}>
           <ThemedText style={[styles.sectionTitle, { color: colors.text }]}>QR Installation</ThemedText>
-          <Text style={[styles.sectionDescription, { color: colors.inactive }]}>
+          <Text style={[styles.sectionDescription, { color: colors.mutedForeground }]}>
             Scan the QR code, printed or shown on another device, to install
             the eSIM.
           </Text>
@@ -267,12 +267,12 @@ const EsimInstallation = () => {
 
           {/* Instructions */}
           <View style={styles.instructionsContainer}>
-            <Text style={[styles.instructionText, { color: colors.inactive }]}>
+            <Text style={[styles.instructionText, { color: colors.mutedForeground }]}>
               {
                 "1. On the phone, go to Settings > Cellular/Mobile Data > Add eSIM or Set up Cellular/Mobile Service > Use QR Code."
               }
             </Text>
-            <Text style={[styles.instructionText, { color: colors.inactive }]}>
+            <Text style={[styles.instructionText, { color: colors.mutedForeground }]}>
               {" 2. Scan the QR code or take a screenshot."}
             </Text>
           </View>
@@ -294,7 +294,7 @@ const EsimInstallation = () => {
           <Text style={[warningStyles.warningTitle, { color: colors.text }]}>
             Most eSIMs can only be installed once.
           </Text>
-          <Text style={[warningStyles.warningDescription, { color: colors.inactive }]}>
+          <Text style={[warningStyles.warningDescription, { color: colors.mutedForeground }]}>
             Once removed from the device, the eSIM cannot be installed again.
           </Text>
         </View>
@@ -311,7 +311,7 @@ const EsimInstallation = () => {
           <Text style={[warningStyles.warningTitle, { color: colors.text }]}>
             A stable internet connection is needed before installing.
           </Text>
-          <Text style={[warningStyles.warningDescription, { color: colors.inactive }]}>
+          <Text style={[warningStyles.warningDescription, { color: colors.mutedForeground }]}>
             Note that the eSIM installation process must not be interrupted.
           </Text>
         </View>
@@ -324,7 +324,7 @@ const EsimInstallation = () => {
       <WarningCards />
       <View style={[styles.installSection, { backgroundColor: colors.surface }]}>
         <ThemedText style={[styles.sectionTitle, { color: colors.text }]}>Manual Installation</ThemedText>
-        <Text style={[styles.sectionDescription, { color: colors.inactive }]}>
+        <Text style={[styles.sectionDescription, { color: colors.mutedForeground }]}>
           Enter the details manually if the QR code can&apos;t be scanned.
         </Text>
 
@@ -356,7 +356,7 @@ const EsimInstallation = () => {
 
           <View style={[styles.divider, { backgroundColor: colors.muted }]} />
 
-          <Text style={[styles.manualInstructionText, { color: colors.inactive }]}>
+          <Text style={[styles.manualInstructionText, { color: colors.mutedForeground }]}>
             Copy these details and enter them manually to install the eSIM.
             *A stable internet connection is needed before installing.
           </Text>
@@ -364,7 +364,7 @@ const EsimInstallation = () => {
 
         {/* Manual Instructions */}
         <View style={styles.instructionsContainer}>
-          <Text style={[styles.instructionText, { color: colors.inactive }]}>
+          <Text style={[styles.instructionText, { color: colors.mutedForeground }]}>
             {"Steps: Go to Settings > Network & internet and select the plus sign (&quot;+&quot;) next to the SIM and if this is not available, select SIMs/Mobile network.\n\nSelect Download a SIM instead? > Next.\n\nSelect Use a different network if asked to confirm the network.\n\nSelect Need help? > Enter it manually.\n\nEnter the SM-DP+ address and activation code for the new eSIM.\n\nSelect Continue > Download/Activate.\n\nSelect Settings/Done once the Download Finished screen appears."}
           </Text>
         </View>
@@ -392,7 +392,7 @@ const EsimInstallation = () => {
             Direct Installation
           </ThemedText>
   
-          <Text style={[styles.instructionText, { color: colors.inactive }]}>
+          <Text style={[styles.instructionText, { color: colors.mutedForeground }]}>
             {isEnabled
               ? "Tap Install eSIM to begin. Do not close the app, installation may take a few minutes. Select Allow/OK when prompted."
               : "Select Install eSIM and wait, do not close the app, installation may take a few minutes. Select Allow/OK, when prompted."}

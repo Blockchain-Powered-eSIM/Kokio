@@ -5,7 +5,6 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { useColors } from '@/hooks/use-colors';
-import { useTheme } from '@/providers/theme-context';
 import { NO_VALUE } from '@/lib/format';
 
 export const SendAmountSection = ({
@@ -34,12 +33,11 @@ export const SendAmountSection = ({
   balance: string | undefined;
 }) => {
   const colors = useColors();
-  const { isDark } = useTheme();
   const amountTextColor = colors.text;
 
   return (
     <View className='mt-8 items-center'>
-      <ThemedText bold className='mb-2 self-start ml-6' style={{ color: isDark ? colors.mutedForeground : colors.text }}>Amount</ThemedText>
+      <ThemedText bold className='mb-2 self-start ml-6' style={{ color: colors.pageMutedForeground }}>Amount</ThemedText>
       <ThemedView lightColor="#FFFFFF" darkColor={colors.itemBackground} className='w-[95%] flex-row py-3 rounded-3xl '>
         <View className='w-[67%]'>
           <ThemedText lightColor={colors.text} light className='ml-6 mt-2'>Amount</ThemedText>

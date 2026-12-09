@@ -14,7 +14,6 @@ import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useKokio } from "@/hooks/use-kokio";
 import { useIsShortWindow } from "@/hooks/use-is-short-window";
 import { useContentWidth } from "@/hooks/use-content-width";
-import { useTheme } from "@/providers/theme-context";
 import { useCreditBalance, heldCreditCents } from "@/features/referral/hooks/use-credit-history";
 import { ThemedText } from "@/components/themed-text";
 import { BottomActionBar } from "@/components/ui/bottom-action-bar";
@@ -61,7 +60,6 @@ const toApiPaymentMethod = (selected: string | undefined): CreateOrderRequest['p
 const Checkout = () => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
-  const { isDark } = useTheme();
   const bg = colors.background;
   const contentWidth = useContentWidth();
   const isShortWindow = useIsShortWindow();
@@ -246,7 +244,7 @@ const Checkout = () => {
       />
       <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 12 }}>
         <Checkbox onChange={setIsESimEnabled} checked={isESimEnabled} />
-        <Text style={{ color: isDark ? colors.foreground : colors.text, marginLeft: 8, flex: 1 }}>
+        <Text style={{ color: colors.pageMutedForeground, marginLeft: 8, flex: 1 }}>
           I confirm my device is eSIM compatible and network-enabled.
         </Text>
         <TouchableOpacity
@@ -319,7 +317,7 @@ const Checkout = () => {
 
         {selectedPaymentMethod === RADIO_KEYS.EXTERNAL_WALLET_BROWSER && (
           <View style={styles.externalWalletNoticeContainer}>
-            <Ionicons name="information-circle-outline" size={14} color={isDark ? colors.mutedForeground : colors.text} />
+            <Ionicons name="information-circle-outline" size={14} color={colors.pageMutedForeground} />
             <ThemedText
               lightColor={colors.text}
               darkColor={colors.mutedForeground}

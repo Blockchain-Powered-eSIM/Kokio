@@ -31,11 +31,20 @@ const SIZES: Record<ButtonSize, { height: number; fontSize: number; iconSize: nu
 };
 
 const OUTLINE_WIDTH = 1.5;
-const DISABLED_OPACITY = 0.5;
+const LOADING_OPACITY = 0.5;
 
-function variantColors(variant: ButtonVariant, colors: Palette, onCard: boolean) {
+function variantColors(variant: ButtonVariant, colors: Palette, onCard: boolean, disabled: boolean) {
+  // One grey for every disabled button, so it never reads as a dimmed but tappable action.
+  if (disabled) {
+    const filled = variant !== "outlined" && variant !== "danger-outline";
+    return {
+      background: filled ? colors.disabledBackground : "transparent",
+      border: colors.disabledBackground,
+      content: colors.disabledForeground,
+    };
+  }
   if (variant === "outlined") {
-    // An outline in the button colour barely shows on the yellow dark-mode cards, so on a card it takes the card's text colour.
+    // On a card the outline takes the card's text colour, so it sits quieter than the filled action beside it.
     const outline = onCard ? colors.cardForeground : colors.ctaBackground;
     return { background: "transparent", border: outline, content: outline };
   }
@@ -103,7 +112,8 @@ export function Button({
 }: ButtonProps) {
   const colors = useColors();
   const dims = SIZES[size];
-  const tone = variantColors(variant, colors, onCard);
+  const isDisabled = !!disabled && !loading;
+  const tone = variantColors(variant, colors, onCard, isDisabled);
   const isInactive = disabled || loading;
 
   // A press means the typing is done, so the keyboard gets out of the way of what happens next.
@@ -130,7 +140,7 @@ export function Button({
           borderColor: tone.border,
         },
         size === "large" ? { alignSelf: "stretch" } : { alignSelf: "center" },
-        isInactive && { opacity: DISABLED_OPACITY },
+        loading && { opacity: LOADING_OPACITY },
         style,
       ]}
     >

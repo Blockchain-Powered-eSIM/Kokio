@@ -10,7 +10,6 @@ import DataPackTabGroup from "./components/data-pack-tab-group";
 import SearchInput from "@/components/search-input";
 import { Theme } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
-import { useTheme } from "@/providers/theme-context";
 import { useMultiCountryPlans } from "./hooks/use-multi-country-plans";
 import { useShopFilters } from "./shop-filters-context";
 import { applyShopFilters } from "./shop-filters";
@@ -21,7 +20,6 @@ const MAX_SUGGESTIONS = 8;
 
 export default function MultiCountryPlans() {
   const colors = useColors();
-  const { isDark } = useTheme();
   const [query, setQuery] = useState("");
   const [inputKey, setInputKey] = useState(0);
   const [selected, setSelected] = useState<string[]>([]);
@@ -112,7 +110,7 @@ export default function MultiCountryPlans() {
         </ScrollView>
       )}
 
-      <ThemedText style={[styles.summary, { color: isDark ? colors.mutedForeground : colors.text }]}>{summary}</ThemedText>
+      <ThemedText style={[styles.summary, { color: colors.pageMutedForeground }]}>{summary}</ThemedText>
 
       {selected.length > 0 && isError ? (
         <Pressable onPress={refetch} accessibilityRole="button" style={styles.retry}>

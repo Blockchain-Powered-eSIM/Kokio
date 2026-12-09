@@ -45,7 +45,7 @@ export const TextWithCopy = ({ label, text }: {label: string, text: string}) => 
   };
   return (
     <View style={styles.textCopyContainer}>
-      <Text style={[styles.manualDetailsHeader, { color: colors.inactive }]}>{label}</Text>
+      <Text style={[styles.manualDetailsHeader, { color: colors.mutedForeground }]}>{label}</Text>
       <View style={styles.manualDetailsContent}>
         <View style={styles.manualDetailsTextContainer}>
           <Text style={[styles.manualDetailsText, { color: colors.text }]}>{text}</Text>

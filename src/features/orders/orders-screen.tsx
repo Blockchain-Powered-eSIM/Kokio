@@ -258,7 +258,7 @@ export default function OrdersScreen() {
             ListHeaderComponent={
               pendingOrders.length > 0 ? (
                 <View>
-                  <Text style={[styles.sectionHeader, { color: isDark ? colors.inactive : colors.text }]}>
+                  <Text style={[styles.sectionHeader, { color: colors.pageMutedForeground }]}>
                     Processing
                   </Text>
                   {pendingOrders.map((record) => (
@@ -280,7 +280,7 @@ export default function OrdersScreen() {
                       style={[
                         styles.sectionHeader,
                         styles.historyHeader,
-                        { color: isDark ? colors.inactive : colors.text },
+                        { color: colors.pageMutedForeground },
                       ]}
                     >
                       History

@@ -14,7 +14,7 @@ const THEME_MODE_OPTIONS: { value: ThemeMode; label: string; icon: keyof typeof 
 ];
 
 export const ThemeModePicker = () => {
-  const { isDark, themeMode, setThemeMode } = useTheme();
+  const { themeMode, setThemeMode } = useTheme();
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
 
@@ -41,12 +41,12 @@ export const ThemeModePicker = () => {
               <Ionicons
                 name={option.icon}
                 size={22}
-                color={selected ? colors.primary : (isDark ? colors.mutedForeground : colors.text)}
+                color={selected ? colors.primary : colors.pageMutedForeground}
               />
               <ThemedText
                 style={[
                   styles.themeModeOptionLabel,
-                  { color: selected ? colors.primary : (isDark ? colors.mutedForeground : colors.text) },
+                  { color: selected ? colors.primary : colors.pageMutedForeground },
                 ]}
               >
                 {option.label}

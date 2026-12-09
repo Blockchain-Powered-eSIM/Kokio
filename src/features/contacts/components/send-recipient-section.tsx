@@ -4,7 +4,6 @@ import { TextInput } from 'react-native-gesture-handler';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { ThemedText } from '@/components/themed-text';
 import { useColors } from '@/hooks/use-colors';
-import { useTheme } from '@/providers/theme-context';
 import type { Contact } from '../hooks/use-contacts';
 import { ContactAvatar } from './contact-avatar';
 
@@ -42,12 +41,11 @@ export const SendRecipientSection = ({
   onPasteAddress: () => void;
 }) => {
   const colors = useColors();
-  const { isDark } = useTheme();
   const pastedAddressTextColor = colors.text;
 
   return (
     <View className='mt-4 px-4'>
-      <ThemedText bold className='mb-2 ml-1' style={{ color: isDark ? colors.mutedForeground : colors.text }}>Recipient</ThemedText>
+      <ThemedText bold className='mb-2 ml-1' style={{ color: colors.pageMutedForeground }}>Recipient</ThemedText>
       <Pressable
         onPress={onToggleContactPicker}
         disabled={isLoading}
@@ -110,7 +108,7 @@ export const SendRecipientSection = ({
         <Ionicons name="chevron-forward" size={18} color={colors.mutedForeground} />
       </Pressable>
 
-      <ThemedText bold className='mb-2 ml-1' style={{ color: isDark ? colors.mutedForeground : colors.text }}>Address</ThemedText>
+      <ThemedText bold className='mb-2 ml-1' style={{ color: colors.pageMutedForeground }}>Address</ThemedText>
       <View className='flex-row items-center py-3 px-3 rounded-2xl' style={{ backgroundColor: colors.surface }}>
         <TextInput
           value={addressFieldValue}

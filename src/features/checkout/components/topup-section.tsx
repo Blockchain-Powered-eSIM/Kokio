@@ -4,7 +4,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { ThemedText } from "@/components/themed-text";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
 import { useColors } from "@/hooks/use-colors";
-import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import type { ESimDocument } from "@/lib/api/bff/esim";
 import { esimDocToDisplayItem } from "@/features/esim/esim-display";
@@ -31,21 +30,20 @@ export const TopupSection = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
-  const { isDark } = useTheme();
 
   return (
     <>
       {isChecking && (
         <View style={{ marginTop: 16, flexDirection: "row", alignItems: "center" }}>
-          <ActivityIndicator size="small" color={isDark ? colors.foreground : colors.text} />
-          <ThemedText style={{ marginLeft: 8, color: isDark ? colors.mutedForeground : colors.text }}>
+          <ActivityIndicator size="small" color={colors.pageMutedForeground} />
+          <ThemedText style={{ marginLeft: 8, color: colors.pageMutedForeground }}>
             Checking top-up compatibility…
           </ThemedText>
         </View>
       )}
       {!isChecking && isCompatible && (
         <View style={{ marginTop: 16 }}>
-          <Text style={{ color: isDark ? colors.foreground : colors.text, fontSize: 13 }} numberOfLines={1}>
+          <Text style={{ color: colors.pageMutedForeground, fontSize: 13 }} numberOfLines={1}>
             <ThemedText style={{ fontSize: 13 }} bold>Top Up: </ThemedText>
             Apply this plan as top up, else disable to buy a new one
           </Text>

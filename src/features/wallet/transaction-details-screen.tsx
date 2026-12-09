@@ -125,7 +125,7 @@ const TransactionDetails = () => {
   if (!tx) {
     return (
       <View style={styles.empty}>
-        <Ionicons name="receipt-outline" size={40} color={isDark ? colors.mutedForeground : colors.text} />
+        <Ionicons name="receipt-outline" size={40} color={colors.pageMutedForeground} />
         <Text style={[styles.emptyText, !isDark && { color: colors.text }]}>Transaction details unavailable</Text>
       </View>
     );

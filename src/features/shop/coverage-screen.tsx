@@ -6,7 +6,6 @@ import {
   View,
 } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
@@ -39,7 +38,6 @@ const createStyles = (colors: Palette) =>
 export default function CoverageScreen() {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
-  const { isDark } = useTheme();
   const bg = colors.background;
   const { data: rawData } = useLocalSearchParams<{ data: string }>();
   const [query, setQuery] = useState("");
@@ -88,7 +86,7 @@ export default function CoverageScreen() {
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
         ListEmptyComponent={
-          <Text style={[styles.emptyText, { color: isDark ? colors.mutedForeground : colors.text }]}>No results for &quot;{query}&quot;</Text>
+          <Text style={[styles.emptyText, { color: colors.pageMutedForeground }]}>No results for &quot;{query}&quot;</Text>
         }
         contentContainerStyle={{ paddingBottom: 32 }}
       />

@@ -1,6 +1,5 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@/providers/theme-context";
 import { useThemedStyles } from "@/hooks/use-themed-styles";
 import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
@@ -71,8 +70,7 @@ export const CoverageRow = ({
 }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
-  const { isDark } = useTheme();
-  const bareTextColor = isDark ? colors.mutedForeground : colors.text;
+  const bareTextColor = colors.pageMutedForeground;
   const networks = entry.networks ?? [];
   return (
     <View style={styles.row}>

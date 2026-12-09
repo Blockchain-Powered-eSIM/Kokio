@@ -69,7 +69,7 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
     opacity: 0.9,
   },
   aboutLink: {
-    color: colors.link,
+    color: colors.pageLink,
     textDecorationLine: "underline",
     fontSize: 15,
     lineHeight: 24,

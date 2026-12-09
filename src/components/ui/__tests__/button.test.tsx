@@ -70,9 +70,10 @@ describe('Button', () => {
     expect(slots).toHaveLength(2);
   });
 
-  it('blocks presses and dims when disabled', () => {
+  it('blocks presses and turns grey when disabled', () => {
     const renderer = render(<Button disabled onPress={jest.fn()}>Pay</Button>);
     expect(touchable(renderer).props.disabled).toBe(true);
-    expect(touchableStyle(renderer).opacity).toBe(0.5);
+    expect(touchableStyle(renderer).opacity).toBeUndefined();
+    expect(touchableStyle(renderer).backgroundColor).toBe(LIGHT_TOKENS.disabledBackground);
   });
 });
