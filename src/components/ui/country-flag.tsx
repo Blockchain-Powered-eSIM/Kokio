@@ -1,5 +1,5 @@
 import CountryFlag from "react-native-country-flag";
-import { Image, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 
 import _get from "lodash/get";
@@ -12,6 +12,10 @@ const CODE_VS_RESIZE_MODE = {
   NP: "center",
   DEFAULT: "cover",
 };
+
+// A faint edge so white parts of a flag (Finland, Japan) stay visible on white or yellow cards.
+// Not a theme colour: a light black reads on both themes' cards.
+const FLAG_OUTLINE: ViewStyle = { borderWidth: 1, borderColor: "rgba(0, 0, 0, 0.15)" };
 
 export type CoverageType = "LOCAL" | "REGIONAL" | "GLOBAL" | "CUSTOM_REGIONAL";
 
@@ -165,12 +169,15 @@ const CountryFlagWrapper = ({
     <View style={[{ height: size, width: 1.7 * size, overflow: "hidden" }, style]}>
       <Image
         source={{ uri: flagUrl }}
-        style={{ height: size, width: 1.7 * size }}
+        // Fills the box even when a caller sizes it, so the outline hugs the flag.
+        style={{ height: "100%", width: "100%" }}
         resizeMode={resizeMode}
       />
+      {/* Drawn over the image so the edge is not covered by it. */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, FLAG_OUTLINE, { borderRadius: StyleSheet.flatten(style)?.borderRadius }]} />
     </View>
   ) : (
-    <CountryFlag style={[{ backgroundColor: "transparent" }, style]} isoCode={isoCode} size={size} />
+    <CountryFlag style={[{ backgroundColor: "transparent" }, FLAG_OUTLINE, style]} isoCode={isoCode} size={size} />
   );
 };
 
