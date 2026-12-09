@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { View, Platform, Text, TouchableOpacity } from "react-native";
+import { View, Platform, Pressable, Text, TouchableOpacity } from "react-native";
 import { KokioLoader } from "@/components/kokio-loader";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams } from "expo-router";
@@ -296,7 +296,12 @@ const Checkout = () => {
               />
             </View>
           ) : (
-            <View style={[paymentRowStyle, styles.selectedPaymentRow, { borderColor: colors.primary, borderWidth: 2 }]}>
+            // The whole row opens the list. Not one accessible element, so screen readers still reach the token and arrow buttons.
+            <Pressable
+              onPress={payment.expandPaymentMethods}
+              accessible={false}
+              style={[paymentRowStyle, styles.selectedPaymentRow, { borderColor: colors.primary, borderWidth: 2 }]}
+            >
               <Ionicons name="checkmark-circle" size={20} color={colors.primary} style={{ marginRight: 8 }} />
               <View style={{ flex: 1, flexShrink: 1 }}>{selectedRadioButton?.label}</View>
               <TouchableOpacity
@@ -308,7 +313,7 @@ const Checkout = () => {
               >
                 <Ionicons name="chevron-down" size={16} color={colors.primaryForeground} />
               </TouchableOpacity>
-            </View>
+            </Pressable>
           )}
         </View>
 
