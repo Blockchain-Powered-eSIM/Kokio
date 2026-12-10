@@ -11,7 +11,7 @@ Workflows are **scoped to a single platform**. The router resolves which platfor
 - **Android is always released.** No label required.
 - **iOS is opt-in.** Add the `ios` label to the promotion PR (or choose `ios`/`both` on manual dispatch).
 
-iOS workflow files exist but are **dormant** — they are not invoked until an Apple Developer account is connected. This keeps a missing Apple account from failing an Android release, and keeps the iOS cutover to a label rather than a config change.
+iOS workflow files exist but are **dormant**: they are not invoked until an Apple Developer account is connected. This keeps a missing Apple account from failing an Android release, and keeps the iOS cutover to a label rather than a config change.
 
 Platform resolution lives **only** in `.github/workflows/route-eas-release.yml`. `scripts/validate-release-pr.mjs` stays platform-agnostic on purpose, so there is one place to edit when iOS comes online.
 
@@ -133,7 +133,7 @@ Examples:
 
 ## Important Cautions
 
-- A production push uploads an Android build to the Play Console closed alpha track as a draft, not sent for review. It does not publish to production — promotion to the production track is a manual Play Console step after trusted-tester validation. Review release PRs carefully before merging.
+- A production push uploads an Android build to the Play Console closed alpha track as a draft, not sent for review. It does not publish to production. Promotion to the production track is a manual Play Console step after trusted-tester validation. Review release PRs carefully before merging.
 - iOS submission uploads the build to App Store Connect. Apple review, TestFlight processing, and public release behavior still depend on App Store Connect configuration.
 - `staging` uses store distribution because Google Play open testing requires an app bundle, not an internal APK.
 - `autoIncrement` is enabled for staging and production so repeated store submissions do not fail because of duplicate build numbers.

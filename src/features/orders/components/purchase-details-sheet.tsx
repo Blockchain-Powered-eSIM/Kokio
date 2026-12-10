@@ -1,0 +1,216 @@
+import React from "react";
+import {
+  Linking,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import type { Palette } from "@/theme/colors";
+import { useColors } from "@/hooks/use-colors";
+import { useThemedStyles } from "@/hooks/use-themed-styles";
+import { useTheme } from "@/providers/theme-context";
+import { esimDisplayName, planForOrder } from "@/features/esim/esim-display";
+import { openInstallation } from "@/features/esim/esim-install";
+import { colorForStatus, isTopupOrder, labelForStatus, labelForPricing } from "../order-status";
+import { formatCents } from "@/lib/format";
+import type { PlanHistoryEntry } from "@/lib/api/bff/esim";
+import { CopyRow, DetailSection, InfoRow, LinkRow, TitleRow } from "@/components/ui/detail-rows";
+import { logger } from "@/lib/logger";
+import type { EnrichedOrder } from "../enriched-order";
+import { MAX_CONTENT_WIDTH } from "@/lib/constants/layout";
+
+const createStyles = (colors: Palette) =>
+  StyleSheet.create({
+    overlay: {
+      flex: 1,
+      justifyContent: "flex-end",
+      backgroundColor: colors.overlayMedium,
+    },
+    sheet: {
+      width: "100%",
+      maxWidth: MAX_CONTENT_WIDTH,
+      alignSelf: "center",
+      backgroundColor: colors.background,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      paddingHorizontal: 20,
+      maxHeight: "88%",
+    },
+    handle: {
+      alignSelf: "center",
+      width: 40,
+      height: 4,
+      borderRadius: 2,
+      backgroundColor: colors.muted,
+      marginTop: 10,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingTop: 16,
+      paddingBottom: 4,
+    },
+    headerSpacer: {
+      width: 32,
+    },
+    headerText: {
+      flex: 1,
+      alignItems: "center",
+      paddingHorizontal: 12,
+    },
+    title: {
+      fontSize: 17,
+      fontWeight: "600",
+      color: colors.text,
+    },
+    subtitle: {
+      fontSize: 13,
+      color: colors.mutedForeground,
+      marginTop: 2,
+    },
+    closeBtn: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: colors.surface,
+    },
+    section: {
+      marginTop: 20,
+    },
+  });
+
+function openUrl(url: string) {
+  Linking.openURL(url).catch((err) => logger.error("PURCHASE_LINK_OPEN_FAILED", { err }));
+}
+
+const PlanRow = ({ entry }: { entry: PlanHistoryEntry }) => {
+  const dataText = entry.isUnlimited ? "Unlimited" : entry.data ? `${entry.data} GB` : null;
+  const purchased = new Date(entry.purchaseDate).toLocaleDateString(undefined, {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  const meta = [dataText, entry.validity ? `${entry.validity} days` : null, purchased]
+    .filter(Boolean)
+    .join(" · ");
+
+  return <TitleRow title={entry.serviceRegionName ?? entry.planId} meta={meta} />;
+};
+
+interface PurchaseDetailsSheetProps {
+  visible: boolean;
+  onClose: () => void;
+  order: EnrichedOrder;
+  lpa: string | null;
+}
+
+export default function PurchaseDetailsSheet({
+  visible,
+  onClose,
+  order,
+  lpa,
+}: PurchaseDetailsSheetProps) {
+  const styles = useThemedStyles(createStyles);
+  const colors = useColors();
+  const { isDark } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  const invoiceUrl = order.stripeInvoiceUrl ?? null;
+  // idempotencyKey is the correlation id equivalent on OrderListItem.
+  const supportRef = order.idempotencyKey ?? order.orderId ?? null;
+  const subtitle = order.esim ? esimDisplayName(order.esim) : (order.orderedPlan?.serviceRegionName ?? null);
+  const plan = order.esim ? planForOrder(order.esim, order.orderId) : undefined;
+  const pricing = order.pricing ?? null;
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
+      <View style={styles.overlay}>
+        <TouchableOpacity style={StyleSheet.absoluteFill} onPress={onClose} activeOpacity={1} />
+        <View style={[styles.sheet, { paddingBottom: insets.bottom + 16 }]}>
+          <View style={styles.handle} />
+          <View style={styles.header}>
+            <View style={styles.headerSpacer} />
+            <View style={styles.headerText}>
+              <Text style={styles.title}>Purchase details</Text>
+              {subtitle ? (
+                <Text style={[styles.subtitle, !isDark && { color: colors.text }]} numberOfLines={1}>
+                  {subtitle}
+                </Text>
+              ) : null}
+            </View>
+            <TouchableOpacity
+              onPress={onClose}
+              style={styles.closeBtn}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel="Close purchase details"
+            >
+              <Ionicons name="close" size={18} color={colors.text} />
+            </TouchableOpacity>
+          </View>
+
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 8 }}>
+            <DetailSection title="Identifiers" style={styles.section}>
+              {order.iccid ? <CopyRow label="ICCID" value={order.iccid} /> : null}
+              {supportRef ? <CopyRow label="Reference" value={supportRef} /> : null}
+              {lpa ? (
+                <LinkRow
+                  label="Installation Guide"
+                  onPress={() => {
+                    onClose();
+                    openInstallation(lpa);
+                  }}
+                />
+              ) : null}
+            </DetailSection>
+
+            <DetailSection title="Payment" style={styles.section}>
+              {order.paymentMethod ? (
+                <InfoRow label="Method" value={labelForPricing(order.pricing, order.paymentMethod)} />
+              ) : null}
+              {pricing ? (
+                <InfoRow label="List price" value={formatCents(pricing.listPriceCents)} />
+              ) : null}
+              {pricing && pricing.codeDiscountCents > 0 ? (
+                <InfoRow
+                  label={pricing.code ? `${pricing.codeKind === "REFERRAL" ? "Referral" : "Coupon"} ${pricing.code}` : "Discount"}
+                  value={`-${formatCents(pricing.codeDiscountCents)}`}
+                />
+              ) : null}
+              {pricing && pricing.creditAppliedCents > 0 ? (
+                <InfoRow label="Store credit" value={`-${formatCents(pricing.creditAppliedCents)}`} />
+              ) : null}
+              {pricing ? (
+                <InfoRow label="Amount paid" value={formatCents(pricing.railAmountCents)} />
+              ) : null}
+              {order.orderStatus ? (
+                <InfoRow
+                  label="Status"
+                  value={labelForStatus(order.orderStatus)}
+                  valueColor={colorForStatus(order.orderStatus, colors)}
+                />
+              ) : null}
+              {invoiceUrl ? <LinkRow label="Invoice" onPress={() => openUrl(invoiceUrl)} /> : null}
+            </DetailSection>
+
+            <DetailSection title="Plan" style={styles.section}>
+              {order.isNewESim != null ? (
+                <InfoRow label="Type" value={isTopupOrder(order) ? "Top-up" : "New eSIM"} />
+              ) : null}
+              {plan ? <PlanRow entry={plan} /> : null}
+            </DetailSection>
+          </ScrollView>
+        </View>
+      </View>
+    </Modal>
+  );
+}

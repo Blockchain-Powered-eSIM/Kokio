@@ -4,12 +4,16 @@
   "high": true,
   "critical": true,
   "allowlist": [
-    // deepmerge, transitive dependency of jest (dev only)
+    // glob, transitive dependency of jest and babel-plugin-module-resolver (dev only)
     "GHSA-3g3m-2fjr-6pw4",
+    // glob, transitive dependency of jest (dev only), fixed only in a major version jest does not support yet
+    "GHSA-qxr8-q827-836c",
     // minimatch, transitive dependency of eslint and typescript-eslint (dev only)
     "GHSA-g3hv-75wg-m249",
-    // glob, transitive dependency of expo-pinned packages
-    // (shold be updated when expo migrates to non-vulnerable versions)
-    "GHSA-gcqx-w48m-w2h4"
+    // minimatch escape(), in jest, eslint, babel-plugin-module-resolver and @expo/fingerprint (dev and build only), fixed only in 11.x
+    "GHSA-c859-jr93-m5j4",
+    // glob ignore patterns skipped when the root path has braces. Only in jest's coverage tooling
+    // (babel-plugin-istanbul > test-exclude), which never runs: coverage is off. Fixed only in glob 14, which test-exclude does not use yet
+    "GHSA-c6wh-w8c3-cv3g"
   ]
 }

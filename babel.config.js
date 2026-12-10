@@ -8,17 +8,6 @@ module.exports = function (api) {
       ],
       "nativewind/babel",
     ],
-    plugins: [
-      ["@babel/plugin-syntax-import-assertions"],
-      [
-        "module-resolver",
-        {
-          alias: {
-            crypto: "react-native-quick-crypto",
-            stream: "stream-browserify",
-          },
-        },
-      ],
-    ],
+    plugins: [["@babel/plugin-syntax-import-assertions"]],
   };
 };
