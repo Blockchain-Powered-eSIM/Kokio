@@ -26,7 +26,7 @@ import { cardBorderStyle } from "@/components/ui/card";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 
 import DetailItem from "@/components/ui/detail-item";
-import type { Esim } from "@/components/ui/esim-item";
+import { allowanceDisplay, type Esim } from "@/components/ui/esim-item";
 import { parseCheckoutPlan } from "../checkout-plan";
 
 const PILL_ROW_HEIGHT = (Platform.OS === "ios" ? 16 : 40) - 44;
@@ -161,7 +161,7 @@ const ExpandableContent = ({
       {ESIM_EXTRA_DETAILS.map((item, index) => {
         const value = _get(eSimItem, item.key);
 
-        if (item.hideWhenNullish && (value === null || value === undefined)) {
+        if (item.hideWhenNullish && (value == null || (typeof value === "string" && value.trim() === ""))) {
           return null;
         }
 
@@ -329,21 +329,9 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
         value={_get(eSimItem, "validity")}
         suffix="Days"
       />
-      <DetailItem
-        iconName="cellular-outline"
-        value={eSimItem?.isUnlimited ? "Unlimited" : _get(eSimItem, "data")}
-        suffix={eSimItem?.isUnlimited ? "" : "GB"}
-      />
-      <DetailItem
-        iconName="call-outline"
-        value={_get(eSimItem, "voice")}
-        suffix="Mins"
-      />
-      <DetailItem
-        iconName="chatbox-outline"
-        value={_get(eSimItem, "sms")}
-        suffix="SMS"
-      />
+      <DetailItem iconName="cellular-outline" {...allowanceDisplay(eSimItem?.data, "GB", eSimItem?.isUnlimited)} />
+      <DetailItem iconName="call-outline" {...allowanceDisplay(eSimItem?.voice, "Mins")} />
+      <DetailItem iconName="chatbox-outline" {...allowanceDisplay(eSimItem?.sms, "SMS")} />
     </View>
   );
 

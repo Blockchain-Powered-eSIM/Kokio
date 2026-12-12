@@ -33,7 +33,8 @@ export function findSamePlan(plans: CataloguePlan[], bought: PurchasedPlan): Cat
         plan.serviceRegionName === bought.serviceRegionName &&
         plan.isUnlimited === bought.isUnlimited &&
         plan.validity === bought.validity &&
-        (plan.data ?? null) === (bought.data ?? null) &&
+        // Unlimited data was stored as null before -1 took its place, so it is matched on isUnlimited alone.
+        (plan.isUnlimited || (plan.data ?? null) === (bought.data ?? null)) &&
         (plan.sms ?? null) === (bought.sms ?? null) &&
         (plan.voice ?? null) === (bought.voice ?? null),
     )
