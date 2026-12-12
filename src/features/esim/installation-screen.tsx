@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useRef, useState, useCallback } from "react";
 import {
   Linking,
-  Platform,
   View,
   Text,
   StyleSheet,
@@ -26,6 +25,7 @@ import { logger } from "@/lib/logger";
 import { LockedCode } from "./components/locked-code";
 import { TextWithCopy } from "./components/text-with-copy";
 import { useCodeUnlock } from "./hooks/use-code-unlock";
+import { directInstallUrl } from "./esim-install";
 
 type TabType = "Direct" | "QR" | "Manual";
 
@@ -164,24 +164,19 @@ const styles = StyleSheet.create({
 const EsimInstallation = () => {
   const { isDark } = useTheme();
   const colors = useColors();
-  const { qrcode, appleInstallationUrl: rawAppleUrl, tab: rawTab } = useLocalSearchParams();
-  const appleInstallationUrl = Array.isArray(rawAppleUrl) ? rawAppleUrl[0] : (rawAppleUrl ?? "");
+  const { qrcode } = useLocalSearchParams();
   const router = useRouter();
   const rawQrData = Array.isArray(qrcode) ? _head(qrcode) : qrcode;
   const hasQrData = !!rawQrData;
   const qrData = rawQrData || "";
+  const installUrl = directInstallUrl(qrData);
 
   const qrDataSplit = _split(qrData, "$");
   const activationAddress = _get(qrDataSplit, [1]);
   const activationCode = _get(qrDataSplit, [2]);
-  const requestedTab: TabType | undefined = rawTab === "QR" ? "QR" : undefined;
-  const [activeTab, setActiveTab] = useState<TabType>(requestedTab ?? "Direct");
+  const [activeTab, setActiveTab] = useState<TabType>("Direct");
   // One unlock covers all three tabs.
   const { isUnlocked, unlock } = useCodeUnlock();
-
-  useEffect(() => {
-    if (requestedTab) setActiveTab(requestedTab);
-  }, [requestedTab]);
 
   if (!hasQrData) {
     return (
@@ -376,13 +371,13 @@ const EsimInstallation = () => {
     const handleDirectInstall = useCallback(async () => {
       if (!isUnlocked && !(await unlock())) return;
       try {
-        await Linking.openURL(appleInstallationUrl);
+        await Linking.openURL(installUrl);
       } catch (err) {
-        logger.error('ESIM_APPLE_INSTALL_FAILED', { err });
+        logger.error('ESIM_DIRECT_INSTALL_FAILED', { err });
       }
     }, []);
-  
-    const isEnabled = Platform.OS === "ios" && !!appleInstallationUrl;
+
+    const isEnabled = !!installUrl;
   
     return (
       <ScrollView style={styles.content}>
@@ -403,10 +398,10 @@ const EsimInstallation = () => {
             icon={isEnabled ? "download-outline" : undefined}
             disabled={!isEnabled}
             onPress={handleDirectInstall}
-            accessibilityLabel={isEnabled ? "Install eSIM on this iPhone" : "Direct installation (coming soon)"}
+            accessibilityLabel={isEnabled ? "Install eSIM on this phone" : "Direct installation not available"}
             style={styles.actionButton}
           >
-            {isEnabled ? "Install eSIM" : "Coming soon"}
+            {isEnabled ? "Install eSIM" : "Not available"}
           </Button>
         </View>
       </ScrollView>

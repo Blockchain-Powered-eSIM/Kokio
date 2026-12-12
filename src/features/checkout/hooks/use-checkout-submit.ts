@@ -387,10 +387,9 @@ export function useCheckoutSubmit({
     router.push({
       pathname: "/(tabs)/installation",
       params: {
-        orderId:              orderResponse?.orderId || "",
-        qrcode:               orderResponse?.installationDetails?.qrcode || "",
-        appleInstallationUrl: orderResponse?.installationDetails?.appleInstallationUrl || "",
-        iccid:                orderResponse?.iccid || "",
+        orderId: orderResponse?.orderId || "",
+        qrcode:  orderResponse?.installationDetails?.qrcode || "",
+        iccid:   orderResponse?.iccid || "",
       },
     });
   }, [orderResponse]);
