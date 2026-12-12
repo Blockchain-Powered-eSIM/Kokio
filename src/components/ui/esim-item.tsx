@@ -8,6 +8,16 @@ import { cardBorderStyle } from "@/components/ui/card";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
 import DetailItem from "./detail-item";
 
+/** The BFF sends -1 for an allowance with no limit: data, calls or SMS. */
+export const UNLIMITED_ALLOWANCE = -1;
+
+/** Value and unit to show for a plan allowance, with "Unlimited" in place of the -1 marker. */
+export function allowanceDisplay(value: number | null | undefined, unit: string, isUnlimited = false) {
+  return isUnlimited || value === UNLIMITED_ALLOWANCE
+    ? { value: "Unlimited", suffix: "" }
+    : { value, suffix: unit };
+}
+
 export interface Esim {
   catalogueId: string;
   actualSellingPrice: number;
@@ -182,21 +192,9 @@ const ESIMItem = ({
                   value={item.validity}
                   suffix="Days"
                 />
-                <DetailItem
-                  iconName="cellular-outline"
-                  value={item.isUnlimited ? "Unlimited" : item.data}
-                  suffix={item.isUnlimited ? "" : "GB"}
-                />
-                <DetailItem
-                  iconName="call-outline"
-                  value={item.voice}
-                  suffix="Mins"
-                />
-                <DetailItem
-                  iconName="chatbox-outline"
-                  value={item.sms}
-                  suffix="SMS"
-                />
+                <DetailItem iconName="cellular-outline" {...allowanceDisplay(item.data, "GB", item.isUnlimited)} />
+                <DetailItem iconName="call-outline" {...allowanceDisplay(item.voice, "Mins")} />
+                <DetailItem iconName="chatbox-outline" {...allowanceDisplay(item.sms, "SMS")} />
               </>
             )}
           </View>
