@@ -161,7 +161,7 @@ const ExpandableContent = ({
       {ESIM_EXTRA_DETAILS.map((item, index) => {
         const value = _get(eSimItem, item.key);
 
-        if (item.hideWhenNullish && (value === null || value === undefined)) {
+        if (item.hideWhenNullish && (value == null || (typeof value === "string" && value.trim() === ""))) {
           return null;
         }
 
