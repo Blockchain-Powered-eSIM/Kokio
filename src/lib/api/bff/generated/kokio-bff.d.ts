@@ -38,16 +38,14 @@ export interface paths {
         };
         /**
          * Readiness probe
-         * @description Returns 200 when the service is ready to handle traffic.
+         * @description Returns 200 when this instance can serve traffic, from in-memory state only.
+         *     It makes no network or database calls, so it is cheap to poll.
          *
-         *     Validates both MongoDB connections (app_data and app_secrets), performs
-         *     a required secrets prewarm, and probes the auth server liveness endpoint.
+         *     Returns 503 when the instance is in shutdown process, either MongoDB connection is not connected,
+         *     kv-queue is not ready, or the JWKS cache holds no keys.
+         *     kv-cache statem configuration source and the JWKS cache age are reported only.
          *
-         *     The auth server probe is a soft check. An unreachable auth server is
-         *     reported in the response but does not cause a 503. All other checks are
-         *     hard and failure returns 503 and removes this instance from rotation.
-         *
-         *     The service hosting platform uses this probe to gate incoming traffic.
+         *     Live dependency probes are in `GET /health/deep`.
          */
         get: operations["bffHealthReadiness"];
         put?: never;
@@ -69,20 +67,21 @@ export interface paths {
          * Deep health check
          * @description Performs a full dependency health check with latency measurements.
          *
-         *     Checks both MongoDB connections and their ping latency, required secrets
-         *     availability, auth server reachability, and the JWKS cache key count.
+         *     Checks both MongoDB connections and their ping latency, auth server reachability,
+         *     and the JWKS cache key count.
          *
-         *     **Hard checks** (503 on failure): both DB connections, both DB pings,
-         *     required secrets prewarm.
+         *     **Hard checks** (503 on failure): both DB connections, both DB pings, kv-queue ping.
          *
-         *     **Soft checks** (always reported, never cause 503): auth server
-         *     reachability, JWKS cache key count.
+         *     **Soft checks** (always reported, never cause 503): supported client versions,
+         *     auth server reachability, required secrerts count and configuration source,
+         *     JWKS cache key count and age, kv-cache ping.
          *
          *     **Caching:** Results are cached for 15 seconds. A cached failure is
          *     re-thrown without re-running checks until the TTL expires. When served
          *     from cache, the response `cached` field is `true` and `latencyMs` is `0`.
          *
-         *     This endpoint is used for detailed diagnostics.
+         *     This endpoint is used for detailed diagnostics and makes outbound network calls.
+         *     Hence the admin scheduler token is required.
          *     `GET /health/ready` should be used for traffic-routing decisions as it is lighter and not cached.
          */
         get: operations["bffHealthDeep"];
@@ -1039,7 +1038,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/admin/secrets/rotate": {
+    "/diagnostics/sentry-test": {
         parameters: {
             query?: never;
             header?: never;
@@ -1049,47 +1048,16 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Rotate secret
-         * @description Triggers an immediate rotation of a named rotatable secret.
+         * Send a Sentry test event
+         * @description Reports a test error to Sentry through the same path as a request error, so scrubbing can be
+         *     checked on the received event. The event carries only the route template, the method and the
+         *     allowlisted headers (`content-type`, `x-correlation-id`). No body, query string, cookie or other
+         *     header is sent.
          *
-         *     Fetches a new value from the upstream provider (e.g. vendor auth endpoint)
-         *     and persists it encrypted in the `app_secrets` database.
-         *     The new value is immediately active in the BFF runtime secrets cache.
-         *
-         *     **Access control:** Requires scheduler admin bearer token.
-         *     Not accessible to client applications.
-         *
-         *     **Idempotency:** Rotation is not idempotent — each call issues a new
-         *     credential request to the upstream provider and replaces the stored value.
-         *     Call only when rotation is actually required.
+         *     Returns the Sentry event ID to look the event up. Requires the diagnostics token, which is
+         *     separate from every admin token.
          */
-        post: operations["adminSecretsRotate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/admin/secrets/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get secret status
-         * @description Returns the current lifecycle status of a named secret from the `app_secrets` database.
-         *
-         *     Read-only — no side effects.
-         *     Safe to call at any frequency for monitoring and diagnostic purposes.
-         *
-         *     **Access control:** Requires scheduler admin bearer token.
-         *     Not accessible to client applications.
-         */
-        get: operations["adminSecretsStatus"];
-        put?: never;
-        post?: never;
+        post: operations["diagnosticsSentryTest"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1114,7 +1082,8 @@ export interface paths {
          *     May also be called manually by the backend team for an immediate out-of-schedule run.
          *
          *     **Concurrency:** Each job holds a distributed lock for the duration of its execution.
-         *     A call while the lock is held is a no-op and returns 200 with `executed: false`.
+         *     A call while the lock is held, or while the window's run is still marked running,
+         *     returns `409` `JOB_ALREADY_MARKED_RUNNING`.
          *     This is expected behaviour when the cron worker fires before a previous run has completed.
          *
          *     **Always returns 200** — the HTTP status reflects successful dispatch, not job completion.
@@ -1127,7 +1096,6 @@ export interface paths {
          *
          *     | Job | Window | Description |
          *     |-----|--------|-------------|
-         *     | `refresh_vendor1_bearer` | 12 hours | Rotates Vendor1 bearer token |
          *     | `refresh_catalogue` | 24 hours | Refreshes eSIM plan catalogue from all vendors |
          *     | `cleanup_abandoned_orders` | 24 hours | Voids Stripe invoices and marks stuck orders as `ABANDONED` |
          *     | `retry_vendor_fulfilment` | 3 minutes | Retries transient vendor failures (`VENDOR_RETRY_PENDING`) |
@@ -1136,8 +1104,8 @@ export interface paths {
          *     | `process_wallet_deployments` | 2 minutes | Executes wallet-deployment requests (factory/lazy route, resumable), backfills eSIM IDs, provisions the eSIM-wallet pool |
          *     | `record_lazy_wallet_history` | 15 minutes | Records pending lazy-wallet purchase history for `NOT_DEPLOYED` accounts into the lazy registry |
          *     | `reconcile_device_wallet_payments` | 30 minutes | Secondary confirmation for expired device-wallet payment sessions. Fulfils the order upon confirmation or marks `PAYMENT_FAILED`/`ABANDONED` |
-         *       | `reconcile_promotion_holds` | 24 hours | Releases promotion holds left on orders that ended `ABANDONED` or `PAYMENT_FAILED` |
-         *       | `release_referral_rewards` | 24 hours | Pays referral rewards for completed referee orders, and forfeits claims on orders that failed after payment |
+         *     | `reconcile_promotion_holds` | 24 hours | Releases promotion holds left on orders that ended `ABANDONED` or `PAYMENT_FAILED` |
+         *     | `release_referral_rewards` | 24 hours | Pays referral rewards for completed referee orders, and forfeits claims on orders that failed after payment |
          */
         post: operations["adminJobsRun"];
         delete?: never;
@@ -1806,11 +1774,13 @@ export interface components {
              *     | Code | Status | Meaning |
              *     |------|--------|---------|
              *     | `INTERNAL_SERVER_ERROR` | 500 | Unhandled server error |
-             *     | `INVALID_PAYLOAD` | 400 | Request body failed schema validation |
+             *     | `INVALID_PAYLOAD` | 400 | Request body is not valid JSON or failed schema validation |
+             *     | `PAYLOAD_TOO_LARGE` | 413 | Request body exceeds the size limit |
              *     | `REQUIRED_FIELD` | 400 | A required field is missing |
              *     | `INVALID_VALUE` | 400 | A field value failed format or enum validation |
              *     | `REQUIRED_HEADER_FIELD` | 400 | A required header is missing |
              *     | `NOT_FOUND` | 404 | Entity not found by the provided identifier |
+             *     | `SERVICE_OVERLOADED` | 503 | The instance is at its in-flight request cap; retry after `Retry-After` |
              *
              *     **Auth and DPoP errors**
              *
@@ -1859,16 +1829,11 @@ export interface components {
              *
              *     | Code | Status | Meaning |
              *     |------|--------|---------|
+             *     | `VENDOR1_TOKEN_REFRESH_FAILED` | 502 | The BFF could not obtain a Vendor1 access token |
              *     | `VENDOR_ORDER_FAILED` | 502 | Upstream vendor order API call failed |
              *     | `VENDOR_PLANS_FAILED` | 502 | Upstream vendor plans API call failed during catalogue refresh |
              *     | `VENDOR_GET_STATUS_FAILED` | 502 | Upstream vendor could not fetch the status of requested eSIM |
              *     | `VENDOR_GET_USAGE_FAILED` | 502 | Upstream vendor could not fetch the usage status of the requested eSIM |
-             *
-             *     **Admin errors**
-             *
-             *     | Code | Status | Meaning |
-             *     |------|--------|---------|
-             *     | `SECRET_ROTATION_FAILED` | 500 | Secret rotation process failed |
              *
              *     **Health errors**
              *
@@ -1876,7 +1841,6 @@ export interface components {
              *     |------|--------|---------|
              *     | `APP_DB_UNAVAILABLE` | 503 | Application MongoDB connection is not connected |
              *     | `SECRETS_DB_UNAVAILABLE` | 503 | Secrets MongoDB connection is not connected |
-             *     | `PREWARM_FAILED` | 503 | Required secrets prewarm failed on readiness check |
              *     | `PING_FAILED` | 503 | MongoDB admin ping command failed |
              *     | `JWKS_FETCH_FAILED` | 503 | BFF failed to fetch JWKS from the Auth Server |
              *     | `JWKS_INVALID_RESPONSE` | 502 | Auth Server returned a malformed JWKS response |
@@ -1918,72 +1882,83 @@ export interface components {
              * @example 2026-04-19T12:00:00.000Z
              */
             time: string;
+            /** @description Every check reads in-memory state, readiness makes no network or database calls. */
             checks: {
-                /** @description Application MongoDB (app_data) connection state. */
+                client: components["schemas"]["BFFClientVersions"];
+                /** @description Application DB connection state. Only `connected` returns 200. */
                 appDb: {
                     /**
-                     * @description Human-readable Mongoose connection state for the app_data database.
-                     *
-                     *     Only `connected` produces a 200 response. All other states produce
-                     *     a 503 with code `APP_DB_UNAVAILABLE`.
                      * @example connected
                      * @enum {string}
                      */
                     state: "connected" | "connecting" | "disconnecting" | "disconnected";
                 };
-                /** @description Secrets MongoDB (app_secrets) connection state. */
+                /** @description Secrets DB connection state. Only `connected` returns 200. */
                 secretsDb: {
                     /**
-                     * @description Human-readable Mongoose connection state for the app_secrets database.
-                     *
-                     *     Only `connected` produces a 200 response. All other states produce
-                     *     a 503 with code `SECRETS_DB_UNAVAILABLE`.
                      * @example connected
                      * @enum {string}
                      */
                     state: "connected" | "connecting" | "disconnecting" | "disconnected";
                 };
+                /** @description kv-queue connection state. Only `ready` returns 200. */
+                redisQueue: {
+                    /**
+                     * @example ready
+                     * @enum {string}
+                     */
+                    state: "connecting" | "ready" | "down" | "closed";
+                };
                 /**
-                 * @description Result of the required secrets prewarm.
-                 *
-                 *     The BFF preloads all secrets flagged as required in secretsConfig into the runtime cache on every
-                 *     readiness check to ensure they are available before handling requests.
+                 * @description kv-cache connection state. Reported only: while the cache is down, reads fall back to
+                 *     MongoDB, so this never causes a 503.
+                 */
+                redisCache: {
+                    /**
+                     * @example ready
+                     * @enum {string}
+                     */
+                    state: "connecting" | "ready" | "down" | "closed";
+                };
+                /**
+                 * @description Secrets flagged required in secretsConfig. Reported only: the server does not start
+                 *     until every required secret is loaded and valid.
                  */
                 requiredSecrets: {
                     /**
-                     * @description Number of required secrets successfully prewarmed.
-                     * @example 2
+                     * @description Number of required secrets.
+                     * @example 28
                      */
                     count: number;
+                    /**
+                     * @description Where the configuration was loaded from at boot: `aws` (Parameter Store) or `env`
+                     *     (process environment, SECRETS_SOURCE=env). An `env` instance in staging or
+                     *     production is a fallback and is also reported to Sentry.
+                     * @example aws
+                     * @enum {string|null}
+                     */
+                    source: "aws" | "env" | null;
                 };
                 /**
-                 * @description Auth server liveness probe result.
-                 *
-                 *     This is a soft check. An unreachable auth server is reported in the
-                 *     response but does not cause a 503. The BFF can still serve public
-                 *     endpoints and cached JWKS-validated requests if the auth server is
-                 *     temporarily unreachable.
+                 * @description Auth server dependency, read from the JWKS cache: access tokens are verified locally
+                 *     against the cached keys. No cached keys returns 503. The age is reported only.
                  */
                 authServer: {
                     /**
-                     * @description `reachable` — auth server responded with a 2XX status within
-                     *     the probe timeout (3 seconds).
-                     *
-                     *     `unreachable` — connection failed, timed out, or returned non-2XX.
-                     * @example reachable
-                     * @enum {string}
+                     * @description Number of auth server signing keys in the JWKS cache.
+                     * @example 1
                      */
-                    state: "reachable" | "unreachable";
+                    jwksKeyCount: number;
                     /**
-                     * @description Round-trip latency of the auth server probe in milliseconds.
-                     * @example 45
+                     * @description Milliseconds since the last successful JWKS fetch; null before the first.
+                     * @example 120000
                      */
-                    latencyMs: number;
+                    jwksAgeMs: number | null;
                 };
             };
             /**
              * @description Total time in milliseconds to complete all checks.
-             * @example 52
+             * @example 0
              */
             latencyMs: number;
         };
@@ -2001,6 +1976,7 @@ export interface components {
              */
             cached: boolean;
             checks: {
+                client: components["schemas"]["BFFClientVersions"];
                 /** @description Application MongoDB (app_data) connection state and ping latency. */
                 appDb: {
                     /**
@@ -2028,6 +2004,25 @@ export interface components {
                     pingMs: number;
                 };
                 /**
+                 * @description Secrets flagged required in secretsConfig. Reported only: the server does not start
+                 *     until every required secret is loaded and valid.
+                 */
+                requiredSecrets: {
+                    /**
+                     * @description Number of required secrets.
+                     * @example 28
+                     */
+                    count: number;
+                    /**
+                     * @description Where the configuration was loaded from at boot: `aws` (Parameter Store) or `env`
+                     *     (process environment, SECRETS_SOURCE=env). An `env` instance in staging or
+                     *     production is a fallback and is also reported to Sentry.
+                     * @example aws
+                     * @enum {string|null}
+                     */
+                    source: "aws" | "env" | null;
+                };
+                /**
                  * @description Auth server reachability check. Soft check — never causes a 503.
                  *     Reported for observability purposes only.
                  */
@@ -2046,6 +2041,23 @@ export interface components {
                      */
                     latencyMs: number;
                 };
+                /** @description kv-queue state and PING latency. A failed PING returns 503. */
+                redisQueue: {
+                    /** @enum {string} */
+                    state: "connecting" | "ready" | "down" | "closed";
+                    /** @example 1 */
+                    pingMs: number;
+                };
+                /** @description kv-cache state and PING latency. Reported only. */
+                redisCache: {
+                    /** @enum {string} */
+                    state: "connecting" | "ready" | "down" | "closed";
+                    /**
+                     * @description null when the cache is not ready or the PING failed.
+                     * @example 1
+                     */
+                    pingMs: number | null;
+                };
                 /**
                  * @description JWKS in-memory cache key count. Soft check — never causes a 503.
                  *     A count of 0 after startup indicates the JWKS prewarm failed or the
@@ -2059,6 +2071,11 @@ export interface components {
                      * @example 1
                      */
                     keyCount: number;
+                    /**
+                     * @description Milliseconds since the last successful JWKS fetch, null before the first.
+                     * @example 120000
+                     */
+                    ageMs?: number | null;
                 };
             };
             /**
@@ -2318,17 +2335,19 @@ export interface components {
              */
             planId: string;
             /**
-             * @description Data allowance in GB. `null` when `isUnlimited` is `true`.
+             * @description Data allowance in GB. `-1` when data is unlimited (`isUnlimited: true`).
              * @example 1
              */
             data?: number | null;
             /**
-             * @description SMS allowance. `null` when not applicable for this plan type.
+             * @description SMS allowance. `-1` when unlimited, `null` when the plan does not include SMS
+             *     (`planType: DATA`).
              * @example null
              */
             sms?: number | null;
             /**
-             * @description Voice allowance in minutes. `null` when not applicable for this plan type.
+             * @description Voice allowance in minutes. `-1` when unlimited, `null` when the plan does not include
+             *     calls (`planType: DATA`).
              * @example null
              */
             voice?: number | null;
@@ -2366,7 +2385,8 @@ export interface components {
             isTopupAvailable: boolean;
             /**
              * @description `true` if the vendor requires KYC verification for this plan.
-             *     All current plans have `isKycRequired: false` — Kokio does not collect PII.
+             *     Always `false`: plans that require KYC are excluded from the catalogue, as Kokio does
+             *     not collect PII.
              * @example false
              */
             isKycRequired: boolean;
@@ -2433,8 +2453,9 @@ export interface components {
              */
             planStatus: "ACTIVE" | "BACKUP";
             /**
-             * @description Optional description or additional information for the plan.
-             * @example null
+             * @description Additional information for the plan, such as the vendor's fair-use policy or a note
+             *     from Kokio's plan info rules. `null` when there is none.
+             * @example Lower speed rate of 1 Mbps after 3 GB usage per day.
              */
             info?: string | null;
             /**
@@ -2730,9 +2751,8 @@ export interface components {
         };
         InstallationDetails: {
             /**
-             * @description eSIM activation code extracted from the Apple installation URL.
-             *     Present this to the user in a QR code for manual scanning, or use
-             *     `appleInstallationUrl` for the one-tap iOS install flow.
+             * @description eSIM activation code. Present this to the user in a QR code for manual scanning, or use
+             *     `appleInstallationUrl` / `androidInstallationUrl` for the one-tap install flow.
              *
              *     Format: `LPA:1$<smdp-address>$<matching-id>`
              * @example LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE
@@ -2747,6 +2767,14 @@ export interface components {
              * @example https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE
              */
             appleInstallationUrl: string;
+            /**
+             * @description Deep link URL for one-tap eSIM installation on Android.
+             *     Open this URL on the user's Android device to trigger the system eSIM
+             *     installation prompt without requiring manual QR code scanning.
+             *     Absent on eSIMs purchased before vendors started returning it.
+             * @example https://esimsetup.android.com/esim_qrcode_provisioning?carddata=LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE
+             */
+            androidInstallationUrl?: string;
         };
         CreateOrderResponse: {
             /**
@@ -3348,19 +3376,20 @@ export interface components {
             purchaseDate: string;
             /**
              * @description Data allowance in GB, snapshotted from the catalogue plan at fulfilment time.
-             *     `null` for unlimited plans (`isUnlimited: true`).
+             *     `-1` for unlimited data (`isUnlimited: true`). Entries recorded before `-1` was
+             *     introduced carry `null` for unlimited data.
              * @example 1
              */
             data?: number | null;
             /**
              * @description SMS allowance, snapshotted from the catalogue plan at fulfilment time.
-             *     `null` when not applicable for this plan type.
+             *     `-1` when unlimited, `null` when not applicable for this plan type.
              * @example null
              */
             sms?: number | null;
             /**
              * @description Voice allowance in minutes, snapshotted from the catalogue plan at fulfilment time.
-             *     `null` when not applicable for this plan type.
+             *     `-1` when unlimited, `null` when not applicable for this plan type.
              * @example null
              */
             voice?: number | null;
@@ -3502,125 +3531,6 @@ export interface components {
                 reason: string | null;
             };
         };
-        SecretRotateRequest: {
-            /**
-             * @description Canonical secret name identifying which secret to rotate.
-             *
-             *     Must be a rotatable secret registered in the BFF secrets configuration.
-             *     Non-rotatable and unrecognised names are rejected with `INVALID_VALUE`.
-             *
-             *     Known rotatable secret names are internal — consult the BFF secrets
-             *     configuration (`src/configs/secretsConfig.js`) for the canonical name list.
-             * @example rotatable.ext.Vendor1.bearerToken
-             */
-            name: string;
-        };
-        SecretStatusResponse: {
-            /**
-             * @description `true` when the secret record was successfully retrieved and is in a healthy state.
-             *     Always `true` on a 200 response.
-             * @example true
-             */
-            ok: boolean;
-            /**
-             * @description Fully qualified canonical secret name as stored in the app_secrets database.
-             *
-             *     Naming convention: `<type>.<scope>.<vendor>.<identifier>`
-             *
-             *     - `rotatable.*` — secrets with a TTL that are rotated on a schedule.
-             *       These carry `expiresAt` and `secondsToExpiry` on the `current` entry
-             *       and a `graceUntil` timestamp on the `previous` entry.
-             *     - `static.*` — secrets that do not expire or rotate automatically.
-             *       These have `expiresAt: null`, `secondsToExpiry: null`, and
-             *       `previous: null`.
-             * @example rotatable.ext.Vendor1.bearerToken
-             */
-            name: string;
-            /** @description The currently active version of this secret. */
-            current: {
-                /**
-                 * Format: uuid
-                 * @description UUID v4 identifying this specific version of the secret.
-                 *     Changes on every rotation.
-                 *     Use this to confirm a rotation has taken effect.
-                 * @example bbc519b5-76ff-4811-8472-31dc999f0a38
-                 */
-                version: string;
-                /**
-                 * Format: date-time
-                 * @description ISO-8601 UTC timestamp of when this secret version was written to the database.
-                 * @example 2026-04-21T00:00:22.524Z
-                 */
-                createdAt: string;
-                /**
-                 * Format: date-time
-                 * @description ISO-8601 UTC timestamp of when this version became the active
-                 *     current secret.
-                 *     Slightly earlier than `createdAt`,
-                 *     reflects the start of the rotation transaction rather than the DB write completion time.
-                 * @example 2026-04-21T00:00:22.027Z
-                 */
-                activeFrom: string;
-                /**
-                 * Format: date-time
-                 * @description ISO-8601 UTC timestamp of when this secret version expires.
-                 *
-                 *     Non-null for `rotatable.*` secrets — the secret is considered stale
-                 *     after this timestamp and the BFF will reject requests using it.
-                 *
-                 *     `null` for `static.*` secrets — no expiry is enforced.
-                 * @example 2026-04-22T00:00:22.027Z
-                 */
-                expiresAt: string | null;
-                /**
-                 * @description Seconds remaining until this secret version expires, calculated at response time.
-                 *
-                 *     Non-null for `rotatable.*` secrets.
-                 *
-                 *     `null` for `static.*` secrets.
-                 * @example 47590
-                 */
-                secondsToExpiry: number | null;
-            };
-            /**
-             * @description The previous version of this secret, retained during the grace period
-             *     to allow in-flight requests using the old value to complete.
-             *
-             *     Non-null for `rotatable.*` secrets after at least one rotation.
-             *     `null` for `static.*` secrets (no rotation history) and for rotatable
-             *     secrets that have never been rotated (only bootstrapped).
-             */
-            previous: {
-                /**
-                 * Format: uuid
-                 * @description UUID v4 identifying this previous secret version.
-                 * @example 91b8f68f-4192-4b00-9b87-7d48ed856a5d
-                 */
-                version: string;
-                /**
-                 * Format: date-time
-                 * @description ISO-8601 UTC timestamp of when this version was written to the database.
-                 * @example 2026-04-20T16:00:22.829Z
-                 */
-                createdAt: string;
-                /**
-                 * Format: date-time
-                 * @description ISO-8601 UTC timestamp of when this version was the active current secret.
-                 * @example 2026-04-20T16:00:22.324Z
-                 */
-                activeFrom: string;
-                /**
-                 * Format: date-time
-                 * @description ISO-8601 UTC timestamp marking the end of the grace period for this previous version.
-                 *
-                 *     During the grace period the previous secret version remains valid
-                 *     alongside the new current version. After this timestamp the previous
-                 *     version is no longer accepted and can be safely purged.
-                 * @example 2026-04-21T00:15:22.027Z
-                 */
-                graceUntil: string;
-            } | null;
-        };
         RunJobRequest: {
             /**
              * @description Canonical job name identifying which job to run.
@@ -3630,7 +3540,6 @@ export interface components {
              *
              *     | Job name | Window | Description |
              *     |----------|--------|-------------|
-             *     | `refresh_vendor1_bearer` | 12 hours | Rotates the Vendor1 bearer token via the vendor auth endpoint and persists the new value in the secrets store |
              *     | `refresh_catalogue` | 24 hours | Fetches the latest plan catalogue from all configured vendors, upserts plan documents, and runs the compression pass |
              *     | `cleanup_abandoned_orders` | 24 hours | Voids/deletes Stripe invoices and marks orders stuck in `CREATED` or `PAYMENT_PENDING` beyond the 24-hour TTL as `ABANDONED`. `DEVICE_WALLET` orders at `PAYMENT_PENDING` are excluded. Deletes `ABANDONED` orders older than 30 days |
              *     | `retry_vendor_fulfilment` | 3 minutes | Retries orders at `VENDOR_RETRY_PENDING` (transient vendor failures). Max 2 retries before `VENDOR_FAILED` |
@@ -3644,7 +3553,7 @@ export interface components {
              * @example refresh_catalogue
              * @enum {string}
              */
-            job: "refresh_vendor1_bearer" | "refresh_catalogue" | "cleanup_abandoned_orders" | "retry_vendor_fulfilment" | "retry_onchain_recording" | "sync_esim_status" | "process_wallet_deployments" | "record_lazy_wallet_history" | "reconcile_device_wallet_payments" | "reconcile_promotion_holds" | "release_referral_rewards";
+            job: "refresh_catalogue" | "cleanup_abandoned_orders" | "retry_vendor_fulfilment" | "retry_onchain_recording" | "sync_esim_status" | "process_wallet_deployments" | "record_lazy_wallet_history" | "reconcile_device_wallet_payments" | "reconcile_promotion_holds" | "release_referral_rewards";
         };
         /**
          * @description Job execution result. Shape varies by job type.
@@ -3669,7 +3578,6 @@ export interface components {
              *
              *     - `refresh_catalogue`: contains `vendorRefreshResults` array
              *       (same shape as `POST /catalogue/refresh` response data).
-             *     - `refresh_vendor1_bearer`: minimal acknowledgement object.
              *     - `cleanup_abandoned_orders`: contains count of orders updated.
              *
              *     `null` when `executed` is `false`.
@@ -4022,6 +3930,23 @@ export interface components {
              */
             replayed: boolean;
         };
+        BFFPlatformClientVersions: {
+            /**
+             * @description Oldest app version the service supports on this platform.
+             * @example 1.3.0
+             */
+            minimumClientVersion: string;
+            /**
+             * @description Latest app version released on this platform.
+             * @example 2.1.0
+             */
+            latestClientVersion: string;
+        };
+        /** @description Minimum supported and latest app versions per platform. Reported only, never causes a 503. */
+        BFFClientVersions: {
+            ios: components["schemas"]["BFFPlatformClientVersions"];
+            android: components["schemas"]["BFFPlatformClientVersions"];
+        };
         CampaignUsageBucket: {
             /** @example 12 */
             count: number;
@@ -4158,6 +4083,7 @@ export interface components {
         };
         /**
          * @description Admin bearer token is missing or invalid.
+         *     While the token is being rotated, its previous value (`<NAME>_PREVIOUS`) is accepted as well.
          *
          *     | Code | Meaning |
          *     |------|---------|
@@ -4191,6 +4117,58 @@ export interface components {
                  *       "code": "INTERNAL_SERVER_ERROR",
                  *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
                  *       "message": "Something went wrong. Please try again later"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description The instance is serving as many requests as it accepts at once.
+         *     Retry after the `Retry-After` interval.
+         *
+         *     | Code | Meaning |
+         *     |------|---------|
+         *     | `SERVICE_OVERLOADED` | The instance is at its in-flight request cap |
+         */
+        ServiceOverloadedError: {
+            headers: {
+                /**
+                 * @description Seconds until the client may retry.
+                 * @example 5
+                 */
+                "Retry-After"?: number;
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "success": false,
+                 *       "code": "SERVICE_OVERLOADED",
+                 *       "correlationId": null,
+                 *       "message": "Service is busy. Please try again shortly"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description The request body is larger than the limit for this path.
+         *
+         *     | Code | Meaning |
+         *     |------|---------|
+         *     | `PAYLOAD_TOO_LARGE` | The body exceeds 100 kb (1 MB on `/webhooks/*`) |
+         */
+        PayloadTooLargeError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "success": false,
+                 *       "code": "PAYLOAD_TOO_LARGE",
+                 *       "correlationId": null,
+                 *       "message": "The request payload is too large"
                  *     }
                  */
                 "application/json": components["schemas"]["ErrorResponse"];
@@ -4332,21 +4310,38 @@ export interface operations {
                      *       "data": {
                      *         "time": "2026-04-19T12:00:00.000Z",
                      *         "checks": {
+                     *           "client": {
+                     *             "ios": {
+                     *               "minimumClientVersion": "1.3.0",
+                     *               "latestClientVersion": "2.1.0"
+                     *             },
+                     *             "android": {
+                     *               "minimumClientVersion": "1.6.0",
+                     *               "latestClientVersion": "2.1.0"
+                     *             }
+                     *           },
                      *           "appDb": {
                      *             "state": "connected"
                      *           },
                      *           "secretsDb": {
                      *             "state": "connected"
                      *           },
+                     *           "redisQueue": {
+                     *             "state": "ready"
+                     *           },
+                     *           "redisCache": {
+                     *             "state": "ready"
+                     *           },
                      *           "requiredSecrets": {
-                     *             "count": 2
+                     *             "count": 28,
+                     *             "source": "aws"
                      *           },
                      *           "authServer": {
-                     *             "state": "reachable",
-                     *             "latencyMs": 45
+                     *             "jwksKeyCount": 1,
+                     *             "jwksAgeMs": 120000
                      *           }
                      *         },
-                     *         "latencyMs": 52
+                     *         "latencyMs": 0
                      *       }
                      *     }
                      */
@@ -4360,9 +4355,11 @@ export interface operations {
              *
              *     | Code | Meaning |
              *     |------|---------|
+             *     | `SHUTTING_DOWN` | The instance received a shutdown signal and is draining |
              *     | `APP_DB_UNAVAILABLE` | Application MongoDB is not in a connected state |
              *     | `SECRETS_DB_UNAVAILABLE` | Secrets MongoDB is not in a connected state |
-             *     | `PREWARM_FAILED` | Required secrets prewarm failed |
+             *     | `REDIS_QUEUE_UNAVAILABLE` | kv-queue is not ready |
+             *     | `JWKS_CACHE_EMPTY` | No auth server signing keys are cached |
              */
             503: {
                 headers: {
@@ -4398,6 +4395,16 @@ export interface operations {
                      *         "time": "2026-04-19T12:00:00.000Z",
                      *         "cached": false,
                      *         "checks": {
+                     *           "client": {
+                     *             "ios": {
+                     *               "minimumClientVersion": "1.3.0",
+                     *               "latestClientVersion": "2.1.0"
+                     *             },
+                     *             "android": {
+                     *               "minimumClientVersion": "1.6.0",
+                     *               "latestClientVersion": "2.1.0"
+                     *             }
+                     *           },
                      *           "appDb": {
                      *             "state": "connected",
                      *             "pingMs": 3
@@ -4406,12 +4413,25 @@ export interface operations {
                      *             "state": "connected",
                      *             "pingMs": 4
                      *           },
+                     *           "redisQueue": {
+                     *             "state": "ready",
+                     *             "pingMs": 1
+                     *           },
+                     *           "redisCache": {
+                     *             "state": "ready",
+                     *             "pingMs": 1
+                     *           },
+                     *           "requiredSecrets": {
+                     *             "count": 28,
+                     *             "source": "aws"
+                     *           },
                      *           "authServer": {
                      *             "state": "reachable",
                      *             "latencyMs": 42
                      *           },
                      *           "jwksCache": {
-                     *             "keyCount": 1
+                     *             "keyCount": 1,
+                     *             "ageMs": 120000
                      *           }
                      *         },
                      *         "latencyMs": 51
@@ -4423,6 +4443,7 @@ export interface operations {
                     };
                 };
             };
+            401: components["responses"]["AdminTokenError"];
             /**
              * @description One or more hard dependency checks failed.
              *
@@ -4431,7 +4452,7 @@ export interface operations {
              *     | `APP_DB_UNAVAILABLE` | Application MongoDB is not in a connected state |
              *     | `SECRETS_DB_UNAVAILABLE` | Secrets MongoDB is not in a connected state |
              *     | `PING_FAILED` | MongoDB admin ping failed on one or both connections |
-             *     | `PREWARM_FAILED` | Required secrets prewarm failed |
+             *     | `REDIS_PING_FAILED` | kv-queue ping failed or timed out |
              *
              *     A 503 response may itself be served from the 15-second cache if a
              *     previous live check failed within the TTL window.
@@ -5796,14 +5817,21 @@ export interface operations {
                 };
             };
             /**
-             * @description Order creation failed due to a transient error.
+             * @description Order creation failed due to a transient error, or the instance is at its order
+             *     creation cap. `SERVICE_OVERLOADED` responses carry `Retry-After`.
              *
              *     | Code | Meaning |
              *     |------|---------|
              *     | `DEVICE_WALLET_QUOTE_FAILED` | Quote generation failed for the payment session. |
+             *     | `SERVICE_OVERLOADED` | The instance is serving its maximum of 25 concurrent order creations |
              */
             503: {
                 headers: {
+                    /**
+                     * @description Seconds until the client may retry. Sent with `SERVICE_OVERLOADED`.
+                     * @example 5
+                     */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
@@ -6649,7 +6677,8 @@ export interface operations {
                      *         "activationStatus": "INSTALLED",
                      *         "installationDetails": {
                      *           "qrcode": "LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE",
-                     *           "appleInstallationUrl": "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE"
+                     *           "appleInstallationUrl": "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE",
+                     *           "androidInstallationUrl": "https://esimsetup.android.com/esim_qrcode_provisioning?carddata=LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE"
                      *         },
                      *         "eSIMUniqueIdentifier": "c3a1b2d4-e5f6-7890-abcd-ef1234567890",
                      *         "createdAt": "2026-04-15T12:30:00.000Z",
@@ -7053,7 +7082,8 @@ export interface operations {
                      *         "activationStatus": "INSTALLED",
                      *         "installationDetails": {
                      *           "qrcode": "LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE",
-                     *           "appleInstallationUrl": "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE"
+                     *           "appleInstallationUrl": "https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE",
+                     *           "androidInstallationUrl": "https://esimsetup.android.com/esim_qrcode_provisioning?carddata=LPA:1$rsp.truphone.com$QR-G-5C-12345-ABCDE"
                      *         },
                      *         "eSIMUniqueIdentifier": "c3a1b2d4-e5f6-7890-abcd-ef1234567890",
                      *         "createdAt": "2026-04-15T12:30:00.000Z",
@@ -7219,7 +7249,7 @@ export interface operations {
             500: components["responses"]["InternalServerError"];
         };
     };
-    adminSecretsRotate: {
+    diagnosticsSentryTest: {
         parameters: {
             query?: never;
             header: {
@@ -7237,18 +7267,9 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                /**
-                 * @example {
-                 *       "name": "rotatable.ext.Vendor1.bearerToken"
-                 *     }
-                 */
-                "application/json": components["schemas"]["SecretRotateRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
-            /** @description Secret rotated successfully. */
+            /** @description Test event queued for sending. */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -7260,56 +7281,24 @@ export interface operations {
                      *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
                      *       "message": "Success",
                      *       "data": {
-                     *         "name": "rotatable.ext.Vendor1.bearerToken",
-                     *         "rotatedAt": "2026-04-19T12:00:00.000Z"
+                     *         "eventId": "4f2c1e0b9a8d47c6b5e3f1a2d9c8b7e6"
                      *       }
                      *     }
                      */
                     "application/json": components["schemas"]["SuccessResponse"] & {
-                        /**
-                         * @description Rotation result. Shape varies by secret type.
-                         *     Consult the BFF secrets rotation service for the
-                         *     full shape per secret name.
-                         */
-                        data?: Record<string, never>;
+                        data?: {
+                            /**
+                             * @description Sentry event ID.
+                             * @example 4f2c1e0b9a8d47c6b5e3f1a2d9c8b7e6
+                             */
+                            eventId: string;
+                        };
                     };
                 };
             };
-            /**
-             * @description Request validation failed.
-             *
-             *     | Code | Meaning |
-             *     |------|---------|
-             *     | `INVALID_PAYLOAD` | Request body is missing or malformed |
-             *     | `REQUIRED_FIELD` | `name` field is missing |
-             *     | `INVALID_VALUE` | The provided secret name is not a known rotatable secret |
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "code": "INVALID_VALUE",
-                     *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-                     *       "message": "name is invalid"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
             401: components["responses"]["AdminTokenError"];
-            /**
-             * @description Rotation failed or unhandled internal server error.
-             *
-             *     | Code | Meaning |
-             *     |------|---------|
-             *     | `SECRET_ROTATION_FAILED` | The rotation process failed — upstream provider error or persistence failure |
-             *     | `INTERNAL_SERVER_ERROR` | Unhandled internal server error |
-             */
-            500: {
+            /** @description Error reporting is not running. */
+            503: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7317,82 +7306,14 @@ export interface operations {
                     /**
                      * @example {
                      *       "success": false,
-                     *       "code": "SECRET_ROTATION_FAILED",
+                     *       "code": "SERVICE_UNAVAILABLE",
                      *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-                     *       "message": "Secret rotation process failed."
+                     *       "message": "Service temporarily unavailable. Please try again later"
                      *     }
                      */
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
-        };
-    };
-    adminSecretsStatus: {
-        parameters: {
-            query: {
-                /**
-                 * @description Canonical secret name to retrieve status for.
-                 *
-                 *     Must be a known secret name registered in the BFF secrets configuration.
-                 *     Unrecognised names are rejected with `INVALID_VALUE`.
-                 * @example rotatable.ext.Vendor1.bearerToken
-                 */
-                name: string;
-            };
-            header: {
-                /**
-                 * @description Client-generated request correlation identifier.
-                 *
-                 *     Propagated through all log entries produced during the handling of an individual request.
-                 *     Echoed back in the `correlationId` field of the response envelope.
-                 *
-                 *     Use a UUID v4 per request.
-                 * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
-                 */
-                "x-correlation-id": components["parameters"]["CorrelationId"];
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Secret status returned successfully. */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SuccessResponse"] & {
-                        data?: components["schemas"]["SecretStatusResponse"];
-                    };
-                };
-            };
-            /**
-             * @description Query parameter validation failed.
-             *
-             *     | Code | Meaning |
-             *     |------|---------|
-             *     | `REQUIRED_FIELD` | `name` query parameter is missing |
-             *     | `INVALID_VALUE` | The provided secret name is not a known secret |
-             */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    /**
-                     * @example {
-                     *       "success": false,
-                     *       "code": "INVALID_VALUE",
-                     *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
-                     *       "message": "name is invalid"
-                     *     }
-                     */
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            401: components["responses"]["AdminTokenError"];
-            500: components["responses"]["InternalServerError"];
         };
     };
     adminJobsRun: {
@@ -7456,6 +7377,29 @@ export interface operations {
                 };
             };
             401: components["responses"]["AdminTokenError"];
+            /**
+             * @description The job is already running for the current window.
+             *
+             *     | Code | Meaning |
+             *     |------|---------|
+             *     | `JOB_ALREADY_MARKED_RUNNING` | The job's lock is held, or its run for this window is still running |
+             */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "code": "JOB_ALREADY_MARKED_RUNNING",
+                     *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                     *       "message": "Job job:sync_esim_status:2026-11-28T04:00:00.000Z is already marked as running"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
             500: components["responses"]["InternalServerError"];
         };
     };

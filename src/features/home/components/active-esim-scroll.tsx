@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, FlatList, StyleSheet, Platform, Linking } from "react-native";
+import { View, Text, FlatList, StyleSheet, Linking } from "react-native";
 import { router } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import _isEmpty from "lodash/isEmpty";
@@ -16,7 +16,7 @@ import ESIMItem from "@/components/ui/esim-item";
 import EsimLabelEditor from "@/features/esim/components/esim-label-editor";
 import type { ESimDocument, ESimUsage } from "@/lib/api/bff/esim";
 import { esimDocToDisplayItem, lastPurchaseTime, remainingData, selectHomeEsims } from "@/features/esim/esim-display";
-import { appleInstallUrl, buildLpa, openInstallation } from "@/features/esim/esim-install";
+import { buildLpa, directInstallUrl, openInstallation } from "@/features/esim/esim-install";
 import { UsageBar } from "@/features/esim/components/usage-bar";
 import { logger } from "@/lib/logger";
 import { confirmUser } from "@/lib/auth/confirm-user";
@@ -102,12 +102,13 @@ const HomeEsimCard = ({
 
   const isInstalled = doc.activationStatus === "INSTALLED";
   const lpa = buildLpa(doc);
+  const installUrl = lpa ? directInstallUrl(lpa) : "";
   const remaining = remainingData(doc, { usage, isLoading: usageLoading, isError: usageIsError });
 
   const handleQuickInstall = async () => {
-    if (!lpa || !(await confirmUser())) return;
+    if (!installUrl || !(await confirmUser())) return;
     try {
-      await Linking.openURL(appleInstallUrl(lpa));
+      await Linking.openURL(installUrl);
     } catch (err) {
       logger.error("ESIM_QUICK_INSTALL_FAILED", { err });
     }
@@ -146,7 +147,7 @@ const HomeEsimCard = ({
     </View>
   ) : !lpa ? null : (
     <View style={homeStyles.cardFooter}>
-      {Platform.OS === "ios" ? (
+      {installUrl ? (
         <Button size="medium" onCard icon="download-outline" onPress={handleQuickInstall} accessibilityLabel="Quick install this eSIM">
           Quick install
         </Button>

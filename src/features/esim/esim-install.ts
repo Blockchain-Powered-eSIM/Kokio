@@ -13,23 +13,20 @@ export function buildLpa(doc: ESimDocument): string | null {
   return doc.installationDetails?.qrcode ?? null;
 }
 
-/** Apple's link that installs an eSIM directly. */
-export function appleInstallUrl(lpa: string): string {
-  return `https://esimsetup.apple.com/esim_qrcode_provisioning?carddata=${lpa}`;
+/**
+ * The system link that installs an eSIM in one tap: Apple's on iOS, Google's on Android.
+ * Empty when the code lacks its SM-DP+ address or matching ID.
+ */
+export function directInstallUrl(lpa: string): string {
+  const [, address, matchingId] = lpa.split("$");
+  if (!address || !matchingId) return "";
+  const host = Platform.OS === "ios" ? "esimsetup.apple.com" : "esimsetup.android.com";
+  return `https://${host}/esim_qrcode_provisioning?carddata=${lpa}`;
 }
 
 export function openInstallation(lpa: string): void {
-  const parts = lpa.split("$");
-  const appleInstallationUrl = parts[1] && parts[2] ? appleInstallUrl(lpa) : "";
   router.push({
     pathname: "/(tabs)/installation",
-    params: {
-      qrcode: lpa,
-      appleInstallationUrl,
-      iccid: "",
-      orderId: "",
-      // Android has no direct install, so land on the QR tab.
-      ...(Platform.OS === "android" ? { tab: "QR" } : {}),
-    },
+    params: { qrcode: lpa, iccid: "", orderId: "" },
   });
 }

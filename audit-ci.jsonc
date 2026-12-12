@@ -14,6 +14,11 @@
     "GHSA-c859-jr93-m5j4",
     // glob ignore patterns skipped when the root path has braces. Only in jest's coverage tooling
     // (babel-plugin-istanbul > test-exclude), which never runs: coverage is off. Fixed only in glob 14, which test-exclude does not use yet
-    "GHSA-c6wh-w8c3-cv3g"
+    "GHSA-c6wh-w8c3-cv3g",
+    // css-what, under react-native-svg > css-select, which never reaches the app: Metro points react-native-svg/css
+    // at a shim. Fixed only in css-what 8.1, which css-select 5 does not accept
+    "GHSA-2xp8-p559-r942",
+    "GHSA-4x64-245j-54h4",
+    "GHSA-9j36-46c5-8qff"
   ]
 }

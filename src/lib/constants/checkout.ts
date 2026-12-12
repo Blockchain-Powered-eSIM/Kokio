@@ -79,7 +79,6 @@ export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
     isFlexColumn: true,
     dataContainerStyles: { marginLeft: 22 },
   },
-  // NOTE: Not currently consumed
   {
     iconName: "information-outline",
     key: "info",

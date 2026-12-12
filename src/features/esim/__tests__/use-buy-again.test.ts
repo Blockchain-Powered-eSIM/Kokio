@@ -29,6 +29,11 @@ describe('findSamePlan', () => {
     expect(findSamePlan([equal], { ...bought, planId: 'uae-1gb-topup' })).toBe(equal);
   });
 
+  it('matches unlimited data saved as null to the -1 the catalogue now sends', () => {
+    const unlimited = sold({ planId: 'other', isUnlimited: true, data: -1 });
+    expect(findSamePlan([unlimited], { ...bought, isUnlimited: true, data: null })).toBe(unlimited);
+  });
+
   it.each<Partial<CataloguePlan>>([
     { data: 2 }, { validity: 30 }, { isUnlimited: true }, { serviceRegionName: 'Oman' }, { sms: 10 },
     { voice: 10 }, { coverageType: 'REGIONAL' },
