@@ -1,0 +1,112 @@
+import { Passkey } from 'react-native-passkey';
+import { kokioAuthClient, type DpopProofBuilder } from './kokio-auth-client';
+import { buildDpopProof } from './dpop-proof';
+import { parseIdToken } from './token-store';
+import { AuthError } from './errors';
+import { useAuthStore } from './auth-store';
+import { tagAuthChallenge } from './challenge-tag';
+import { toAllowCredentials } from './passkey-allow-credentials';
+import { PASSKEY_CONFIG } from '@/lib/constants/auth';
+import { logger } from '@/lib/logger';
+
+type ApiBody<T> = { success?: boolean; code?: string; message?: string; data?: T };
+
+function assertData<T>(raw: unknown, fallbackCode: string): T {
+  const body = raw as ApiBody<T>;
+  if (!body.data) throw new AuthError(body.code ?? fallbackCode, undefined, body.message);
+  return body.data;
+}
+
+// Flow: stepup/begin → Passkey.get → stepup/complete → swap AT (RT unchanged)
+//
+// The server spec guarantees no new refresh_token is issued. We pass the
+// current RT only so the server can verify DPoP key continuity (cnf.jkt).
+//
+// authProvider calls this function, then calls resolveStepUp() on success or
+// rejectStepUp(new StepUpCancelledError()) on user cancel (see lib/api/http-client.ts).
+
+export async function performStepUp(): Promise<void> {
+  logger.debug('[STEPUP] Stepup started');
+
+  const current = useAuthStore.getState().tokens;
+  if (!current) {
+    logger.error('STEP_UP_FAILED', { reason: 'NO_TOKENS' });
+    throw new AuthError('STEP_UP_CANCELLED');
+  }
+
+  try {
+    // 1. Fetch WebAuthn options from the server. No body needed.
+    const opts = assertData<{
+      challenge:        string;
+      timeout:          number;
+      rpId:             string;
+      allowCredentials: { id: string; type: 'public-key'; transports?: string[] }[];
+      userVerification: 'required';
+    }>(
+      await kokioAuthClient.stepUpBegin(),
+      'STEP_UP_FAILED',
+    );
+
+    // 2. Native biometric prompt. Throws on user cancellation or timeout.
+    const assertion = await Passkey.get({
+      challenge:        tagAuthChallenge(opts.challenge),
+      rpId:             PASSKEY_CONFIG.RP_ID,
+      timeout:          opts.timeout,
+      allowCredentials: toAllowCredentials(opts.allowCredentials),
+      userVerification: opts.userVerification,
+    });
+
+    // 3. Complete the ceremony; DPoP nonce retry is handled inside kokioAuthClient.
+    // authFetch supplies htu from the actual request URL. Do not hardcode it here.
+    const buildProof: DpopProofBuilder = (nonce, htu) => {
+      logger.debug('[STEPUP] buildProof', { htu, nonce: !!nonce });
+      return buildDpopProof({ htu: htu!, htm: 'POST', nonce });
+    };
+
+    const resp = assertData<{
+      access_token: string;
+      token_type:   'DPoP';
+      expires_in:   number;
+      id_token:     string;
+    }>(
+      await kokioAuthClient.stepUpComplete(
+        {
+          assertionResponse: {
+            id:      assertion.id,
+            rawId:   assertion.rawId ?? assertion.id,
+            response: {
+              clientDataJSON:    assertion.response.clientDataJSON,
+              authenticatorData: assertion.response.authenticatorData,
+              signature:         assertion.response.signature,
+              userHandle:        assertion.response.userHandle ?? null,
+            },
+            type:                   'public-key',
+            clientExtensionResults: {},
+          },
+          refresh_token: current.refresh_token,
+        },
+        buildProof,
+      ),
+      'STEP_UP_FAILED',
+    );
+
+    // 4. Swap only the AT. The RT is kept on purpose: the server spec states
+    //    "No new refresh token is issued" for a step-up grant.
+    // Read the latest store state here (not the pre-biometric snapshot) so that
+    // a background refresh that ran during the prompt doesn't get its RT overwritten.
+    const { auth_time } = parseIdToken(resp.id_token);
+    const latest = useAuthStore.getState().tokens ?? current;
+    await useAuthStore.getState().setTokens({
+      ...latest,
+      access_token: resp.access_token,
+      id_token:     resp.id_token,
+      expires_at:   Date.now() + resp.expires_in * 1_000,
+      ...(auth_time !== undefined && { auth_time }),
+    });
+
+    logger.debug('[STEPUP] Completed', { auth_time });
+  } catch (err) {
+    logger.error('STEP_UP_FAILED', { error: err instanceof Error ? err.message : String(err) });
+    throw err;
+  }
+}
