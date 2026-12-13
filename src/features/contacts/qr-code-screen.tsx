@@ -1,0 +1,182 @@
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View, Linking, StatusBar } from 'react-native';
+import { KokioLoader } from '@/components/kokio-loader';
+import { useThemedStyles } from "@/hooks/use-themed-styles";
+import type { Palette } from "@/theme/colors";
+import { logger } from '@/lib/logger';
+import { CameraPermissionPopup } from './components/camera-permission-popup';
+
+const createStyles = (colors: Palette) => StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.background,
+  },
+  overlay: {
+    flex: 1,
+  },
+  overlayTop: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+  },
+  horizontalContainer: {
+    flexDirection: 'row',
+    height: 250,
+  },
+  overlaySide: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+  },
+  scanArea: {
+    width: 250,
+    height: 250,
+    position: 'relative',
+  },
+  overlayBottom: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+  },
+  cornerTopLeft: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: 30,
+    height: 30,
+    borderTopWidth: 3,
+    borderLeftWidth: 3,
+    borderColor: colors.text,
+  },
+  cornerTopRight: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: 30,
+    height: 30,
+    borderTopWidth: 3,
+    borderRightWidth: 3,
+    borderColor: colors.text,
+  },
+  cornerBottomLeft: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    width: 30,
+    height: 30,
+    borderBottomWidth: 3,
+    borderLeftWidth: 3,
+    borderColor: colors.text,
+  },
+  cornerBottomRight: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    width: 30,
+    height: 30,
+    borderBottomWidth: 3,
+    borderRightWidth: 3,
+    borderColor: colors.text,
+  },
+  instructionContainer: {
+    position: 'absolute',
+    bottom: 100,
+    left: 0,
+    right: 0,
+    alignItems: 'center',
+  },
+  instructionText: {
+    color: 'white',
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
+    backgroundColor: colors.overlayDark,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+  },
+});
+
+export default function QrCodeScreen() {
+  const styles = useThemedStyles(createStyles);
+  const [permission, requestPermission] = useCameraPermissions();
+  const permanentlyDenied =
+    !!permission && !permission.granted && permission.canAskAgain === false;
+  const [scanned, setScanned] = useState(false);
+  const {isEdit,id,returnTo} = useLocalSearchParams();
+
+  const handleBarCodeScanned = ({ data }:{data:string}) => {
+    if (scanned) return;
+
+    setScanned(true);
+    logger.debug('WALLET_ADDRESS_SCANNED', { data });
+
+    if(returnTo === "send"){
+      router.replace({
+        pathname: '/(tabs)/(wallet)/(contacts)/send-to-contact',
+        params: { scannedAddress: data }
+      });
+    }else if(isEdit === "true"){
+      router.replace({
+        pathname: '/(tabs)/(wallet)/(contacts)/edit-contact',
+        params: { walletAddress: data,id:id }
+      });
+    }else{
+      router.replace({
+        pathname: '/(tabs)/(wallet)/(contacts)/add-contact',
+        params: { walletAddress: data }
+      });
+    }
+  };
+
+  if (!permission) {
+    return (
+      <View style={[styles.container, { alignItems: 'center', justifyContent: 'center' }]}>
+        <KokioLoader />
+      </View>
+    );
+  }
+
+  if (!permission.granted) {
+    return (
+      <View style={styles.container}>
+        <CameraPermissionPopup
+          permanentlyDenied={permanentlyDenied}
+          onRequest={requestPermission}
+          onOpenSettings={() => Linking.openSettings()}
+          onCancel={() => router.back()}
+        />
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.container}>
+      <StatusBar hidden />
+      <CameraView
+        style={StyleSheet.absoluteFill}
+        facing='back'
+        onBarcodeScanned={handleBarCodeScanned}
+      >
+        {/* QR code scan overlay */}
+        <View style={styles.overlay}>
+          {/* Semi-transparent backgrounds */}
+          <View style={styles.overlayTop} />
+          <View style={styles.horizontalContainer}>
+            <View style={styles.overlaySide} />
+
+            {/* Scan area with frame */}
+            <View style={styles.scanArea}>
+              <View style={styles.cornerTopLeft} />
+              <View style={styles.cornerTopRight} />
+              <View style={styles.cornerBottomLeft} />
+              <View style={styles.cornerBottomRight} />
+            </View>
+
+            <View style={styles.overlaySide} />
+          </View>
+          <View style={styles.overlayBottom} />
+        </View>
+      </CameraView>
+    </View>
+  );
+}

@@ -12,3 +12,6 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# Stripe's Google Wallet card push needs an optional package Kokio does not use
+-dontwarn com.stripe.android.pushProvisioning.**

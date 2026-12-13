@@ -30,7 +30,7 @@
 - [ ] Affected auth flow verified (passkey register / login / step-up)
 
 **Native changes** *(if applicable)*
-- [ ] Requires native rebuild — reviewer and CI are aware
+- [ ] Requires native rebuild, and reviewer and CI are aware
 - [ ] `ios/` and `android/` changes are intentional
 - [ ] Podfile.lock updated and committed
 

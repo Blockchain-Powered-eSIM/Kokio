@@ -1,0 +1,73 @@
+import { Stack, router } from "expo-router";
+
+import type { ColorValue } from "react-native";
+
+import { ROUTE_NAMES, TRANSACTION_FROM_CONTACT, TRANSACTION_FROM_SEND } from "@/lib/constants/routes";
+import { routeParam } from "@/lib/navigation";
+
+import { WalletHeader } from "@/features/wallet/components/wallet-menu-sheet";
+import { HeaderBackControl, stackScreenOptions, useStackHeaderOptions } from "@/components/navigation/stack-header";
+
+
+export default function WalletStack() {
+  const headerOptions = useStackHeaderOptions();
+  return (
+    <Stack screenOptions={headerOptions}>
+      {/* Same TopHeader as Shop and Orders, so the title matches theirs exactly; its right slot adds the service badge. */}
+      <Stack.Screen
+        name={ROUTE_NAMES.HOME}
+        options={{
+          header: () => <WalletHeader />,
+        }}
+      />
+      <Stack.Screen
+        name={ROUTE_NAMES.CREATE_WALLET}
+        options={{ title: "" }}
+      />
+      <Stack.Screen
+        name={ROUTE_NAMES.ESIM_WALLET}
+        options={({ route }) => ({
+          title: routeParam(route, "name") ? `${routeParam(route, "name")} eSIM wallet` : "eSIM wallet",
+          headerTitleAlign: "center",
+          // A function-valued `options` isn't merged against the Stack's own
+          // `screenOptions` - see the Shop stack's COVERAGE screen for the
+          // same pattern - so the shared back control has to be re-specified
+          // here or this screen falls back to the unthemed native default.
+          headerLeft: stackScreenOptions.headerLeft,
+        })}
+      />
+
+      <Stack.Screen
+        name={ROUTE_NAMES.TRANSACTION_DETAILS}
+        options={({ route }) => ({
+          title: "Transaction Details",
+          // dismissTo pops to a screen that's already in the stack (navigate would push a
+          // duplicate) and swaps itself for it otherwise.
+          headerLeft: ({ tintColor }: { tintColor?: ColorValue }) => (
+            <HeaderBackControl
+              tintColor={tintColor}
+              onPress={() => {
+                const from = routeParam(route, "from");
+                if (from === TRANSACTION_FROM_CONTACT) router.back();
+                else if (from === TRANSACTION_FROM_SEND) router.dismissTo("/(tabs)/(wallet)");
+                else router.dismissTo("/(tabs)/(wallet)/transactions");
+              }}
+            />
+          ),
+        })}
+      />
+
+      <Stack.Screen name={ROUTE_NAMES.TOKENS} options={{ title: "Tokens" }} />
+
+      <Stack.Screen name={ROUTE_NAMES.TRANSACTIONS}options={{ title: "Transactions" }} />
+
+      <Stack.Screen name={ROUTE_NAMES.ESIM_WALLETS} options={{ title: "eSIM wallets" }} />
+
+      <Stack.Screen
+        name={ROUTE_NAMES.CONTACTS}
+        options={{ headerShown: false }}
+      />
+      
+      </Stack>
+  );
+}
