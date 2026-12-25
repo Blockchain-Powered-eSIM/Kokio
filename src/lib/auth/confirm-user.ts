@@ -1,6 +1,6 @@
 import * as SecureStore from 'expo-secure-store';
 import { Passkey } from 'react-native-passkey';
-import { base64url } from 'jose';
+import * as base64url from 'jose/base64url';
 import { PASSKEY_CONFIG } from '@/lib/constants/auth';
 import { CREDENTIAL_ID_KEY } from '@/lib/storage/keys';
 import { isUserCancelledPasskeyError } from '@/lib/chain/format-on-chain-error';

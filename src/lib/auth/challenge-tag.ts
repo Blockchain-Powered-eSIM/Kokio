@@ -1,5 +1,5 @@
 import { sha256 } from '@noble/hashes/sha2';
-import { base64url } from 'jose';
+import * as base64url from 'jose/base64url';
 
 // The wallet signs raw 32-byte hashes with the same passkey, so a login or step-up
 // signature over the server's raw challenge could pass as a wallet signature.
