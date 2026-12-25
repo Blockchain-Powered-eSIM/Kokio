@@ -1,5 +1,5 @@
 import { decodeCBOR, decodePartialCBOR } from '@levischuck/tiny-cbor';
-import { base64url } from 'jose';
+import * as base64url from 'jose/base64url';
 import { type Hex, bytesToHex } from 'viem';
 import { AuthError } from './errors';
 

@@ -1,6 +1,6 @@
 import { p256 } from '@noble/curves/nist.js';
 import { sha256 } from '@noble/hashes/sha2';
-import { base64url } from 'jose';
+import * as base64url from 'jose/base64url';
 import { v4 as uuidv4 } from 'uuid';
 import { getDpopKeyPair } from './dpop-keystore';
 import { logger } from '@/lib/logger';

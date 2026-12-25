@@ -1,7 +1,7 @@
 import * as SecureStore from 'expo-secure-store';
 import { p256 } from '@noble/curves/nist.js';
 import { sha256 } from '@noble/hashes/sha2';
-import { base64url } from 'jose';
+import * as base64url from 'jose/base64url';
 import type { JWK } from 'jose';
 import { DPOP_PRIVATE_KEY_KEY, DPOP_PUBLIC_KEY_KEY, THIS_DEVICE_ONLY } from '@/lib/storage/keys';
 

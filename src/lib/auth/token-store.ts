@@ -1,5 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
-import { decodeJwt } from 'jose';
+import { decodeJwt } from 'jose/jwt/decode';
 import { AUTH_TOKENS_KEY, THIS_DEVICE_ONLY } from '@/lib/storage/keys';
 
 export type TokenBundle = {
