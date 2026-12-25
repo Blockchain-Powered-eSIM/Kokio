@@ -5,6 +5,13 @@ const { withNativeWind } = require("nativewind/metro");
 const path = require("path");
 const projectRoot = __dirname;
 
+// Tree shaking drops unused exports (about 0.6 MB, mostly viem). Exports cover EAS builds (export:embed),
+// eas update and the CI size check. The dev server is left out: it fails on a second tree-shaken bundle.
+if (process.argv.some((arg) => arg === "export" || arg === "export:embed")) {
+  process.env.EXPO_UNSTABLE_METRO_OPTIMIZE_GRAPH = "1";
+  process.env.EXPO_UNSTABLE_TREE_SHAKING = "1";
+}
+
 // Add aliases for file-system import based modules
 const ALIASES = {
   "@noble/hashes/crypto": path.resolve(
@@ -60,4 +67,5 @@ nativeWindConfig.resolver.sourceExts = [
   ...nativeWindConfig.resolver.sourceExts,
   "mjs",
 ];
+nativeWindConfig.transformerPath = path.resolve(projectRoot, "metro/nativewind-transformer.js");
 module.exports = nativeWindConfig;
