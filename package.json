@@ -135,7 +135,7 @@
       "js-yaml": "4.3.2"
     },
     "decode-uri-component": "0.5.0",
-    "postcss-selector-parser": "7.1.6"
+    "postcss-selector-parser": "7.1.8"
   },
   "private": true,
   "optionalDependencies": {
