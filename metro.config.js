@@ -40,9 +40,11 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
 };
 
 // Resolve packages through their package.json "exports" field. Several dependencies rely on it.
+// "import" keeps viem's crypto libraries to their ES build; without it each also loads as CommonJS (about 150 KB).
 config.resolver.unstable_enablePackageExports = true;
 config.resolver.unstable_conditionNames = [
   "browser",
+  "import",
   "require",
   "react-native",
 ];
