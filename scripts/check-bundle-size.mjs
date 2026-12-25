@@ -6,8 +6,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-// 5.68 MB on 2026-12-03, plus about 2% room.
-const LIMIT_BYTES = 5_800_000;
+// 4.95 MB on 2026-12-25 with tree shaking, plus about 5% room.
+const LIMIT_BYTES = 5_200_000;
 
 const outDir = fs.mkdtempSync(path.join(os.tmpdir(), "kokio-bundle-"));
 const result = spawnSync(
