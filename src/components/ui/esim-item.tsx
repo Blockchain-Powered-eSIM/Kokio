@@ -103,7 +103,9 @@ const styles = StyleSheet.create({
   },
   detailsContainer: {
     flexDirection: "row",
-    gap: 12,
+    flexWrap: "wrap",
+    columnGap: 12,
+    rowGap: 4,
     alignItems: "center",
   },
   details: {
