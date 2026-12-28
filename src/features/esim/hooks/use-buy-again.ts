@@ -12,7 +12,7 @@ import { openPlansFromOutsideShop } from '@/features/shop/shop-navigation';
 /** A bought plan, or a catalogue plan, whose validity can be null. */
 export type PurchasedPlan = Pick<
   PlanHistoryEntry,
-  'planId' | 'coverageType' | 'serviceRegionName' | 'data' | 'isUnlimited' | 'sms' | 'voice'
+  'planId' | 'coverageType' | 'serviceRegionName' | 'data' | 'isUnlimited' | 'unlimitedTier' | 'sms' | 'voice'
 > & { validity: number | null };
 
 /** Plan history keeps only the region's name, and the catalogue is looked up by code. */
@@ -32,6 +32,8 @@ export function findSamePlan(plans: CataloguePlan[], bought: PurchasedPlan): Cat
         plan.coverageType === bought.coverageType &&
         plan.serviceRegionName === bought.serviceRegionName &&
         plan.isUnlimited === bought.isUnlimited &&
+        // Older purchases have no tier. They match no tiered plan, so the user picks Basic or Premium.
+        (plan.unlimitedTier ?? null) === (bought.unlimitedTier ?? null) &&
         plan.validity === bought.validity &&
         // Unlimited data was stored as null before -1 took its place, so it is matched on isUnlimited alone.
         (plan.isUnlimited || (plan.data ?? null) === (bought.data ?? null)) &&
