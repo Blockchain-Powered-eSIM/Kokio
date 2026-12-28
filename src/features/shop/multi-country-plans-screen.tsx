@@ -121,6 +121,7 @@ export default function MultiCountryPlans() {
       {selected.length > 0 && (
         <DataPackTabGroup
           plans={filteredPlans}
+          allPlans={fullMatches.map((m) => m.plan)}
           isLoading={isLoading}
           filtersActive={filtersActive}
           onClearFilters={clearFilters}

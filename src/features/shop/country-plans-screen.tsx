@@ -116,6 +116,7 @@ function EsimsByCountryContent({ countryCode }: { countryCode: string }) {
       />
       <DataPackTabGroup
         plans={filteredPlans}
+        allPlans={merged.plans}
         containerStyle={styles.container}
         filtersActive={isActive || effectiveNetwork !== null}
         onClearFilters={handleClearFilters}

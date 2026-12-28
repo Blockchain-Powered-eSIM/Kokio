@@ -43,6 +43,7 @@ export default function Custom() {
   return (
     <DataPackTabGroup
       plans={filteredPlans}
+      allPlans={data.plans}
       filtersActive={isActive}
       onClearFilters={clearFilters}
     />

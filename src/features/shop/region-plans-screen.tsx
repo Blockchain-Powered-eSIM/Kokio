@@ -50,6 +50,7 @@ export default function EsimsByRegion() {
   return (
     <DataPackTabGroup
       plans={filteredPlans}
+      allPlans={data.plans}
       containerStyle={styles.container}
       filtersActive={isActive}
       onClearFilters={clearFilters}

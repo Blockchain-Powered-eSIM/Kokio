@@ -46,6 +46,7 @@ export default function Global({ isActive: isOnScreen }: { isActive: boolean }) 
   return (
     <DataPackTabGroup
       plans={filteredPlans}
+      allPlans={data.plans}
       filtersActive={isActive}
       onClearFilters={clearFilters}
     />
