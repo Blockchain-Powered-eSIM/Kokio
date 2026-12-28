@@ -25,7 +25,6 @@ type EsimExtraDetail = {
   formatter: (value: any) => string;
   isFlexColumn?: boolean;
   dataContainerStyles?: object;
-  hideWhenNullish?: boolean;
 };
 
 export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
@@ -78,15 +77,6 @@ export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
     formatter: (value: boolean) => (value ? "Required" : "Not Required"),
     isFlexColumn: true,
     dataContainerStyles: { marginLeft: 22 },
-  },
-  {
-    iconName: "information-outline",
-    key: "info",
-    label: "Additional Information",
-    formatter: (value: string) => value,
-    isFlexColumn: true,
-    dataContainerStyles: { marginLeft: 22 },
-    hideWhenNullish: true,
   },
 ];
 
