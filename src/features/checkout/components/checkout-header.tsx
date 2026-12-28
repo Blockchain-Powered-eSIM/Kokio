@@ -329,7 +329,10 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
         value={_get(eSimItem, "validity")}
         suffix="Days"
       />
-      <DetailItem iconName="cellular-outline" {...allowanceDisplay(eSimItem?.data, "GB", eSimItem?.isUnlimited)} />
+      <DetailItem
+        iconName="cellular-outline"
+        {...allowanceDisplay(eSimItem?.data, "GB", eSimItem?.isUnlimited, eSimItem?.unlimitedTier)}
+      />
       <DetailItem iconName="call-outline" {...allowanceDisplay(eSimItem?.voice, "Mins")} />
       <DetailItem iconName="chatbox-outline" {...allowanceDisplay(eSimItem?.sms, "SMS")} />
     </View>

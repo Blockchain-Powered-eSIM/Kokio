@@ -163,6 +163,11 @@ describe('esimDocToDisplayItem', () => {
     expect(esimDocToDisplayItem(doc, planForOrder(doc, 'order-0')).data).toBe(1);
     expect(esimDocToDisplayItem(doc).data).toBe(2);
   });
+
+  it('keeps the unlimited tier', () => {
+    const doc = { planHistory: [{ planId: 'uae', isUnlimited: true, unlimitedTier: 'PREMIUM' }] } as ESimDocument;
+    expect(esimDocToDisplayItem(doc).unlimitedTier).toBe('PREMIUM');
+  });
 });
 
 describe('lastPurchaseTime', () => {

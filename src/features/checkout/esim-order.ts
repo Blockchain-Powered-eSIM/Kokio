@@ -1,5 +1,6 @@
 import type { Esim } from "@/components/ui/esim-item";
 import type { CreateOrderRequest } from "@/lib/api/bff/order";
+import { unlimitedLabel } from "@/lib/format";
 
 type EsimOrderPayloadParams = {
   eSimItem: Esim;
@@ -15,7 +16,7 @@ export function formatPlanLabel(plan?: Esim | null): string | undefined {
   if (!plan?.serviceRegionName) return undefined;
   const parts = [plan.serviceRegionName];
   if (plan.validity) parts.push(`${plan.validity} Days`);
-  if (plan.isUnlimited) parts.push('Unlimited');
+  if (plan.isUnlimited) parts.push(unlimitedLabel(plan.unlimitedTier));
   else if (plan.data) parts.push(`${plan.data}GB`);
   return parts.join(' · ');
 }

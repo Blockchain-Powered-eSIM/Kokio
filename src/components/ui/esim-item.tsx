@@ -6,15 +6,21 @@ import { Theme } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
 import { cardBorderStyle } from "@/components/ui/card";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
+import { unlimitedLabel } from "@/lib/format";
 import DetailItem from "./detail-item";
 
 /** The BFF sends -1 for an allowance with no limit: data, calls or SMS. */
 export const UNLIMITED_ALLOWANCE = -1;
 
-/** Value and unit to show for a plan allowance, with "Unlimited" in place of the -1 marker. */
-export function allowanceDisplay(value: number | null | undefined, unit: string, isUnlimited = false) {
+/** Value and unit to show for a plan allowance, with "Unlimited" in place of the -1 marker. Only data has a tier. */
+export function allowanceDisplay(
+  value: number | null | undefined,
+  unit: string,
+  isUnlimited = false,
+  tier?: Esim["unlimitedTier"],
+) {
   return isUnlimited || value === UNLIMITED_ALLOWANCE
-    ? { value: "Unlimited", suffix: "" }
+    ? { value: unlimitedLabel(tier), suffix: "" }
     : { value, suffix: unit };
 }
 
@@ -22,6 +28,8 @@ export interface Esim {
   catalogueId: string;
   actualSellingPrice: number;
   isUnlimited: boolean;
+  // Absent on purchases made before the BFF had tiers.
+  unlimitedTier?: "BASIC" | "PREMIUM" | null;
   // Optional: not present on display items built from ESimDocument/PlanHistoryEntry.
   serviceRegionCode?: string;
   serviceRegionFlag?: string | null;
@@ -192,7 +200,7 @@ const ESIMItem = ({
                   value={item.validity}
                   suffix="Days"
                 />
-                <DetailItem iconName="cellular-outline" {...allowanceDisplay(item.data, "GB", item.isUnlimited)} />
+                <DetailItem iconName="cellular-outline" {...allowanceDisplay(item.data, "GB", item.isUnlimited, item.unlimitedTier)} />
                 <DetailItem iconName="call-outline" {...allowanceDisplay(item.voice, "Mins")} />
                 <DetailItem iconName="chatbox-outline" {...allowanceDisplay(item.sms, "SMS")} />
               </>
