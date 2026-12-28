@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from "react";
+import React, { useCallback, useMemo, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StyleSheet, View, Text, Pressable, ScrollView, Platform, useWindowDimensions } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -58,7 +58,7 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     overflow: "hidden",
   },
   summary: {
-    height: SUMMARY_HEIGHT,
+    minHeight: SUMMARY_HEIGHT,
     justifyContent: "space-between",
   },
   // Marks the plan details and the list as separate groups, since they start at different left edges.
@@ -102,7 +102,9 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
   detailItemsContainer: {
     flexDirection: "row",
-    gap: 12,
+    flexWrap: "wrap",
+    columnGap: 12,
+    rowGap: 4,
     flexShrink: 1,
   },
   expandedItem: {
@@ -218,15 +220,16 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
   const { isHealthy } = useBffHealth();
   const maxAllowedHeight = useWindowDimensions().height * MAX_HEIGHT_RATIO;
 
-  const computedHeaderHeight = useMemo(() => {
-    return HEADER_MIN_HEIGHT + insets.top;
-  }, [insets.top]);
+  // Grows past the minimum when the plan details wrap onto a second line.
+  const [summaryHeight, setSummaryHeight] = useState(SUMMARY_HEIGHT);
+  const computedHeaderHeight = insets.top + HEADER_PADDING_TOP + summaryHeight + HEADER_PADDING_BOTTOM;
 
   const eSimItem = parseCheckoutPlan(eSimDetails);
 
   // useSharedValues keeps worklets and styles in sync without React re-renders
   const contentHeight = useSharedValue(0);
-  const animatedHeight = useSharedValue(computedHeaderHeight);
+  // 0 when closed, 1 when open. The height comes from it, so it follows a change in either end.
+  const expansion = useSharedValue(0);
   const isExpanded = useSharedValue(false);
 
   // Derived value instantly updates the max height when contentHeight finishes measuring
@@ -253,19 +256,12 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
 
   const toggleExpanded = () => {
     "worklet";
-    if (isExpanded.value) {
-      isExpanded.value = false;
-      animatedHeight.value = withTiming(computedHeaderHeight, {
-        duration: 250,
-        easing: Easing.out(Easing.ease),
-      });
-    } else {
-      isExpanded.value = true;
-      animatedHeight.value = withTiming(headerMaxHeight.value, {
-        duration: 250,
-        easing: Easing.out(Easing.ease),
-      });
-    }
+    const expand = !isExpanded.value;
+    isExpanded.value = expand;
+    expansion.value = withTiming(expand ? 1 : 0, {
+      duration: 250,
+      easing: Easing.out(Easing.ease),
+    });
   };
   
   const panGesture = Gesture.Pan().onEnd((event) => {
@@ -335,32 +331,12 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
   );
 
   const animatedHeaderStyle = useAnimatedStyle(() => ({
-    height: animatedHeight.value,
+    height: interpolate(expansion.value, [0, 1], [computedHeaderHeight, headerMaxHeight.value]),
   }));
 
-  const animatedContentStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      animatedHeight.value,
-      [computedHeaderHeight, headerMaxHeight.value],
-      [0, 1]
-    ),
-  }));
-
-  const animatedArrowDownStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      animatedHeight.value,
-      [computedHeaderHeight, headerMaxHeight.value],
-      [1, 0]
-    ),
-  }));
-
-  const animatedArrowUpStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(
-      animatedHeight.value,
-      [computedHeaderHeight, headerMaxHeight.value],
-      [0, 1]
-    ),
-  }));
+  const animatedContentStyle = useAnimatedStyle(() => ({ opacity: expansion.value }));
+  const animatedArrowDownStyle = useAnimatedStyle(() => ({ opacity: 1 - expansion.value }));
+  const animatedArrowUpStyle = useAnimatedStyle(() => ({ opacity: expansion.value }));
 
   return (
     <GestureDetector gesture={panGesture}>
@@ -375,7 +351,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
       >
         {/* A plain Pressable, not a gesture-handler tap, so buttons inside (back, service badge, network) keep their taps to themselves. */}
         <Pressable onPress={toggleExpanded} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel="Show or hide plan details">
-        <View style={styles.summary}>
+        <View style={styles.summary} onLayout={(event) => setSummaryHeight(event.nativeEvent.layout.height)}>
           {countryAndFlagWithGoBack}
           <View style={styles.detailsRow}>
             {detailItems}
