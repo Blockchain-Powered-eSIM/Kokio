@@ -12,6 +12,9 @@
     "GHSA-g3hv-75wg-m249",
     // minimatch escape(), in jest, eslint, babel-plugin-module-resolver and @expo/fingerprint (dev and build only), fixed only in 11.x
     "GHSA-c859-jr93-m5j4",
+    // minimatch, slow on crafted patterns, in jest and @expo/fingerprint (dev and build only, matching our own patterns),
+    // fixed only in 11.x
+    "GHSA-p9q2-3w37-w9wr",
     // css-what, under react-native-svg > css-select, which never reaches the app: Metro points react-native-svg/css
     // at a shim. Fixed only in css-what 8.1, which css-select 5 does not accept
     "GHSA-2xp8-p559-r942",
