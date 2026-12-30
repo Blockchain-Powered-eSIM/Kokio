@@ -26,7 +26,7 @@ import { cardBorderStyle } from "@/components/ui/card";
 import { ServiceStatusBadge } from "@/components/service-status/service-status-badge";
 
 import DetailItem from "@/components/ui/detail-item";
-import { allowanceDisplay, type Esim } from "@/components/ui/esim-item";
+import { PlanAllowances, type Esim } from "@/components/ui/esim-item";
 import { parseCheckoutPlan } from "../checkout-plan";
 
 const PILL_ROW_HEIGHT = (Platform.OS === "ios" ? 16 : 40) - 44;
@@ -99,13 +99,6 @@ const createStyles = (colors: Palette) => StyleSheet.create({
     justifyContent: "space-between",
     marginTop: 20,
     marginLeft: TITLE_INDENT,
-  },
-  detailItemsContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    columnGap: 12,
-    rowGap: 4,
-    flexShrink: 1,
   },
   expandedItem: {
     flexDirection: "row",
@@ -220,7 +213,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
   const { isHealthy } = useBffHealth();
   const maxAllowedHeight = useWindowDimensions().height * MAX_HEIGHT_RATIO;
 
-  // Grows past the minimum when the plan details wrap onto a second line.
+  // Grows past the minimum when the plan details need more than one line.
   const [summaryHeight, setSummaryHeight] = useState(SUMMARY_HEIGHT);
   const computedHeaderHeight = insets.top + HEADER_PADDING_TOP + summaryHeight + HEADER_PADDING_BOTTOM;
 
@@ -314,22 +307,6 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
     </View>
   );
 
-  const detailItems = (
-    <View style={styles.detailItemsContainer}>
-      <DetailItem
-        iconName="calendar-outline"
-        value={_get(eSimItem, "validity")}
-        suffix="Days"
-      />
-      <DetailItem
-        iconName="cellular-outline"
-        {...allowanceDisplay(eSimItem?.data, "GB", eSimItem?.isUnlimited, eSimItem?.unlimitedTier)}
-      />
-      <DetailItem iconName="call-outline" {...allowanceDisplay(eSimItem?.voice, "Mins")} />
-      <DetailItem iconName="chatbox-outline" {...allowanceDisplay(eSimItem?.sms, "SMS")} />
-    </View>
-  );
-
   const animatedHeaderStyle = useAnimatedStyle(() => ({
     height: interpolate(expansion.value, [0, 1], [computedHeaderHeight, headerMaxHeight.value]),
   }));
@@ -354,7 +331,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
         <View style={styles.summary} onLayout={(event) => setSummaryHeight(event.nativeEvent.layout.height)}>
           {countryAndFlagWithGoBack}
           <View style={styles.detailsRow}>
-            {detailItems}
+            {eSimItem ? <PlanAllowances plan={eSimItem} /> : null}
             <View style={styles.pillHandle}>
               <Animated.View style={animatedArrowDownStyle}>
                 <Ionicons name="chevron-down" size={12} color={colors.handleArrow} />

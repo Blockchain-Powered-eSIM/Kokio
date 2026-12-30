@@ -101,7 +101,11 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "700",
   },
-  detailsContainer: {
+  allowances: {
+    flexShrink: 1,
+    gap: 4,
+  },
+  detailsRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     columnGap: 12,
@@ -134,6 +138,25 @@ const styles = StyleSheet.create({
     paddingLeft: Theme.spacing.md,
   },
 });
+
+/** Days and data on one row. A plan with calls or SMS has them on a second row. */
+export const PlanAllowances = ({ plan }: { plan: Esim }) => (
+  <View style={styles.allowances}>
+    <View style={styles.detailsRow}>
+      <DetailItem iconName="calendar-outline" value={plan.validity} suffix="Days" />
+      <DetailItem
+        iconName="cellular-outline"
+        {...allowanceDisplay(plan.data, "GB", plan.isUnlimited, plan.unlimitedTier)}
+      />
+    </View>
+    {plan.voice != null || plan.sms != null ? (
+      <View style={styles.detailsRow}>
+        <DetailItem iconName="call-outline" {...allowanceDisplay(plan.voice, "Mins")} />
+        <DetailItem iconName="chatbox-outline" {...allowanceDisplay(plan.sms, "SMS")} />
+      </View>
+    ) : null}
+  </View>
+);
 
 const ESIMItem = ({
   item,
@@ -194,20 +217,7 @@ const ESIMItem = ({
               </Text>
             )}
           </View>
-          <View style={styles.detailsContainer}>
-            {details ?? (
-              <>
-                <DetailItem
-                  iconName="calendar-outline"
-                  value={item.validity}
-                  suffix="Days"
-                />
-                <DetailItem iconName="cellular-outline" {...allowanceDisplay(item.data, "GB", item.isUnlimited, item.unlimitedTier)} />
-                <DetailItem iconName="call-outline" {...allowanceDisplay(item.voice, "Mins")} />
-                <DetailItem iconName="chatbox-outline" {...allowanceDisplay(item.sms, "SMS")} />
-              </>
-            )}
-          </View>
+          {details ? <View style={styles.detailsRow}>{details}</View> : <PlanAllowances plan={item} />}
           {showBuyButton && (
             <TouchableOpacity
               style={[styles.buyButton, { backgroundColor: colors.shopCta, borderColor: colors.shopCtaBorder }]}
