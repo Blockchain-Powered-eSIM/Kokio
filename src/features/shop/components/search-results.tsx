@@ -8,9 +8,6 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router } from "expo-router";
 
-import _lowerCase from "lodash/lowerCase";
-import _trim from "lodash/trim";
-
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Theme } from "@/theme/colors";
@@ -26,6 +23,7 @@ import {
   navigateToESIMsByCountry,
   navigateToESIMsByRegion,
 } from "../shop-navigation";
+import { searchByCodeOrName } from "../country-search";
 import { COUNTRY_TO_REGIONS, GLOBAL_REGION } from "@/lib/constants/shop";
 import { COUNTRY_GRID_GAP, COUNTRY_LABEL_INSET, useCountryGrid } from "../hooks/use-country-grid";
 
@@ -84,27 +82,6 @@ const createStyles = (colors: Palette) => StyleSheet.create({
   },
 });
 
-// `_lowerCase` also deburrs (strips diacritics) on both sides, so a two-letter
-// unaccented search still matches a country name that starts with an
-// accented form of those letters (e.g. "sa" -> "São Tomé").
-// Rank 0 = name starts with the query, rank 1 = query appears inside the name,
-// null = no match. Two-letter queries only match prefixes.
-const matchRank = (name: string, query: string): number | null => {
-  const value = _lowerCase(name);
-  if (value.startsWith(query)) return 0;
-  if (query.length > 2 && value.includes(query)) return 1;
-  return null;
-};
-
-const rankedByName = <T extends ServiceRegion>(items: T[], query: string): T[] =>
-  items
-    .flatMap((item) => {
-      const rank = matchRank(item.name, query);
-      return rank === null ? [] : [{ item, rank }];
-    })
-    .sort((a, b) => a.rank - b.rank || a.item.name.localeCompare(b.item.name))
-    .map(({ item }) => item);
-
 const CountryCell = ({ item }: { item: ServiceRegion }) => {
   const styles = useThemedStyles(createStyles);
   const { itemWidth: width } = useCountryGrid();
@@ -160,18 +137,14 @@ const SearchResult = ({ searchText }: { searchText: string }) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
 
-  const query = _lowerCase(_trim(searchText));
-
   const { countries, regions } = useMemo(() => {
-    if (!query) return { countries: [], regions: [] };
-
-    const matchedCountries = rankedByName(Object.values(countryConfig ?? {}), query);
+    const matchedCountries = searchByCodeOrName(Object.values(countryConfig ?? {}), searchText);
 
     const regionCodesFromCountries = new Set(
       matchedCountries.flatMap((country) => COUNTRY_TO_REGIONS[country.code] ?? [])
     );
     const regionCandidates: ServiceRegion[] = [...Object.values(regionConfig ?? {}), GLOBAL_REGION];
-    const nameMatchedRegions = rankedByName(regionCandidates, query);
+    const nameMatchedRegions = searchByCodeOrName(regionCandidates, searchText);
     const nameMatchedCodes = new Set(nameMatchedRegions.map((region) => region.code));
     const countryMatchedRegions = regionCandidates
       .filter((region) =>
@@ -186,7 +159,7 @@ const SearchResult = ({ searchText }: { searchText: string }) => {
       countries: matchedCountries,
       regions: [...nameMatchedRegions, ...countryMatchedRegions],
     };
-  }, [countryConfig, regionConfig, query]);
+  }, [countryConfig, regionConfig, searchText]);
 
   const { columns } = useCountryGrid();
   const visibleRows = Math.min(Math.ceil(countries.length / columns), GRID_VISIBLE_ROWS);
