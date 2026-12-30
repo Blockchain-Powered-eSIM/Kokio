@@ -20,11 +20,15 @@ const nameRank = (name: string, query: string): number | null => {
   return null;
 };
 
+// "U.K." can only mean a code, never the start of a name like Ukraine.
+const DOTTED_ABBREVIATION = /^[a-z](\.[a-z])+\.?$/i;
+
 /** Countries or regions matching the search text: the one with that code first, then matches by name. */
 export function searchByCodeOrName<T extends { code: string; name: string }>(items: T[], searchText: string): T[] {
   const query = normalize(searchText);
   if (!query) return [];
   const code = searchedCountryCode(searchText);
+  if (DOTTED_ABBREVIATION.test(searchText.trim())) return items.filter((item) => item.code === code);
   return items
     .flatMap((item) => {
       const rank = item.code === code ? -1 : nameRank(item.name, query);

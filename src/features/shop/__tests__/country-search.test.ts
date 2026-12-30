@@ -14,11 +14,14 @@ const COUNTRIES = [
 const search = (text: string) => searchByCodeOrName(COUNTRIES, text).map((country) => country.name);
 
 describe('searchByCodeOrName', () => {
-  it.each(['UK', 'uk', 'uK', 'U.K.', ' uk '])('puts United Kingdom before Ukraine for "%s"', (text) => {
+  it.each(['UK', 'uk', 'uK', ' uk '])('puts United Kingdom before Ukraine for "%s"', (text) => {
     expect(search(text)).toEqual(['United Kingdom', 'Ukraine']);
   });
 
   it.each([
+    ['U.K.', 'United Kingdom'],
+    ['u.k', 'United Kingdom'],
+    ['U.S.A.', 'United States'],
     ['GB', 'United Kingdom'],
     ['gbr', 'United Kingdom'],
     ['US', 'United States'],
