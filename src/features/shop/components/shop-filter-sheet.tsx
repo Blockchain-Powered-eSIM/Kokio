@@ -162,6 +162,7 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
   const handleClearAll = useCallback(() => {
     setDraft(DEFAULT_SHOP_FILTERS);
     clearFilters();
+    setIsOpen(false);
   }, [clearFilters]);
 
   return (
