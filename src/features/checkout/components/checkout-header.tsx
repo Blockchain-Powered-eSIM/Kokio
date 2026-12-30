@@ -27,7 +27,7 @@ import { ServiceStatusBadge } from "@/components/service-status/service-status-b
 
 import DetailItem from "@/components/ui/detail-item";
 import { PlanAllowances, type Esim } from "@/components/ui/esim-item";
-import { parseCheckoutPlan } from "../checkout-plan";
+import { parseCheckoutPlan, planSpeedInfo } from "../checkout-plan";
 
 const PILL_ROW_HEIGHT = (Platform.OS === "ios" ? 16 : 40) - 44;
 const HEADER_MIN_HEIGHT = 170 + PILL_ROW_HEIGHT;
@@ -145,6 +145,7 @@ const ExpandableContent = ({
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const isMultiCountry = eSimItem?.coverageType !== "LOCAL";
+  const speed = eSimItem ? planSpeedInfo(eSimItem).speed : undefined;
 
   return (
     <ScrollView
@@ -154,7 +155,9 @@ const ExpandableContent = ({
       onContentSizeChange={onContentSizeChange}
     >
       {ESIM_EXTRA_DETAILS.map((item, index) => {
-        const value = _get(eSimItem, item.key);
+        const isSpeedRow = item.key === "speed";
+        const value = isSpeedRow ? speed : _get(eSimItem, item.key);
+        if (isSpeedRow && !speed) return null;
 
         const isNetworkRow = item.key === "countryWiseNetworkCoverages";
 

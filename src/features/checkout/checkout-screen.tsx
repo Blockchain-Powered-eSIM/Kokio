@@ -30,7 +30,7 @@ import { FIAT_MINIMUM_CENTS } from "@/lib/constants/checkout";
 import { logger } from "@/lib/logger";
 import { createStyles, PAYMENT_ROW_INSET } from "./checkout-styles";
 import { getEsimOrderPayload } from "./esim-order";
-import { parseCheckoutPlan } from "./checkout-plan";
+import { parseCheckoutPlan, planSpeedInfo } from "./checkout-plan";
 import { createRadioButtons } from "./payment-options";
 import { useOrderPreview } from "./hooks/use-order-preview";
 import { usePromoCode } from "./hooks/use-promo-code";
@@ -167,8 +167,8 @@ const Checkout = () => {
   });
   const { handleCheckout, isCheckoutLoading } = submit;
 
-  // The plan's limits, such as how much of its unlimited data is at full speed each day.
-  const planInfo = eSimItem.info?.trim();
+  // When the daily limit resets. The speeds themselves are in the header's plan details.
+  const planInfo = planSpeedInfo(eSimItem).note;
   // Falls back to the list price only while the preview loads; the Pay label shows "..." then.
   const payableUsd = shownPriceCents !== undefined ? shownPriceCents / 100 : eSimItem.actualSellingPrice;
   const payLabel: string | number = quoteInPlay
