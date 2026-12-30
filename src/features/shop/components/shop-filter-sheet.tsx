@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useImperativeHandle, useState } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
 import { Button, ButtonRow } from "@/components/ui/button";
@@ -25,6 +25,9 @@ import {
 } from "../shop-filters";
 
 export type { ShopFilterSheetHandle };
+
+// The options scroll past this share of the window, so the buttons below them stay on screen.
+const MAX_OPTIONS_HEIGHT_RATIO = 0.7;
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
@@ -90,8 +93,9 @@ const createStyles = (colors: Palette) =>
       color: colors.commitForeground,
       fontWeight: "600",
     },
-    footerRow: {
-      marginTop: 28,
+    footer: {
+      paddingHorizontal: 20,
+      paddingTop: 28,
     },
   });
 
@@ -131,6 +135,7 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const bottomInset = useBottomInset(20);
+  const { height: windowHeight } = useWindowDimensions();
   const { filters, setFilters, clearFilters } = useShopFilters();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -172,7 +177,11 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
         <Pressable onPress={(e) => e.stopPropagation()}>
           <View style={styles.sheet}>
             <View style={styles.handle} />
-            <View style={[styles.sheetContent, { paddingBottom: bottomInset }]}>
+            <ScrollView
+              style={{ maxHeight: windowHeight * MAX_OPTIONS_HEIGHT_RATIO }}
+              contentContainerStyle={styles.sheetContent}
+              alwaysBounceVertical={false}
+            >
               <View style={styles.sheetHeaderRow}>
                 <ThemedText variant="xl" style={{ color: colors.text }}>
                   Filter Plans
@@ -219,7 +228,9 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
                 styles={styles}
               />
 
-              <ButtonRow style={styles.footerRow}>
+            </ScrollView>
+            <View style={[styles.footer, { paddingBottom: bottomInset }]}>
+              <ButtonRow>
                 <Button variant="outlined" onPress={handleClearAll} accessibilityLabel="Clear all filters">
                   Clear all
                 </Button>
