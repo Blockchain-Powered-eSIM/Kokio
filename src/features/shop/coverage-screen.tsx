@@ -11,6 +11,7 @@ import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
 import SearchBar from "@/components/ui/search-input";
 import { CoverageRow, type CountryNetworkEntry } from "./components/coverage-row";
+import { searchedCountryCode } from "./country-search";
 
 const SEARCH_THRESHOLD = 3;
 
@@ -53,12 +54,16 @@ export default function CoverageScreen() {
   const filtered = useMemo(() => {
     if (!query.trim()) return allEntries;
     const q = query.toLowerCase();
-    return allEntries.filter(
+    const code = searchedCountryCode(query);
+    const matches = allEntries.filter(
       (entry) =>
+        entry.countryCode === code ||
         entry.countryName?.toLowerCase().includes(q) ||
         entry.countryCode?.toLowerCase().includes(q) ||
         entry.networks?.some((n) => n.name?.toLowerCase().includes(q))
     );
+    // The country with the searched code goes first; the rest keep their order.
+    return matches.sort((a, b) => Number(b.countryCode === code) - Number(a.countryCode === code));
   }, [allEntries, query]);
 
   const showSearch = allEntries.length > SEARCH_THRESHOLD;
