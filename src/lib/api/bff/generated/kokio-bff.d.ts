@@ -115,7 +115,7 @@ export interface paths {
          *     billing reference with no client-side use.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device
-         *     limiter (20 requests per minute per `deviceWalletAddress`).
+         *     limiter (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["accountGet"];
         put?: never;
@@ -135,7 +135,7 @@ export interface paths {
          *     complete the step-up ceremony on the Auth Server and retry.
          *
          *     **Rate limiting:** Subject to the global IP limiter and the per-device limiter
-         *     (20 requests per minute per `deviceWalletAddress`).
+         *     (30 requests per minute per `deviceWalletAddress`).
          *
          *     ---
          *
@@ -242,7 +242,7 @@ export interface paths {
          *     Provide both `Authorization: DPoP` and `DPoP` headers.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device
-         *     limiter (20 requests per minute per `deviceWalletAddress`).
+         *     limiter (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["accountGetWallet"];
         put?: never;
@@ -267,8 +267,8 @@ export interface paths {
          * @description Requests deployment of the authenticated device's smart-account wallet. This is
          *     **accept-and-poll**: the BFF records the request, sets `walletState` to `DEPLOYING`,
          *     and returns `202`. All on-chain work is performed asynchronously by a background
-         *     job — poll `GET /account/wallet` until `walletState` is `DEPLOYED` (or the request
-         *     reaches a terminal state).
+         *     job that starts at once — poll `GET /account/wallet` until `walletState` is `DEPLOYED`
+         *     (or the request reaches a terminal state).
          *
          *     **Idempotency.** Keyed on `x-correlation-id`, exactly like the orders pipeline:
          *     retry a deploy with the **same** `x-correlation-id` to safely get back the same
@@ -286,7 +286,7 @@ export interface paths {
          *     additional user friction. Step-up recency window is 5 minutes.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device
-         *     limiter (20 requests per minute per `deviceWalletAddress`).
+         *     limiter (30 requests per minute per `deviceWalletAddress`).
          */
         post: operations["accountWalletDeploy"];
         delete?: never;
@@ -311,7 +311,7 @@ export interface paths {
          *     Provide both `Authorization: DPoP` and `DPoP` headers.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device
-         *     limiter (20 requests per minute per `deviceWalletAddress`).
+         *     limiter (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["accountGetReferral"];
         put?: never;
@@ -342,7 +342,7 @@ export interface paths {
          *     Provide both `Authorization: DPoP` and `DPoP` headers.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device
-         *     limiter (20 requests per minute per `deviceWalletAddress`).
+         *     limiter (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["accountGetCredit"];
         put?: never;
@@ -388,7 +388,7 @@ export interface paths {
          *     Provide both `Authorization: DPoP` and `DPoP` headers.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device
-         *     limiter (20 requests per minute per `deviceWalletAddress`).
+         *     limiter (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["accountGetActivity"];
         put?: never;
@@ -408,14 +408,15 @@ export interface paths {
         };
         /**
          * Get eSIM plans
-         * @description Returns a paginated list of active eSIM plans for the specified service region.
+         * @description Returns a paginated list of active eSIM plans, for one service region or for all of them.
          *
-         *     **Required:** `serviceRegionCode`.
-         *     Valid values shall be obtained from `GET /catalogue/service-regions`.
+         *     **Service region:** Pass `serviceRegionCode` to get one region's plans, or omit it to get
+         *     the full catalogue. Valid values shall be obtained from `GET /catalogue/service-regions`.
          *
-         *     **Pagination:** Results are paginated.
+         *     **Pagination:** Results are paginated, in a stable order.
          *     Default page size is `50`, maximum is `250`.
-         *     Use `page` and `pageSize` to navigate.
+         *     Use `page` and `pageSize` to navigate. To read the full catalogue, request pages until
+         *     `total` plans have been returned.
          *
          *     **Plan selection for orders:** Use the `catalogueId` field from a returned
          *     plan as the `catalogueId` parameter in `POST /order`.
@@ -428,6 +429,15 @@ export interface paths {
          *     **Backup plans:** By default, only ACTIVE-status plans (the preferred offering
          *     per equivalence group) are returned. Pass `includeBackup=true` to also
          *     include BACKUP plans.
+         *
+         *     **Unlimited plans:** Each unlimited plan is `BASIC` or `PREMIUM` (`unlimitedTier`). The tiers
+         *     are not equivalent offerings, so a region can return one plan of each for the same validity.
+         *
+         *     **Caching:** Responses carry a weak `ETag` and `Cache-Control: private, max-age=28800`.
+         *     A client may reuse its copy for 8 hours; after that it sends the `ETag` in `If-None-Match`
+         *     and receives `304` while the page is unchanged. A page changes when a catalogue refresh
+         *     changes a plan, or when the region denylist changes. Without the cache, responses carry
+         *     no `ETag`.
          */
         get: operations["catalogueGetPlans"];
         put?: never;
@@ -452,7 +462,11 @@ export interface paths {
          *     Use the `code` field from any returned entry as the `serviceRegionCode`
          *     query parameter on `GET /catalogue`.
          *
-         *     Served from in-memory constant maps — no database dependency.
+         *     Built from in-memory constant maps, without the countries on the region denylist.
+         *
+         *     **Caching:** As `GET /catalogue`: a weak `ETag` that changes with the denylist or a
+         *     deployment, `Cache-Control: private, max-age=28800`, and `304` for a matching
+         *     `If-None-Match`.
          */
         get: operations["catalogueGetServiceRegions"];
         put?: never;
@@ -567,7 +581,7 @@ export interface paths {
          *     code are never held back by it.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device limiter
-         *     (20 requests per minute per `deviceWalletAddress`).
+         *     (30 requests per minute per `deviceWalletAddress`).
          */
         post: operations["orderCreate"];
         delete?: never;
@@ -656,7 +670,7 @@ export interface paths {
          *     true `total`. An empty history returns `orders: []` with HTTP 200, not a 404.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device
-         *     limiter (20 requests per minute per `deviceWalletAddress`).
+         *     limiter (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["orderList"];
         put?: never;
@@ -704,7 +718,7 @@ export interface paths {
          *     the two need different handling.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device limiter
-         *     (20 requests per minute per `deviceWalletAddress`).
+         *     (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["orderGetStatus"];
         put?: never;
@@ -752,7 +766,7 @@ export interface paths {
          *       branch on `code`.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device limiter
-         *     (20 requests per minute per `deviceWalletAddress`).
+         *     (30 requests per minute per `deviceWalletAddress`).
          */
         post: operations["orderSubmitPayment"];
         delete?: never;
@@ -804,7 +818,7 @@ export interface paths {
          *     authentication (`requireStepUp`). Step-up recency window is 5 minutes.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device limiter
-         *     (20 requests per minute per `deviceWalletAddress`).
+         *     (30 requests per minute per `deviceWalletAddress`).
          */
         post: operations["orderCancel"];
         delete?: never;
@@ -831,7 +845,7 @@ export interface paths {
          *     value, all eSIMs for the device are returned regardless of activation state.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device limiter
-         *     (20 requests per minute per `deviceWalletAddress`).
+         *     (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["esimList"];
         put?: never;
@@ -861,7 +875,7 @@ export interface paths {
          *     `ESIM_NOT_FOUND_FOR_DEVICE` is returned.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device limiter
-         *     (20 requests per minute per `deviceWalletAddress`).
+         *     (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["esimGetDetail"];
         put?: never;
@@ -905,7 +919,7 @@ export interface paths {
          *     to confirm compatibility and identify which `eSimRef` to use.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device
-         *     limiter (20 requests per minute per `deviceWalletAddress`).
+         *     limiter (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["esimCheckCompatibility"];
         put?: never;
@@ -932,17 +946,19 @@ export interface paths {
          *       (`activationStatus` of `RELEASED` or `INSTALLED`). Terminal eSIMs
          *       (`UNAVAILABLE`, `DEACTIVATED`) are excluded.
          *
-         *     Usage is fetched best-effort from upstream vendors and cached briefly
-         *     (15 min per eSIM). Data allowances are in **GB**; `voice` in **minutes**,
-         *     `sms` as a **count**. For unlimited plans, `isUnlimited` is `true` and the
-         *     numeric `remaining`/`total` are `null` (unless a capped topup is also active,
-         *     in which case the capped figures are returned alongside `isUnlimited: true`).
+         *     Usage is fetched best-effort from upstream vendors and cached for 15 minutes per eSIM,
+         *     shared by every BFF instance; `fetchedAt` gives the time of each reading. Pass
+         *     `refresh=true` to fetch live. A completed top-up clears the eSIM's cached reading, so the
+         *     next request returns the new allowance. Data allowances are in **GB**; `voice` in
+         *     **minutes**, `sms` as a **count**. For unlimited plans, `isUnlimited` is `true` and the
+         *     numeric `remaining`/`total` are `null` (unless a capped topup is also active, in which
+         *     case the capped figures are returned alongside `isUnlimited: true`).
          *
          *     A per-eSIM `usageError` message is returned in that entry if its usage could
          *     not be computed; other eSIMs are unaffected.
          *
          *     **Authentication:** Requires DPoP-constrained JWT (`requireAuth`).
-         *     **Rate limiting:** Global IP limiter + per-device limiter (10 req/min per `deviceWalletAddress`).
+         *     **Rate limiting:** Global IP limiter + per-device limiter (30 requests per minute per `deviceWalletAddress`).
          */
         get: operations["esimGetUsage"];
         put?: never;
@@ -983,7 +999,7 @@ export interface paths {
          *     `ESIM_NOT_FOUND_FOR_DEVICE` is returned.
          *
          *     **Rate limiting:** Subject to both the global IP limiter and the per-device limiter
-         *     (20 requests per minute per `deviceWalletAddress`).
+         *     (30 requests per minute per `deviceWalletAddress`).
          */
         patch: operations["esimSetLabel"];
         trace?: never;
@@ -1075,19 +1091,22 @@ export interface paths {
         put?: never;
         /**
          * Run scheduled job
-         * @description Triggers a single execution of a named background job.
+         * @description Triggers the named background job for its current window.
          *
          *     This is the single entry point for all BFF scheduled operations.
          *     The Cloudflare cron worker calls this endpoint on configured schedules for each job.
          *     May also be called manually by the backend team for an immediate out-of-schedule run.
          *
-         *     **Concurrency:** Each job holds a distributed lock for the duration of its execution.
-         *     A call while the lock is held, or while the window's run is still marked running,
-         *     returns `409` `JOB_ALREADY_MARKED_RUNNING`.
-         *     This is expected behaviour when the cron worker fires before a previous run has completed.
+         *     **Execution mode** (`JOB_EXECUTION_MODE`, during the cutover to the job worker):
          *
-         *     **Always returns 200** — the HTTP status reflects successful dispatch, not job completion.
-         *     Inspect `executed` and `result` in the response for the actual outcome.
+         *     - `queue`: the run is recorded and enqueued, and the job worker executes it. No job code runs
+         *       in the request.
+         *       - No run yet in the window, or the window's run `FAILED`: the run is queued, `202`.
+         *       - The window's run is `QUEUED`, `RUNNING` or `COMPLETED`: that run is returned, `200`.
+         *       - The response data is the run (`JobRun`); follow it with `GET /admin/jobs/runs`.
+         *     - `inline` (default until the cutover): the job runs inside the request. A call while the
+         *       window's run holds its lock or is still running returns `409` `JOB_ALREADY_MARKED_RUNNING`.
+         *       The response data is `RunJobResponse`.
          *
          *     **Access control:** Requires scheduler admin bearer token.
          *     Not accessible to client applications.
@@ -1099,15 +1118,43 @@ export interface paths {
          *     | `refresh_catalogue` | 24 hours | Refreshes eSIM plan catalogue from all vendors |
          *     | `cleanup_abandoned_orders` | 24 hours | Voids Stripe invoices and marks stuck orders as `ABANDONED` |
          *     | `retry_vendor_fulfilment` | 3 minutes | Retries transient vendor failures (`VENDOR_RETRY_PENDING`) |
-         *     | `retry_onchain_recording` | 15 minutes | Retries on-chain recording (`ESIM_PROVISIONED_PENDING_CHAIN`) |
+         *     | `retry_onchain_recording` | 15 minutes | Records provisioned orders on chain (`ESIM_PROVISIONED_PENDING_CHAIN`) that their own event did not finish |
          *     | `sync_esim_status` | 4 hours | Syncs eSIM profile status (activationStatus) and per-bundle status from upstream vendors, transitions `UNAVAILABLE` eSIMs to `DEACTIVATED` after a 180-day grace window |
-         *     | `process_wallet_deployments` | 2 minutes | Executes wallet-deployment requests (factory/lazy route, resumable), backfills eSIM IDs, provisions the eSIM-wallet pool |
-         *     | `record_lazy_wallet_history` | 15 minutes | Records pending lazy-wallet purchase history for `NOT_DEPLOYED` accounts into the lazy registry |
+         *     | `process_wallet_deployments` | 2 minutes | Executes wallet-deployment requests (factory/lazy route, resumable), backfills eSIM IDs |
+         *     | `replenish_esim_wallet_pool` | 15 minutes | Fills the eSIM-wallet pool of `DEPLOYED` accounts below its size |
+         *     | `register_activity_watch` | 2 minutes | Adds deployed device wallets to the Address Activity webhook |
+         *     | `record_lazy_wallet_history` | 15 minutes | Records pending lazy-wallet purchase history into the lazy registry, or hands it to `retry_onchain_recording` once the wallet is deployed |
          *     | `reconcile_device_wallet_payments` | 30 minutes | Secondary confirmation for expired device-wallet payment sessions. Fulfils the order upon confirmation or marks `PAYMENT_FAILED`/`ABANDONED` |
          *     | `reconcile_promotion_holds` | 24 hours | Releases promotion holds left on orders that ended `ABANDONED` or `PAYMENT_FAILED` |
          *     | `release_referral_rewards` | 24 hours | Pays referral rewards for completed referee orders, and forfeits claims on orders that failed after payment |
+         *     | `sweep_stuck_orders` | 1 minute | Recovers stale webhook events and orders stuck in fulfilment |
          */
         post: operations["adminJobsRun"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/jobs/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List scheduled job runs
+         * @description Runs recorded with `JOB_EXECUTION_MODE=queue`, newest first. Runs are kept 7 days.
+         *     Runs executed with `JOB_EXECUTION_MODE=inline` are not listed.
+         *
+         *     > **Not callable by clients.** Operations use only.
+         *
+         *     **Access control:** Requires the scheduler admin bearer token.
+         */
+        get: operations["adminListJobRuns"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1198,8 +1245,8 @@ export interface paths {
         post?: never;
         /**
          * Allow service region
-         * @description Removes a service region code from the denylist, re-enabling its
-         *     LOCAL plans in catalogue responses and its code in service regions.
+         * @description Removes a service region code from the denylist, re-enabling its LOCAL plans in catalogue
+         *     responses and its code in service regions from the next request on every instance.
          *
          *     Idempotent — allowing a region that is not currently denied is a no-op.
          *
@@ -1474,9 +1521,17 @@ export interface paths {
          *     If Moonpay has also confirmed, advances and triggers fulfilment.
          *     Otherwise no-op — the Moonpay webhook completes the dual confirmation.
          *
-         *     **Error handling:** All non-signature errors are caught, logged, and return
-         *     200 to prevent Stripe retry storms. Only signature verification failures
-         *     return a non-200 status.
+         *     **Processing mode** (`WEBHOOK_PROCESSING_MODE`, during the cutover to the job worker):
+         *     - `queue`: a verified `invoice.paid` or `invoice.overpaid` event is stored, keyed by the
+         *       Stripe event ID, and queued for the worker, then 200 is returned. Processing runs on the
+         *       worker, and a failure is retried there: up to 8 attempts over about 10 minutes. A
+         *       redelivery of an event already processed is acknowledged without processing it again.
+         *       Other event types are acknowledged without being stored.
+         *     - `inline` (default): the event is processed inside the request.
+         *
+         *     **Error handling:** A signature failure returns 400. In `queue` mode, a failure to store the
+         *     event returns 500, so Stripe retries the delivery. In `inline` mode every other error is
+         *     caught, logged and answered with 200, to prevent Stripe retry storms.
          *
          *     **Correlation ID:** This endpoint is exempt from the `x-correlation-id`
          *     requirement. A server-generated UUID prefixed with `exempt-` is used.
@@ -1532,9 +1587,17 @@ export interface paths {
          *        for manual review with `HELIO_STRIPE_DISCREPANCY` reason, proceed to
          *        fulfilment regardless (customer has paid per Moonpay).
          *
-         *     **Error handling:** All non-signature errors are caught, logged, and return
-         *     200 to prevent Moonpay retry storms. Only signature verification failures
-         *     return a non-200 status.
+         *     **Processing mode** (`WEBHOOK_PROCESSING_MODE`, during the cutover to the job worker):
+         *     - `queue`: a verified completed payment (step 2) is stored, keyed by the transaction ID
+         *       (`transactionObject.id`, or the SHA-256 of the raw body when absent), and queued for the
+         *       worker, then 200 is returned. Steps 3–8 run on the worker, and a failure is retried there:
+         *       up to 8 attempts over about 10 minutes. A redelivery of a payment already processed is
+         *       acknowledged without processing it again. Anything else is acknowledged without being stored.
+         *     - `inline` (default): the payload is processed inside the request.
+         *
+         *     **Error handling:** A signature failure returns 400. In `queue` mode, a failure to store the
+         *     event returns 500, so Moonpay retries the delivery. In `inline` mode every other error is
+         *     caught, logged and answered with 200, to prevent Moonpay retry storms.
          *
          *     **Correlation ID:** This endpoint is exempt from the `x-correlation-id`
          *     requirement. A server-generated UUID prefixed with `exempt-` is used.
@@ -1594,13 +1657,27 @@ export interface paths {
          *     PAYMENT_PENDING -> PAYMENT_VERIFIED transition and the PaymentTransaction unique
          *     (transactionHash, logIndex) index. The webhook keeps no per-order state.
          *
-         *     **Confirmation:** Alchemy fires at `latest`. The handler polls the SDK's
-         *     `admin.utils.verifyProtocolPayment` until the settlement transaction reaches `latest`
-         *     finality (transaction batch is posted to Base L2), then verifies intent and fulfils.
-         *     The reconcile job is a secondary fallback for payments not confirmed via the webhook.
+         *     **Confirmation:** Alchemy fires at `latest`. The handler reads the settlement with the SDK's
+         *     `admin.utils.verifyProtocolPayment`, accepting `latest` finality, then verifies intent and
+         *     fulfils. A settlement that cannot be read yet is read again: `inline` re-reads every 20 s, up
+         *     to 10 reads; `queue` retries the delivery. The reconcile job is the fallback for payments not
+         *     confirmed via the webhook.
          *
-         *     **Error handling:** All non-signature errors are caught, logged, and return 200 to
-         *     prevent Alchemy retry storms. Only signature verification failures return non-200.
+         *     **Processing mode** (`WEBHOOK_PROCESSING_MODE`, during the cutover to the job worker):
+         *     - `queue`: a verified delivery carrying at least one `DataBundleBoughtWithToken` log is
+         *       stored, keyed by the Alchemy event ID (`id`, or the SHA-256 of the raw body when absent),
+         *       and queued for the worker, then 200 is returned. Steps 3–4 run on the worker, one log after
+         *       another. A settlement that cannot be read yet, or a database or RPC failure, retries the whole
+         *       delivery (up to 8 attempts over about 10 minutes); logs already settled are absorbed by the
+         *       idempotency guards above. A settlement still unreadable on the last attempt is left to the
+         *       reconcile job. A malformed log or one without a correlating order is skipped.
+         *       A redelivery of an event already processed is acknowledged without processing it again.
+         *       A delivery without such a log is acknowledged without being stored.
+         *     - `inline` (default): steps 2–4 run as described, after the 200 for step 4.
+         *
+         *     **Error handling:** A signature failure returns 401. In `queue` mode, a failure to store the
+         *     event returns 500, so Alchemy retries the delivery. In `inline` mode every other error is
+         *     caught, logged and answered with 200, to prevent Alchemy retry storms.
          *
          *     **Correlation ID:** Exempt from the `x-correlation-id` requirement; a server-generated
          *     `exempt-` UUID is used.
@@ -1781,6 +1858,7 @@ export interface components {
              *     | `REQUIRED_HEADER_FIELD` | 400 | A required header is missing |
              *     | `NOT_FOUND` | 404 | Entity not found by the provided identifier |
              *     | `SERVICE_OVERLOADED` | 503 | The instance is at its in-flight request cap; retry after `Retry-After` |
+             *     | `SERVICE_UNAVAILABLE` | 503 | A store the request depends on is unavailable, the request was not processed |
              *
              *     **Auth and DPoP errors**
              *
@@ -1803,7 +1881,7 @@ export interface components {
              *
              *     | Code | Status | Meaning |
              *     |------|--------|---------|
-             *     | `NO_SERVICE_REGIONS_PROVIDED` | 400 | `serviceRegionCode` query parameter is missing |
+             *     | `NO_SERVICE_REGIONS_PROVIDED` | 400 | `serviceRegionCode` query parameter is applied but empty |
              *     | `NO_VENDORS_PROVIDED` | 400 | `vendors` array is missing or empty |
              *     | `INVALID_VENDORS` | 400 | One or more vendor identifiers are not recognised |
              *
@@ -1815,6 +1893,7 @@ export interface components {
              *     | `ORDER_NOT_CANCELLABLE` | 409 | The order is not an unpaid `PAYMENT_PENDING` order, or a payment for it was received |
              *     | `STRIPE_INVOICE_VOID_FAILED` | 424 | Stripe could not void the order's invoice on cancellation |
              *     | `ORDER_CREATION_FAILED` | 500 | On-chain buyDataBundle transaction failed |
+             *     | `ADMIN_TRANSACTION_LANE_UNAVAILABLE` | 503 | On-chain transactions cannot be sent right now, the order was not created |
              *
              *     **eSIM errors**
              *
@@ -2142,10 +2221,10 @@ export interface components {
              * @description Present while `walletState` is `DEPLOYING`, and after a terminal deployment
              *     failure so the client can render the reason:
              *
-             *     - `STALLED` (a on-chain transaction was executed and the wallet exists and
-             *     the request is retryable) is surfaced while `DEPLOYING`.
-             *     - `FAILED` (nothing was executed, the account reverted and is retryable
-             *     as a fresh request) is surfaced while `NOT_DEPLOYED`.
+             *     - `STALLED` (a deployment transaction was sent and the request is retryable
+             *     in place) is surfaced while `DEPLOYING`.
+             *     - `FAILED` (no deployment transaction was sent, the account reverted and is
+             *     retryable as a fresh request) is surfaced while `NOT_DEPLOYED`.
              *     - `null` once `DEPLOYED` or when no deployment has ever been requested.
              */
             deployment: {
@@ -2154,7 +2233,8 @@ export interface components {
                 /** @enum {string} */
                 status: "PENDING" | "IN_PROGRESS" | "COMPLETED" | "STALLED" | "FAILED";
                 /**
-                 * @description Next unresolved step; null once all steps are resolved.
+                 * @description Next unresolved step, null once all steps are resolved.
+                 *     `POOL` is no longer run as part of a deployment.
                  * @enum {string|null}
                  */
                 currentStep: "FLUSH" | "ROUTE" | "DEPLOY" | "COPY" | "BACKFILL" | "POOL" | null;
@@ -2357,6 +2437,16 @@ export interface components {
              */
             isUnlimited: boolean;
             /**
+             * @description Tier of an unlimited data plan, `null` for capped plans. `info` carries the plan's
+             *     fair-use terms.
+             *
+             *     - `BASIC` — entry-level unlimited plan.
+             *     - `PREMIUM` — premium unlimited plan.
+             * @example null
+             * @enum {string|null}
+             */
+            unlimitedTier: "BASIC" | "PREMIUM" | null;
+            /**
              * @description Plan validity in days from activation. `null` for plans without a fixed validity window.
              * @example 30
              */
@@ -2507,7 +2597,7 @@ export interface components {
             }[];
         };
         CatalogueResponse: {
-            /** @description Paginated array of active catalogue plan entries for the requested service region and filters. */
+            /** @description Paginated array of active catalogue plan entries matching the filters, for one service region or all of them. */
             plans: components["schemas"]["CataloguePlan"][];
             /**
              * @description Current page number (1-based).
@@ -2965,10 +3055,11 @@ export interface components {
              *     - `PLAN_DEACTIVATED` — the plan was deactivated between payment and fulfilment.
              *     - `ON_CHAIN_RECORDING_FAILED` — on-chain purchase recording failed after retries; the eSIM works.
              *     - `VENDOR_FULFILMENT_FAILED` — the vendor permanently rejected the order after payment.
+             *     - `VENDOR_OUTCOME_UNKNOWN` — the vendor may have processed the order, but its outcome could not be confirmed.
              *     - `ESIM_DELIVERY_FAILED` — eSIM wallet deployment or record persistence failed after the vendor fulfilled.
              *     - `WALLET_REGISTRATION_FAILED` — on-chain device wallet registration failed after payment.
              *     - `DEPLOYMENT_STALLED` — the device wallet deployment stalled.
-             *     - `LAZY_HISTORY_DISAGREEMENT` — lazy purchase history was still pending on a deployed account.
+             *     - `LAZY_HISTORY_DISAGREEMENT` — lazy purchase history was pending for a device without an account.
              *     - `WEBHOOK_INTENT_MISMATCH` — a confirmed on-chain payment did not match the order.
              *     - `PAID_ON_CHAIN_VENDOR_FAILED` — a device-wallet payment settled but the vendor rejected the order.
              *     - `INVOICE_MARKING_FAILED` — the eSIM was delivered, but marking the device-wallet invoice paid failed.
@@ -3412,6 +3503,13 @@ export interface components {
              */
             isUnlimited: boolean;
             /**
+             * @description Tier of an unlimited data plan, snapshotted from the catalogue plan at fulfilment time.
+             *     `null` for capped plans. Absent on entries recorded before tiers were introduced.
+             * @example null
+             * @enum {string|null}
+             */
+            unlimitedTier?: "BASIC" | "PREMIUM" | null;
+            /**
              * @description Coverage scope, snapshotted from the catalogue plan at fulfilment time.
              * @example LOCAL
              * @enum {string}
@@ -3461,6 +3559,12 @@ export interface components {
             sms: number | null;
             /** @description True if at least one active bundle is unlimited. */
             isUnlimited: boolean;
+            /**
+             * Format: date-time
+             * @description When the vendor reading was taken. Readings are cached for up to 15 minutes.
+             *     Null when `usageError` is set.
+             */
+            fetchedAt: string | null;
             /** @description Furthest-future expiry among active bundles (vendor timestamp). Null if none active. */
             expiresAt: string | null;
             /** @description Per-eSIM usage-computation error message, or null on success. */
@@ -3537,66 +3641,57 @@ export interface components {
              *
              *     Must be one of the configured job names in `src/configs/jobConfigs.js`.
              *     Unrecognised names are rejected with `INVALID_VALUE`.
+             *     With JOB_EXECUTION_MODE=queue, a sweep's run result is { found, enqueued, pending, skipped }, plus purged for `cleanup_abandoned_orders`.
+             *     `sync_esim_status` returns { deactivated, vendor1, vendor2 }, with those sweep counts per vendor.
              *
              *     | Job name | Window | Description |
              *     |----------|--------|-------------|
              *     | `refresh_catalogue` | 24 hours | Fetches the latest plan catalogue from all configured vendors, upserts plan documents, and runs the compression pass |
-             *     | `cleanup_abandoned_orders` | 24 hours | Voids/deletes Stripe invoices and marks orders stuck in `CREATED` or `PAYMENT_PENDING` beyond the 24-hour TTL as `ABANDONED`. `DEVICE_WALLET` orders at `PAYMENT_PENDING` are excluded. Deletes `ABANDONED` orders older than 30 days |
-             *     | `retry_vendor_fulfilment` | 3 minutes | Retries orders at `VENDOR_RETRY_PENDING` (transient vendor failures). Max 2 retries before `VENDOR_FAILED` |
-             *     | `retry_onchain_recording` | 15 minutes | Retries `buildBuyDataBundleTxn` for orders at `ESIM_PROVISIONED_PENDING_CHAIN`. Max 2 retries before `COMPLETED` + `flaggedForManualReview` |
-             *     | `sync_esim_status` | 4 hours | Syncs eSIM profile status (activationStatus) and per-bundle status from upstream vendors, transitions `UNAVAILABLE` eSIMs to `DEACTIVATED` after a 180-day grace window |
-             *     | `process_wallet_deployments` | 2 minutes | Executes wallet-deployment requests (factory/lazy route, resumable), backfills eSIM IDs, provisions the eSIM-wallet pool |
-             *     | `record_lazy_wallet_history` | 15 minutes | Records pending lazy-wallet purchases (`isLazyWalletTransaction`, `ESIM_PROVISIONED_PENDING_CHAIN`) into the lazy registry for `NOT_DEPLOYED` accounts, grouped by device |
-             *     | `reconcile_device_wallet_payments` | 30 minutes | Secondary confirmation for expired device-wallet payment sessions: confirms via chain (`usedPaymentReferences` / bundler receipt) and fulfils, or marks `PAYMENT_FAILED`/`ABANDONED` and returns the eSIM wallet to the pool |
-             *     | `reconcile_promotion_holds` | 24 hours | Releases promotion holds and the first-order slot left on orders that ended `ABANDONED` or `PAYMENT_FAILED`, or were since deleted, when the writer's own release did not complete |
-             *     | `release_referral_rewards` | 24 hours | Settles captured referral claims: credits the referrer's reward once the referee's order is `COMPLETED`, and forfeits it when that order ends `VENDOR_FAILED`, `ESIM_PROVISION_FAILED` or `ON_CHAIN_FAILED`, or the referrer is deleted |
+             *     | `cleanup_abandoned_orders` | 24 hours | Enqueues one `abandon_order` job per order stuck in `CREATED` or `PAYMENT_PENDING` beyond the 24-hour TTL (`DEVICE_WALLET` orders at `PAYMENT_PENDING` and orders flagged for manual review are excluded). Each job voids or deletes the Stripe invoice and marks the order `ABANDONED`, returning the eSIM wallet order took from the pool. When the invoice is already paid, `invoice.paid` processing is replayed instead and the order is not abandoned; a crypto order still awaiting MoonPay is flagged `MOONPAY_STRIPE_DISCREPANCY`. Deletes `ABANDONED` orders older than 30 days |
+             *     | `retry_vendor_fulfilment` | 3 minutes | Enqueues one `retry_vendor_order` job per order at `VENDOR_RETRY_PENDING` (transient vendor failures). Max 2 retries before `VENDOR_FAILED` |
+             *     | `retry_onchain_recording` | 15 minutes | Enqueues one `record_order_onchain` job per order at `ESIM_PROVISIONED_PENDING_CHAIN` that its own event did not finish. Each job runs the unfinished steps (eSIM wallet, identifier, purchase) and marks the order `COMPLETED`. Max 15 runs per order, then `COMPLETED` + `flaggedForManualReview` |
+             *     | `sync_esim_status` | 4 hours | Moves eSIMs `UNAVAILABLE` for 180 days to `DEACTIVATED`, then enqueues one rate-limited `sync_esim` job per `RELEASED` or `INSTALLED` eSIM, on a queue per vendor. Each job syncs the eSIM's activationStatus and per-bundle status. `UNAVAILABLE` and `DEACTIVATED` are stored only when repeated readings confirm them. An eSIM whose plans are all `FINISHED` or `EXPIRED` is synced every 7 days instead of every run. |
+             *     | `process_wallet_deployments` | 2 minutes | Enqueues one `deploy_wallet` job per active wallet-deployment request that its own event did not finish. Each job runs the unfinished steps (factory or lazy route) and marks the account `DEPLOYED`. Max 15 runs per request |
+             *     | `replenish_esim_wallet_pool` | 15 minutes | Enqueues one `replenish_account_pool` job per `DEPLOYED` account whose eSIM-wallet pool is below its size |
+             *     | `register_activity_watch` | 2 minutes | Adds deployed device wallets that are not watched yet to the Address Activity webhook, up to 500 per run |
+             *     | `record_lazy_wallet_history` | 15 minutes | Enqueues one `record_device_history` job per device with pending lazy-wallet purchases (`isLazyWalletTransaction`, `ESIM_PROVISIONED_PENDING_CHAIN`). Each job records them in the lazy registry while the account is `NOT_DEPLOYED`, or hands them to `retry_onchain_recording` once it is `DEPLOYED`. Max 15 runs per order, then `COMPLETED` + `flaggedForManualReview` |
+             *     | `reconcile_device_wallet_payments` | 30 minutes | Enqueues one `reconcile_device_wallet_payment` job per expired device-wallet payment session, skipping orders flagged for manual review. Each job confirms the payment via chain (`usedPaymentReferences` / bundler receipt) and fulfils, or marks `PAYMENT_FAILED`/`ABANDONED` and returns the eSIM wallet to the pool |
+             *     | `reconcile_promotion_holds` | 24 hours | Enqueues one `reconcile_order_holds` job per order with held promotion holds that ended `ABANDONED` or `PAYMENT_FAILED`, or was deleted. Each job releases the holds and the first-order slot the order's writer did not release |
+             *     | `release_referral_rewards` | 24 hours | Enqueues one `settle_referral_claim` job per captured referral claim without an outcome. Each job credits the referrer's reward once the referee's order is `COMPLETED`, and forfeits it when that order ends `VENDOR_FAILED`, `ESIM_PROVISION_FAILED` or `ON_CHAIN_FAILED`, or the referrer is deleted |
+             *     | `sweep_stuck_orders` | 1 minute | Re-enqueues `RECEIVED` webhook events older than 1 minute and `PAYMENT_VERIFIED` orders aged 2 minutes to 24 hours. Flags `VENDOR_PROCESSING` orders older than 10 minutes `VENDOR_FAILED` / `VENDOR_OUTCOME_UNKNOWN`. Resumes the post-vendor steps of `ESIM_PROVISIONED` orders idle for 10 minutes, up to 3 times, then `ESIM_PROVISION_FAILED` / `ESIM_DELIVERY_FAILED` |
              * @example refresh_catalogue
              * @enum {string}
              */
-            job: "refresh_catalogue" | "cleanup_abandoned_orders" | "retry_vendor_fulfilment" | "retry_onchain_recording" | "sync_esim_status" | "process_wallet_deployments" | "record_lazy_wallet_history" | "reconcile_device_wallet_payments" | "reconcile_promotion_holds" | "release_referral_rewards";
+            job: "refresh_catalogue" | "cleanup_abandoned_orders" | "retry_vendor_fulfilment" | "retry_onchain_recording" | "sync_esim_status" | "process_wallet_deployments" | "replenish_esim_wallet_pool" | "register_activity_watch" | "record_lazy_wallet_history" | "reconcile_device_wallet_payments" | "reconcile_promotion_holds" | "release_referral_rewards" | "sweep_stuck_orders";
         };
-        /**
-         * @description Job execution result. Shape varies by job type.
-         *     Core fields are documented here. Inspect `result` for job-specific outcome details.
-         */
         RunJobResponse: {
+            /**
+             * @example true
+             * @enum {boolean}
+             */
+            ok: true;
             /**
              * @description Canonical name of the job that was invoked.
              * @example refresh_catalogue
              */
-            job?: string;
+            job: string;
             /**
-             * @description `true` if the job ran to completion (success or failure).
-             *
-             *     `false` if the job was skipped — typically due to a distributed lock
-             *     collision indicating a concurrent run is already in progress.
-             * @example true
+             * @description The job name and its window start.
+             * @example refresh_catalogue:2026-12-18T00:00:00.000Z
              */
-            executed?: boolean;
+            runKey: string;
             /**
-             * @description Job-specific result payload. Shape depends on the job invoked.
-             *
-             *     - `refresh_catalogue`: contains `vendorRefreshResults` array
-             *       (same shape as `POST /catalogue/refresh` response data).
-             *     - `cleanup_abandoned_orders`: contains count of orders updated.
-             *
-             *     `null` when `executed` is `false`.
-             * @example {
-             *       "vendorRefreshResults": [
-             *         {
-             *           "vendor": "VENDOR1",
-             *           "success": true,
-             *           "failureReason": null
-             *         },
-             *         {
-             *           "vendor": "VENDOR2",
-             *           "success": true,
-             *           "failureReason": null
-             *         }
-             *       ]
-             *     }
+             * @description `COMPLETED` when this call ran the job; `ALREADY_COMPLETED` when the window's run had
+             *     completed before.
+             * @example COMPLETED
+             * @enum {string}
              */
-            result?: Record<string, never> | null;
+            status: "COMPLETED" | "ALREADY_COMPLETED";
+            /**
+             * @description The job's return value, present when `status` is `COMPLETED`. Shape depends on the job.
+             * @example null
+             */
+            jobResponse?: unknown;
         };
         AccountSyncRequest: {
             /**
@@ -3947,6 +4042,76 @@ export interface components {
             ios: components["schemas"]["BFFPlatformClientVersions"];
             android: components["schemas"]["BFFPlatformClientVersions"];
         };
+        JobRun: {
+            /**
+             * @description The job name and its window start. One run per job and window.
+             * @example refresh_catalogue:2026-12-18T00:00:00.000Z
+             */
+            runKey: string;
+            /** @example refresh_catalogue */
+            job: string;
+            /**
+             * Format: date-time
+             * @description Start of the job's window, in UTC.
+             * @example 2026-12-18T00:00:00.000Z
+             */
+            windowStart: string;
+            /**
+             * @description | Status | Meaning |
+             *     |--------|---------|
+             *     | `QUEUED` | Waiting for the worker |
+             *     | `RUNNING` | The worker is executing the job |
+             *     | `COMPLETED` | The job finished; `result` holds its return value |
+             *     | `FAILED` | The job failed; `lastError` holds the reason. A trigger inside the window queues it again |
+             * @example COMPLETED
+             * @enum {string}
+             */
+            status: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
+            /**
+             * @description Executions so far, including a re-run after the worker stopped mid-job.
+             * @example 1
+             */
+            attempts: number;
+            /**
+             * @description Correlation ID of the trigger that queued the run. The job's log lines carry it.
+             * @example cron-refresh_catalogue-0b6f3c1e-8a7d-4f43-9c51-2f0d6c1a9e11
+             */
+            correlationId: string | null;
+            /**
+             * @description Failure message, cut at 500 characters. Null unless `FAILED`.
+             * @example null
+             */
+            lastError: string | null;
+            /**
+             * @description The job's return value once `COMPLETED`, otherwise null. Shape depends on the job.
+             * @example null
+             */
+            result: unknown;
+            /**
+             * Format: date-time
+             * @example 2026-12-18T00:00:01.120Z
+             */
+            queuedAt: string;
+            /**
+             * Format: date-time
+             * @example 2026-12-18T00:00:01.180Z
+             */
+            startedAt: string | null;
+            /**
+             * Format: date-time
+             * @example 2026-12-18T00:02:47.902Z
+             */
+            finishedAt: string | null;
+        };
+        JobRunList: {
+            /** @description Runs, newest first. */
+            runs: components["schemas"]["JobRun"][];
+            /**
+             * @description Pass as `before` to get the next page. Null on the last page.
+             * @example 6762f1a0c3b1a2b3c4d5e6f7
+             */
+            nextCursor: string | null;
+        };
         CampaignUsageBucket: {
             /** @example 12 */
             count: number;
@@ -4211,6 +4376,45 @@ export interface components {
                 "application/json": components["schemas"]["ErrorResponse"];
             };
         };
+        /**
+         * @description A store the request depends on is temporarily unavailable, so the request was not processed.
+         *     This is not an authentication failure: keep the current tokens and retry later with a fresh
+         *     DPoP proof. No `Retry-After` header is sent.
+         *
+         *     | Code | Meaning |
+         *     |------|---------|
+         *     | `SERVICE_UNAVAILABLE` | The DPoP replay store is unavailable |
+         */
+        ServiceUnavailableError: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "success": false,
+                 *       "code": "SERVICE_UNAVAILABLE",
+                 *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                 *       "message": "Service temporarily unavailable. Please try again later"
+                 *     }
+                 */
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /**
+         * @description The response the client holds (its `ETag` was sent in `If-None-Match`) is unchanged.
+         *     No body is sent, keep using the cached copy for another `max-age`.
+         */
+        NotModified: {
+            headers: {
+                /** @description The current ETag, equal to the one sent. */
+                ETag?: string;
+                /** @description `private, max-age=28800`. */
+                "Cache-Control"?: string;
+                [name: string]: unknown;
+            };
+            content?: never;
+        };
     };
     parameters: {
         /**
@@ -4247,6 +4451,12 @@ export interface components {
          * @example eyJhbGciOiJFUzI1NiIsInR5cCI6ImRwb3Arand0IiwiandrIjp7Imt0eSI6IkVDIiwiY3J2IjoiUC0yNTYiLCJ4IjoiLi4uIiwieSI6Ii4uLiJ9fQ.eyJqdGkiOiJhMWIyYzNkNC1lNWY2LTc4OTAtYWJjZC1lZjEyMzQ1Njc4OTAiLCJodG0iOiJQT1NUIiwiaHR1IjoiaHR0cHM6Ly9hcGkucGxhY2Vob2xkZXIuYXBwL3YxL29yZGVyIiwiaWF0IjoxNzQ1MDY0MDAwLCJhdGgiOiJCQVNFNjRVUkxfT0ZfU0hBMjU2X0hBU0gifQ.signature
          */
         DPoP: string;
+        /**
+         * @description The `ETag` of a previously received response. When it still matches, the server returns
+         *     `304 Not Modified` without a body, and the client keeps using its copy.
+         * @example W/"q3Z9xH1bLk2T.a8Vd0QmE4sYc.5bB0c2rX7…"
+         */
+        IfNoneMatch: string;
     };
     requestBodies: never;
     headers: never;
@@ -4564,6 +4774,7 @@ export interface operations {
             };
             404: components["responses"]["AccountDeletedError"];
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     accountDelete: {
@@ -4677,6 +4888,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     accountGetWallet: {
@@ -4776,6 +4988,7 @@ export interface operations {
             };
             404: components["responses"]["AccountDeletedError"];
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     accountWalletDeploy: {
@@ -4891,6 +5104,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     accountGetReferral: {
@@ -4986,6 +5200,7 @@ export interface operations {
             };
             404: components["responses"]["AccountDeletedError"];
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     accountGetCredit: {
@@ -5131,6 +5346,7 @@ export interface operations {
             };
             404: components["responses"]["AccountDeletedError"];
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     accountGetActivity: {
@@ -5255,20 +5471,22 @@ export interface operations {
             };
             404: components["responses"]["AccountDeletedError"];
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     catalogueGetPlans: {
         parameters: {
-            query: {
+            query?: {
                 /**
-                 * @description Service region code to filter plans by.
+                 * @description Service region code to filter plans by. Omit it to return plans for all regions.
+                 *     An empty value is rejected.
                  *     Case-insensitive — normalised to uppercase by the server.
                  *
                  *     Obtain valid values from `GET /catalogue/service-regions`.
                  *     Pass the `code` field from any entry in the response.
                  * @example GB
                  */
-                serviceRegionCode: string;
+                serviceRegionCode?: string;
                 /**
                  * @description Filter by plan type.
                  * @example DATA
@@ -5324,6 +5542,12 @@ export interface operations {
                  * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
                  */
                 "x-correlation-id": components["parameters"]["CorrelationId"];
+                /**
+                 * @description The `ETag` of a previously received response. When it still matches, the server returns
+                 *     `304 Not Modified` without a body, and the client keeps using its copy.
+                 * @example W/"q3Z9xH1bLk2T.a8Vd0QmE4sYc.5bB0c2rX7…"
+                 */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path?: never;
             cookie?: never;
@@ -5333,6 +5557,10 @@ export interface operations {
             /** @description Catalogue plans returned successfully. */
             200: {
                 headers: {
+                    /** @description Weak validator for this page; send it in `If-None-Match`. Absent when the cache is unavailable. */
+                    ETag?: string;
+                    /** @description `private, max-age=28800`: clients may reuse the response for 8 hours, shared caches must not store it. */
+                    "Cache-Control"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5350,6 +5578,7 @@ export interface operations {
                      *             "sms": null,
                      *             "voice": null,
                      *             "isUnlimited": false,
+                     *             "unlimitedTier": null,
                      *             "validity": 30,
                      *             "isLongDuration": false,
                      *             "isAutoStart": true,
@@ -5395,12 +5624,13 @@ export interface operations {
                     };
                 };
             };
+            304: components["responses"]["NotModified"];
             /**
              * @description Query parameter validation failed.
              *
              *     | Code | Meaning |
              *     |------|---------|
-             *     | `NO_SERVICE_REGIONS_PROVIDED` | `serviceRegionCode` query parameter is missing or empty |
+             *     | `NO_SERVICE_REGIONS_PROVIDED` | `serviceRegionCode` query parameter is applied but is empty |
              *     | `INVALID_VALUE` | A parameter value does not match the accepted enum or format |
              *     | `INVALID_PAGINATION_PARAMS` | `page` or `pageSize` is not a valid positive integer or exceeds the maximum |
              */
@@ -5437,6 +5667,12 @@ export interface operations {
                  * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
                  */
                 "x-correlation-id": components["parameters"]["CorrelationId"];
+                /**
+                 * @description The `ETag` of a previously received response. When it still matches, the server returns
+                 *     `304 Not Modified` without a body, and the client keeps using its copy.
+                 * @example W/"q3Z9xH1bLk2T.a8Vd0QmE4sYc.5bB0c2rX7…"
+                 */
+                "If-None-Match"?: components["parameters"]["IfNoneMatch"];
             };
             path?: never;
             cookie?: never;
@@ -5446,6 +5682,10 @@ export interface operations {
             /** @description Service regions returned successfully. */
             200: {
                 headers: {
+                    /** @description Weak validator for this page; send it in `If-None-Match`. Absent when the cache is unavailable. */
+                    ETag?: string;
+                    /** @description `private, max-age=28800`: clients may reuse the response for 8 hours; shared caches must not store it. */
+                    "Cache-Control"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -5493,6 +5733,7 @@ export interface operations {
                     };
                 };
             };
+            304: components["responses"]["NotModified"];
             500: components["responses"]["InternalServerError"];
         };
     };
@@ -5817,13 +6058,16 @@ export interface operations {
                 };
             };
             /**
-             * @description Order creation failed due to a transient error, or the instance is at its order
-             *     creation cap. `SERVICE_OVERLOADED` responses carry `Retry-After`.
+             * @description Order creation failed due to a transient error, the instance is at its order
+             *     creation cap, or the DPoP replay store is unavailable. `SERVICE_OVERLOADED`
+             *     responses carry `Retry-After`.
              *
              *     | Code | Meaning |
              *     |------|---------|
              *     | `DEVICE_WALLET_QUOTE_FAILED` | Quote generation failed for the payment session. |
+             *     | `ADMIN_TRANSACTION_LANE_UNAVAILABLE` | A new eSIM wallet had to be deployed and on-chain transactions cannot be sent right now. The order is marked `PAYMENT_FAILED`, retry with a new idempotency key |
              *     | `SERVICE_OVERLOADED` | The instance is serving its maximum of 25 concurrent order creations |
+             *     | `SERVICE_UNAVAILABLE` | The DPoP replay store is unavailable, the order was not created |
              */
             503: {
                 headers: {
@@ -5992,6 +6236,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     orderList: {
@@ -6088,6 +6333,7 @@ export interface operations {
             401: components["responses"]["DPoPAuthError"];
             404: components["responses"]["AccountDeletedError"];
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     orderGetStatus: {
@@ -6174,6 +6420,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     orderSubmitPayment: {
@@ -6326,6 +6573,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     orderCancel: {
@@ -6505,6 +6753,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     esimList: {
@@ -6573,6 +6822,7 @@ export interface operations {
             401: components["responses"]["DPoPAuthError"];
             404: components["responses"]["AccountDeletedError"];
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     esimGetDetail: {
@@ -6740,6 +6990,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     esimCheckCompatibility: {
@@ -6874,11 +7125,20 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     esimGetUsage: {
         parameters: {
-            query?: never;
+            query?: {
+                /**
+                 * @description When `true`, usage is fetched live from the vendor and the cache is updated.
+                 *     A reading fetched in the last 30 seconds is returned as is. If the live fetch fails
+                 *     and a cached reading exists, the cached reading is returned (its `fetchedAt` shows its age).
+                 * @example true
+                 */
+                refresh?: boolean;
+            };
             header: {
                 /**
                  * @description Client-generated request correlation identifier.
@@ -6949,7 +7209,8 @@ export interface operations {
                      *             "voice": null,
                      *             "sms": null,
                      *             "isUnlimited": false,
-                     *             "expiresAt": "2026-05-22T06:28:04.250178Z",
+                     *             "fetchedAt": "2026-12-16T09:41:07.512Z",
+                     *             "expiresAt": "2026-12-22T06:28:04.250178Z",
                      *             "usageError": null
                      *           }
                      *         ]
@@ -6962,10 +7223,11 @@ export interface operations {
                 };
             };
             /**
-             * @description The provided `eSimRef` belongs to a different device.
+             * @description The request is invalid, or the provided `eSimRef` belongs to a different device.
              *
              *     | Code | Meaning |
              *     |------|---------|
+             *     | `INVALID_VALUE` | `eSimRef` is not a valid ObjectId, or `refresh` is not `true` or `false` |
              *     | `ESIM_NOT_FOUND_FOR_DEVICE` | eSIM exists but is not associated with the authenticated device |
              */
             400: {
@@ -6987,6 +7249,7 @@ export interface operations {
             401: components["responses"]["DPoPAuthError"];
             404: components["responses"]["AccountDeletedError"];
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     esimSetLabel: {
@@ -7147,6 +7410,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     couponGetByCode: {
@@ -7247,6 +7511,7 @@ export interface operations {
                 };
             };
             500: components["responses"]["InternalServerError"];
+            503: components["responses"]["ServiceUnavailableError"];
         };
     };
     diagnosticsSentryTest: {
@@ -7340,14 +7605,48 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Job dispatch acknowledged. Inspect `executed` and `result` for outcome. */
+            /**
+             * @description `queue`: the window's run already exists and is returned unchanged.
+             *     `inline`: the job ran, or the window's run had already completed.
+             */
             200: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["SuccessResponse"] & {
-                        data?: components["schemas"]["RunJobResponse"];
+                        data?: components["schemas"]["JobRun"] | components["schemas"]["RunJobResponse"];
+                    };
+                };
+            };
+            /** @description `queue` only: the run was queued for the job worker. */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                     *       "message": "Request Accepted",
+                     *       "data": {
+                     *         "runKey": "refresh_catalogue:2026-12-18T00:00:00.000Z",
+                     *         "job": "refresh_catalogue",
+                     *         "windowStart": "2026-12-18T00:00:00.000Z",
+                     *         "status": "QUEUED",
+                     *         "attempts": 0,
+                     *         "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                     *         "lastError": null,
+                     *         "result": null,
+                     *         "queuedAt": "2026-12-18T04:00:01.120Z",
+                     *         "startedAt": null,
+                     *         "finishedAt": null
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponse"] & {
+                        data?: components["schemas"]["JobRun"];
                     };
                 };
             };
@@ -7378,7 +7677,7 @@ export interface operations {
             };
             401: components["responses"]["AdminTokenError"];
             /**
-             * @description The job is already running for the current window.
+             * @description `inline` only: the job is already running for the current window.
              *
              *     | Code | Meaning |
              *     |------|---------|
@@ -7400,6 +7699,125 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            500: components["responses"]["InternalServerError"];
+            /**
+             * @description `queue` only: the job queue (kv-queue) did not take the run. The run stays `QUEUED` and
+             *     the next trigger in the window enqueues it again.
+             *
+             *     | Code | Meaning |
+             *     |------|---------|
+             *     | `SERVICE_UNAVAILABLE` | kv-queue is unavailable |
+             */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "code": "SERVICE_UNAVAILABLE",
+                     *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                     *       "message": "Service temporarily unavailable. Please try again later"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    adminListJobRuns: {
+        parameters: {
+            query?: {
+                /** @description A configured job name. */
+                job?: string;
+                status?: "QUEUED" | "RUNNING" | "COMPLETED" | "FAILED";
+                /** @description Earliest `windowStart`, inclusive. */
+                from?: string;
+                /** @description Latest `windowStart`, inclusive. Not before `from`. */
+                to?: string;
+                /** @description The `nextCursor` of the previous page. */
+                before?: string;
+                limit?: number;
+            };
+            header: {
+                /**
+                 * @description Client-generated request correlation identifier.
+                 *
+                 *     Propagated through all log entries produced during the handling of an individual request.
+                 *     Echoed back in the `correlationId` field of the response envelope.
+                 *
+                 *     Use a UUID v4 per request.
+                 * @example a1b2c3d4-e5f6-7890-abcd-ef1234567890
+                 */
+                "x-correlation-id": components["parameters"]["CorrelationId"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description A page of runs. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": true,
+                     *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                     *       "message": "Success",
+                     *       "data": {
+                     *         "runs": [
+                     *           {
+                     *             "runKey": "retry_vendor_fulfilment:2026-12-18T10:06:00.000Z",
+                     *             "job": "retry_vendor_fulfilment",
+                     *             "windowStart": "2026-12-18T10:06:00.000Z",
+                     *             "status": "FAILED",
+                     *             "attempts": 1,
+                     *             "correlationId": "cron-retry_vendor_fulfilment-5d1c0e0b-1f7e-4d0a-8c35-7f1a3e2b9c40",
+                     *             "lastError": "Vendor1 token refresh failed",
+                     *             "result": null,
+                     *             "queuedAt": "2026-12-18T10:06:00.412Z",
+                     *             "startedAt": "2026-12-18T10:06:00.455Z",
+                     *             "finishedAt": "2026-12-18T10:06:11.903Z"
+                     *           }
+                     *         ],
+                     *         "nextCursor": "6762f1a0c3b1a2b3c4d5e6f7"
+                     *       }
+                     *     }
+                     */
+                    "application/json": components["schemas"]["SuccessResponse"] & {
+                        data?: components["schemas"]["JobRunList"];
+                    };
+                };
+            };
+            /**
+             * @description Request validation failed.
+             *
+             *     | Code | Meaning |
+             *     |------|---------|
+             *     | `INVALID_VALUE` | `job` is not a configured job, `status` is unknown, `from` or `to` is not a date, `from` is after `to`, or `before` is not a cursor |
+             *     | `INVALID_PAGINATION_PARAMS` | `limit` is not a positive integer, or is above 200 |
+             */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "code": "INVALID_VALUE",
+                     *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                     *       "message": "status DONE is invalid"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            401: components["responses"]["AdminTokenError"];
             500: components["responses"]["InternalServerError"];
         };
     };
@@ -7612,6 +8030,30 @@ export interface operations {
             };
             401: components["responses"]["AdminTokenError"];
             500: components["responses"]["InternalServerError"];
+            /**
+             * @description The change is saved but could not be published to the cache, so instances would keep
+             *     serving the previous denylist. Retry the request; it is idempotent.
+             *
+             *     | Code | Meaning |
+             *     |------|---------|
+             *     | `SERVICE_UNAVAILABLE` | The denylist cache could not be updated |
+             */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "code": "SERVICE_UNAVAILABLE",
+                     *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                     *       "message": "Service temporarily unavailable. Please try again later"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     adminRegionAllow: {
@@ -7688,6 +8130,30 @@ export interface operations {
             };
             401: components["responses"]["AdminTokenError"];
             500: components["responses"]["InternalServerError"];
+            /**
+             * @description The change is saved but could not be published to the cache, so instances would keep
+             *     serving the previous denylist. Retry the request; it is idempotent.
+             *
+             *     | Code | Meaning |
+             *     |------|---------|
+             *     | `SERVICE_UNAVAILABLE` | The denylist cache could not be updated |
+             */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    /**
+                     * @example {
+                     *       "success": false,
+                     *       "code": "SERVICE_UNAVAILABLE",
+                     *       "correlationId": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+                     *       "message": "Service temporarily unavailable. Please try again later"
+                     *     }
+                     */
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
         };
     };
     adminListCampaigns: {
@@ -8463,8 +8929,8 @@ export interface operations {
         };
         responses: {
             /**
-             * @description Event received and acknowledged. Returned for both processed and
-             *     ignored event types, and for all non-signature business logic errors.
+             * @description Event received and acknowledged: queued (`queue` mode) or processed (`inline` mode).
+             *     Also returned for ignored event types, and in `inline` mode for business logic errors.
              */
             200: {
                 headers: {
@@ -8505,6 +8971,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            500: components["responses"]["InternalServerError"];
         };
     };
     webhookMoonpay: {
@@ -8540,8 +9007,9 @@ export interface operations {
         };
         responses: {
             /**
-             * @description Event received and acknowledged. Returned for both successfully processed
-             *     events and all non-signature business logic errors.
+             * @description Event received and acknowledged: queued (`queue` mode) or processed (`inline` mode).
+             *     Also returned for payloads that are not completed payments, and in `inline` mode for
+             *     business logic errors.
              */
             200: {
                 headers: {
@@ -8582,6 +9050,7 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            500: components["responses"]["InternalServerError"];
         };
     };
     webhookChain: {
@@ -8613,7 +9082,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Event received (always returned except on signature failure). */
+            /** @description Event received: queued (`queue` mode) or accepted for processing (`inline` mode). */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -8632,6 +9101,7 @@ export interface operations {
                 };
                 content?: never;
             };
+            500: components["responses"]["InternalServerError"];
         };
     };
     webhookActivityTransfers: {

@@ -18,7 +18,7 @@ import { useTheme } from "@/providers/theme-context";
 import { esimDisplayName, planForOrder } from "@/features/esim/esim-display";
 import { openInstallation } from "@/features/esim/esim-install";
 import { colorForStatus, isTopupOrder, labelForStatus, labelForPricing } from "../order-status";
-import { formatCents } from "@/lib/format";
+import { formatCents, unlimitedLabel } from "@/lib/format";
 import type { PlanHistoryEntry } from "@/lib/api/bff/esim";
 import { CopyRow, DetailSection, InfoRow, LinkRow, TitleRow } from "@/components/ui/detail-rows";
 import { logger } from "@/lib/logger";
@@ -93,7 +93,7 @@ function openUrl(url: string) {
 }
 
 const PlanRow = ({ entry }: { entry: PlanHistoryEntry }) => {
-  const dataText = entry.isUnlimited ? "Unlimited" : entry.data ? `${entry.data} GB` : null;
+  const dataText = entry.isUnlimited ? unlimitedLabel(entry.unlimitedTier) : entry.data ? `${entry.data} GB` : null;
   const purchased = new Date(entry.purchaseDate).toLocaleDateString(undefined, {
     day: "numeric",
     month: "short",

@@ -1,27 +1,18 @@
 import { useQueries } from "@tanstack/react-query";
 
-import { getAllCatalogue } from "@/lib/api/bff/catalogue";
-import { CATALOGUE_KEY } from "@/lib/query-keys";
 import { rankPlansForCountries, regionsForCountries, type PlanMatch, type SourcedPlan } from "../plan-coverage";
-
-const STALE_TIME = 5 * 60 * 1000;
-const GC_TIME = 10 * 60 * 1000;
+import { shopCatalogueQuery } from "./use-catalogue";
 
 // Special and Global plans can span any countries, so they are always searched;
 // region plans are fetched only for regions the selected countries belong to.
-export function useMultiCountryPlans(selected: string[]) {
+export function useMultiCountryPlans(selected: string[], filtersActive: boolean) {
   const regionCodes = regionsForCountries(selected);
   const serviceRegionCodes = selected.length
     ? ["CUSTOM_REGIONAL", "GLOBAL", ...regionCodes]
     : [];
 
   const queries = useQueries({
-    queries: serviceRegionCodes.map((serviceRegionCode) => ({
-      queryKey: [CATALOGUE_KEY, "region", serviceRegionCode, {}],
-      queryFn: () => getAllCatalogue({ serviceRegionCode }),
-      staleTime: STALE_TIME,
-      gcTime: GC_TIME,
-    })),
+    queries: serviceRegionCodes.map((code) => shopCatalogueQuery(code, filtersActive)),
   });
 
   const sources: SourcedPlan[] = queries.flatMap((query, index) =>

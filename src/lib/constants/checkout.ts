@@ -25,7 +25,6 @@ type EsimExtraDetail = {
   formatter: (value: any) => string;
   isFlexColumn?: boolean;
   dataContainerStyles?: object;
-  hideWhenNullish?: boolean;
 };
 
 export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
@@ -59,6 +58,15 @@ export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
     label: "IP Routing",
     formatter: () => "N/A", // NOTE: Not currently received
   },
+  // Not a catalogue field: checkout works it out from the plan's info text, and hides the row without one.
+  {
+    iconName: "speedometer-outline",
+    key: "speed",
+    label: "Speed",
+    formatter: (value: string) => value,
+    isFlexColumn: true,
+    dataContainerStyles: { marginLeft: 22 },
+  },
   {
     iconName: "play-circle-outline",
     key: "isAutoStart",
@@ -78,15 +86,6 @@ export const ESIM_EXTRA_DETAILS: EsimExtraDetail[] = [
     formatter: (value: boolean) => (value ? "Required" : "Not Required"),
     isFlexColumn: true,
     dataContainerStyles: { marginLeft: 22 },
-  },
-  {
-    iconName: "information-outline",
-    key: "info",
-    label: "Additional Information",
-    formatter: (value: string) => value,
-    isFlexColumn: true,
-    dataContainerStyles: { marginLeft: 22 },
-    hideWhenNullish: true,
   },
 ];
 

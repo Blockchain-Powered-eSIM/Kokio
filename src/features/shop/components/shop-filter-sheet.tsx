@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useImperativeHandle, useState } from "react";
-import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { ThemedText } from "@/components/themed-text";
 import { Button, ButtonRow } from "@/components/ui/button";
@@ -12,10 +12,12 @@ import { MAX_CONTENT_WIDTH } from "@/lib/constants/layout";
 import { useShopFilters } from "../shop-filters-context";
 import {
   DATA_FILTER_OPTIONS,
+  PLAN_TYPE_FILTER_OPTIONS,
   PRICE_FILTER_OPTIONS,
   VALIDITY_FILTER_OPTIONS,
   DEFAULT_SHOP_FILTERS,
   type DataFilterKey,
+  type PlanTypeFilterKey,
   type PriceFilterKey,
   type ShopFilters,
   type ShopFilterSheetHandle,
@@ -23,6 +25,9 @@ import {
 } from "../shop-filters";
 
 export type { ShopFilterSheetHandle };
+
+// The options scroll past this share of the window, so the buttons below them stay on screen.
+const MAX_OPTIONS_HEIGHT_RATIO = 0.7;
 
 const createStyles = (colors: Palette) =>
   StyleSheet.create({
@@ -88,8 +93,9 @@ const createStyles = (colors: Palette) =>
       color: colors.commitForeground,
       fontWeight: "600",
     },
-    footerRow: {
-      marginTop: 28,
+    footer: {
+      paddingHorizontal: 20,
+      paddingTop: 28,
     },
   });
 
@@ -129,6 +135,7 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
   const styles = useThemedStyles(createStyles);
   const colors = useColors();
   const bottomInset = useBottomInset(20);
+  const { height: windowHeight } = useWindowDimensions();
   const { filters, setFilters, clearFilters } = useShopFilters();
 
   const [isOpen, setIsOpen] = useState(false);
@@ -155,6 +162,7 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
   const handleClearAll = useCallback(() => {
     setDraft(DEFAULT_SHOP_FILTERS);
     clearFilters();
+    setIsOpen(false);
   }, [clearFilters]);
 
   return (
@@ -170,7 +178,11 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
         <Pressable onPress={(e) => e.stopPropagation()}>
           <View style={styles.sheet}>
             <View style={styles.handle} />
-            <View style={[styles.sheetContent, { paddingBottom: bottomInset }]}>
+            <ScrollView
+              style={{ maxHeight: windowHeight * MAX_OPTIONS_HEIGHT_RATIO }}
+              contentContainerStyle={styles.sheetContent}
+              alwaysBounceVertical={false}
+            >
               <View style={styles.sheetHeaderRow}>
                 <ThemedText variant="xl" style={{ color: colors.text }}>
                   Filter Plans
@@ -184,6 +196,16 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
                 options={PRICE_FILTER_OPTIONS}
                 selected={draft.price}
                 onSelect={(key) => setDraft((prev) => ({ ...prev, price: key }))}
+                styles={styles}
+              />
+
+              <ThemedText variant="smb" style={styles.sectionTitle}>
+                Plan Type
+              </ThemedText>
+              <FilterChipRow<PlanTypeFilterKey>
+                options={PLAN_TYPE_FILTER_OPTIONS}
+                selected={draft.planType}
+                onSelect={(key) => setDraft((prev) => ({ ...prev, planType: key }))}
                 styles={styles}
               />
 
@@ -207,7 +229,9 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
                 styles={styles}
               />
 
-              <ButtonRow style={styles.footerRow}>
+            </ScrollView>
+            <View style={[styles.footer, { paddingBottom: bottomInset }]}>
+              <ButtonRow>
                 <Button variant="outlined" onPress={handleClearAll} accessibilityLabel="Clear all filters">
                   Clear all
                 </Button>

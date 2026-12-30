@@ -46,11 +46,11 @@ export const createStyles = (colors: Palette) => StyleSheet.create({
   topupOptionText:         { fontSize: 14, fontWeight: "600", flex: 1 },
   discountErrorContainer:  { marginTop: 8, padding: 12, backgroundColor: colors.destructiveBackground, borderRadius: 8 },
   discountErrorText:       { color: colors.destructive, fontSize: 14 },
-  externalWalletNoticeContainer: {
+  noticeContainer: {
     flexDirection: "row", alignItems: "center", gap: 6,
     marginTop: 8, paddingHorizontal: 2,
   },
-  externalWalletNoticeText: { fontSize: 12, flexShrink: 1 },
+  noticeText: { fontSize: 12, flexShrink: 1 },
   breakdownContainer:      { marginTop: 16, padding: 12, borderRadius: 12, backgroundColor: colors.inputBackground, gap: 6 },
   breakdownRow:            { flexDirection: "row", justifyContent: "space-between" },
   breakdownTotalRow:       { marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.border },

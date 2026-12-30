@@ -1,26 +1,26 @@
-import { useMemo, type ReactElement } from "react";
-import { StyleSheet, FlatList, Pressable, StyleProp, View, ViewStyle } from "react-native";
+import { useMemo, useState } from "react";
+import { StyleSheet, FlatList, StyleProp, View, ViewStyle } from "react-native";
 
-import _get from "lodash/get";
-import _groupBy from "lodash/groupBy";
-import _isEmpty from "lodash/isEmpty";
 import _sortBy from "lodash/sortBy";
 
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { Button } from "@/components/ui/button";
 import { Theme } from "@/theme/colors";
-import { useColors } from "@/hooks/use-colors";
 import { useBottomInset } from "@/hooks/use-bottom-inset";
 import EsimItemSkeleton from "@/components/ui/esim-item-skeleton";
-import { useToast } from "@/providers/toast-context";
+import { PLAN_TYPES, PLAN_TYPE_LABELS } from "@/lib/constants/checkout";
 
 import ESIMItem, { Esim } from "@/components/ui/esim-item";
+import { useShopFilters } from "../shop-filters-context";
+import TabBar from "./tab-bar";
 
-const TAB_KEYS = {
-  DATA: "DATA",
-  DATA_CALLS_SMS: "DATA_CALLS_SMS",
-};
+const PLANS_PER_PAGE = 20;
+
+const PLAN_TYPE_TABS =[PLAN_TYPES.DATA_CALLS_SMS, PLAN_TYPES.DATA].map((key) => ({
+  key,
+  title: PLAN_TYPE_LABELS[key],
+}));
 
 const EmptyListComponent = ({
   filtersActive,
@@ -51,15 +51,14 @@ const ESIMsFlatListComponent = ({
   isLoading,
   filtersActive,
   onClearFilters,
-  footer,
 }: {
   esims: Esim[];
   isLoading: boolean;
   filtersActive: boolean;
   onClearFilters?: () => void;
-  footer?: ReactElement | null;
 }) => {
   const bottomInset = useBottomInset();
+  const [visibleCount, setVisibleCount] = useState(PLANS_PER_PAGE);
   return isLoading ? (
     <FlatList
       data={[1, 2, 3, 4, 5]}
@@ -72,7 +71,7 @@ const ESIMsFlatListComponent = ({
     />
   ) : (
     <FlatList
-      data={esims}
+      data={esims.slice(0, visibleCount)}
       renderItem={({ item }) => (
         <ESIMItem
           item={item}
@@ -85,119 +84,88 @@ const ESIMsFlatListComponent = ({
       ListEmptyComponent={() => (
         <EmptyListComponent filtersActive={filtersActive} onClearFilters={onClearFilters} />
       )}
-      ListFooterComponent={footer ?? undefined}
+      ListFooterComponent={
+        esims.length > visibleCount ? (
+          <Button
+            variant="plain"
+            size="medium"
+            icon="add-circle-outline"
+            onPress={() => setVisibleCount((count) => count + PLANS_PER_PAGE)}
+            style={styles.showMoreButton}
+          >
+            Show more plans
+          </Button>
+        ) : undefined
+      }
       style={{ backgroundColor: "transparent" }}
     />
   );
 };
 const ESIMsFlatList = ESIMsFlatListComponent;
 
-const PlanTypeHeader = () => {
-  const colors = useColors();
-  const { showMessage } = useToast();
-  return (
-    <View style={headerStyles.container}>
-      <View style={[headerStyles.pill, { backgroundColor: colors.secondaryBackground }]}>
-        <View style={[headerStyles.tab, headerStyles.activeIndicator, { backgroundColor: colors.muted }]}>
-          <ThemedText style={[headerStyles.tabText, { color: colors.text }]}>Data</ThemedText>
-        </View>
-        <Pressable
-          style={headerStyles.tab}
-          accessibilityRole="button"
-          accessibilityLabel="Data+Calls+SMS (disabled)"
-          onPress={() => showMessage("Coming Soon!", "info")}
-        >
-          <ThemedText style={[headerStyles.tabText, headerStyles.disabledTabText, { color: colors.inactive }]}>
-            Data+Calls+SMS
-          </ThemedText>
-        </Pressable>
-      </View>
-    </View>
-  );
-};
-
 function DataPackTabGroup({
   plans,
+  allPlans = plans,
   containerStyle,
   isLoading = false,
   filtersActive = false,
   onClearFilters,
-  footer,
 }: {
   plans: Esim[];
+  // Before filters. Decides which tabs show, so a filter that empties one does not remove it.
+  allPlans?: Esim[];
   containerStyle?: StyleProp<ViewStyle>;
   isLoading?: boolean;
   filtersActive?: boolean;
   onClearFilters?: () => void;
-  footer?: ReactElement | null;
 }) {
-  const { plansByData, plansByDataCallsSMS } = useMemo(() => {
-    // BACKUP plans stay after ACTIVE ones; each group is still price-sorted.
-    const sortedPlans = _sortBy(plans, [
-      (p) => (p.planStatus === "BACKUP" ? 1 : 0),
-      "actualSellingPrice",
-    ]);
-    const plansGroupedByPlanType = _groupBy(sortedPlans, "planType");
-    const plansByData = _get(plansGroupedByPlanType, TAB_KEYS.DATA);
-    const plansByDataCallsSMS = _get(
-      plansGroupedByPlanType,
-      TAB_KEYS.DATA_CALLS_SMS
-    );
-    return { plansByData, plansByDataCallsSMS };
-  }, [plans]);
+  const [selectedType, setSelectedType] = useState<string | null>(null);
+  const { planType } = useShopFilters().filters;
+  // Choosing a plan type in the filters leaves one type, so no tabs.
+  const tabs = PLAN_TYPE_TABS.filter(
+    (tab) => (planType === "ANY" || planType === tab.key) && allPlans.some((plan) => plan.planType === tab.key),
+  );
+  // Until the user picks a tab, the first one with plans left after filters is open.
+  const openType = selectedType ?? tabs.find((tab) => plans.some((plan) => plan.planType === tab.key))?.key;
+  const selectedIndex = Math.max(0, tabs.findIndex((tab) => tab.key === openType));
+  const shownType = tabs[selectedIndex]?.key;
 
-  const showingBothGroups = useMemo(
-    () => !_isEmpty(plansByData) && !_isEmpty(plansByDataCallsSMS),
-    [plansByData, plansByDataCallsSMS]
+  const shownPlans = useMemo(
+    () =>
+      // BACKUP plans stay after ACTIVE ones; each group is still price-sorted.
+      _sortBy(
+        plans.filter((plan) => plan.planType === shownType),
+        [(p) => (p.planStatus === "BACKUP" ? 1 : 0), "actualSellingPrice"],
+      ),
+    [plans, shownType]
   );
 
   return (
     <ThemedView style={[styles.container, containerStyle]}>
-      {showingBothGroups && <PlanTypeHeader />}
+      {tabs.length > 1 && (
+        <View style={styles.tabs}>
+          <TabBar navigationState={{ index: selectedIndex, routes: tabs }} jumpTo={setSelectedType} />
+        </View>
+      )}
       <ESIMsFlatList
-        esims={plansByData || plansByDataCallsSMS}
+        // A new list whenever the plans change, so each tab and filter opens at the top with the first page.
+        key={shownPlans.map((plan) => plan.catalogueId).join()}
+        esims={shownPlans}
         isLoading={isLoading}
         filtersActive={filtersActive}
         onClearFilters={onClearFilters}
-        footer={footer}
       />
     </ThemedView>
   );
 }
 
-const headerStyles = StyleSheet.create({
-  container: {
-    width: "100%",
-    alignSelf: "center",
-    marginBottom: Theme.spacing.sm,
-  },
-  pill: {
-    borderRadius: Theme.borderRadius.medium,
-    flexDirection: "row",
-    overflow: "hidden",
-  },
-  tab: {
-    flex: 1,
-    paddingVertical: 6,
-    minHeight: 44,
-    justifyContent: "center",
-  },
-  activeIndicator: {
-    borderRadius: Theme.borderRadius.medium,
-  },
-  tabText: {
-    textAlign: "center",
-    fontWeight: "500",
-  },
-  disabledTabText: {
-    opacity: 0.5,
-  },
-});
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingTop: Theme.spacing.sm,
+  },
+  tabs: {
+    marginBottom: Theme.spacing.sm,
   },
   flatListContainer: {
     paddingTop: Theme.spacing.xs,
@@ -219,6 +187,10 @@ const styles = StyleSheet.create({
   },
   clearFiltersButton: {
     marginTop: 12,
+  },
+  showMoreButton: {
+    marginTop: Theme.spacing.sm,
+    marginBottom: Theme.spacing.md,
   },
 });
 

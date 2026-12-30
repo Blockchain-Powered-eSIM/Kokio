@@ -50,6 +50,7 @@ describe('formatPlanLabel', () => {
 
   it('says Unlimited instead of a data amount', () => {
     expect(formatPlanLabel({ ...PLAN, isUnlimited: true } as Esim)).toBe('Japan · 7 Days · Unlimited');
+    expect(formatPlanLabel({ ...PLAN, isUnlimited: true, unlimitedTier: 'BASIC' })).toBe('Japan · 7 Days · Unlimited Basic');
   });
 
   it('returns undefined without a region', () => {

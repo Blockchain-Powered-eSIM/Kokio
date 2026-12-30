@@ -2,7 +2,10 @@ import type { components, operations } from './generated/kokio-bff';
 import { unwrapBffResponse } from './client';
 import api from '@/lib/api/http-client';
 
-type GetCatalogueParams      = operations['catalogueGetPlans']['parameters']['query'];
+// The BFF returns every region's plans when the code is left out, so the app always requires one.
+type GetCatalogueParams      = NonNullable<operations['catalogueGetPlans']['parameters']['query']> & {
+  serviceRegionCode: string;
+};
 type CatalogueResponse      = components['schemas']['CatalogueResponse'];
 type ServiceRegionsResponse  = components['schemas']['ServiceRegionsResponse'];
 

@@ -5,11 +5,12 @@ import { useColors } from "@/hooks/use-colors";
 import type { Palette } from "@/theme/colors";
 import CountryFlag from "@/components/ui/country-flag";
 import { NO_VALUE } from "@/lib/format";
+import { networkSpeeds } from "../plan-networks";
 
 export type CountryNetworkEntry = {
   countryCode?: string;
   countryName?: string;
-  networks?: { name?: string; type?: string }[];
+  networks?: { name?: string; types?: string[] }[];
 };
 
 const createStyles = (colors: Palette) =>
@@ -44,6 +45,7 @@ const createStyles = (colors: Palette) =>
       gap: 4,
     },
     networkTag: {
+      maxWidth: "100%",
       flexDirection: "row",
       alignItems: "center",
       backgroundColor: colors.itemBackground,
@@ -52,7 +54,9 @@ const createStyles = (colors: Palette) =>
       paddingVertical: 3,
       gap: 3,
     },
+    // Lets a long name wrap, so the speeds beside it stay on screen.
     networkName: {
+      flexShrink: 1,
       fontSize: 12,
       color: colors.mutedForeground,
     },
@@ -94,8 +98,8 @@ export const CoverageRow = ({
           networks.map((net, i) => (
             <View key={i} style={styles.networkTag}>
               <Text style={styles.networkName}>{net.name}</Text>
-              {net.type ? (
-                <Text style={styles.networkType}>{net.type}</Text>
+              {net.types?.length ? (
+                <Text style={styles.networkType}>{networkSpeeds(net.types)}</Text>
               ) : null}
             </View>
           ))

@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   },
 });
 
-type TabBarProps = SceneRendererProps & { navigationState: NavigationState<Route> };
+type TabBarProps = Pick<SceneRendererProps, "jumpTo"> & { navigationState: NavigationState<Route> };
 
 const TabBar = ({ navigationState, jumpTo }: TabBarProps) => {
   const colors = useColors();

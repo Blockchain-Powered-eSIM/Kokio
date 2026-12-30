@@ -3,9 +3,13 @@
 // The BFF's `/catalogue` endpoint only supports server-side filtering by
 // planType / vendor / coverageType / includeTopup / includeBackup. Price,
 // data amount, and validity have no server-side filter, so these presets
-// filter the already-fetched `plans` array on the device.
+// filter the already-fetched `plans` array on the device. Plan type does too,
+// so that changing it needs no new request.
+
+import { PLAN_TYPES, PLAN_TYPE_LABELS, type PlanType } from "@/lib/constants/checkout";
 
 export type PriceFilterKey = "ANY" | "UNDER_5" | "5_15" | "15_PLUS";
+export type PlanTypeFilterKey = "ANY" | PlanType;
 export type DataFilterKey =
   | "ANY"
   | "UNDER_1GB"
@@ -17,12 +21,14 @@ export type ValidityFilterKey = "ANY" | "UNDER_7D" | "7_30D" | "30_90D" | "90D_P
 
 export interface ShopFilters {
   price: PriceFilterKey;
+  planType: PlanTypeFilterKey;
   data: DataFilterKey;
   validity: ValidityFilterKey;
 }
 
 export const DEFAULT_SHOP_FILTERS: ShopFilters = {
   price: "ANY",
+  planType: "ANY",
   data: "ANY",
   validity: "ANY",
 };
@@ -41,6 +47,12 @@ export const PRICE_FILTER_OPTIONS: { key: PriceFilterKey; label: string }[] = [
   { key: "UNDER_5", label: "Under $5" },
   { key: "5_15", label: "$5 – $15" },
   { key: "15_PLUS", label: "$15+" },
+];
+
+export const PLAN_TYPE_FILTER_OPTIONS: { key: PlanTypeFilterKey; label: string }[] = [
+  { key: "ANY", label: "Any plan" },
+  { key: PLAN_TYPES.DATA_CALLS_SMS, label: PLAN_TYPE_LABELS[PLAN_TYPES.DATA_CALLS_SMS] },
+  { key: PLAN_TYPES.DATA, label: "Data only" },
 ];
 
 export const DATA_FILTER_OPTIONS: { key: DataFilterKey; label: string }[] = [
@@ -63,6 +75,7 @@ export const VALIDITY_FILTER_OPTIONS: { key: ValidityFilterKey; label: string }[
 export function isShopFiltersActive(filters: ShopFilters): boolean {
   return (
     filters.price !== "ANY" ||
+    filters.planType !== "ANY" ||
     filters.data !== "ANY" ||
     filters.validity !== "ANY"
   );
@@ -73,6 +86,7 @@ interface FilterablePlan {
   data?: number | null;
   isUnlimited: boolean;
   validity: number | null;
+  planType?: PlanType;
 }
 
 const matchesPrice = (plan: FilterablePlan, key: PriceFilterKey): boolean => {
@@ -135,6 +149,7 @@ export function applyShopFilters<T extends FilterablePlan>(
   return plans.filter(
     (plan) =>
       matchesPrice(plan, filters.price) &&
+      (filters.planType === "ANY" || plan.planType === filters.planType) &&
       matchesData(plan, filters.data) &&
       matchesValidity(plan, filters.validity)
   );

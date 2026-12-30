@@ -6,15 +6,21 @@ import { Theme } from "@/theme/colors";
 import { useColors } from "@/hooks/use-colors";
 import { cardBorderStyle } from "@/components/ui/card";
 import CountryFlag, { type CoverageType } from "@/components/ui/country-flag";
+import { unlimitedLabel } from "@/lib/format";
 import DetailItem from "./detail-item";
 
 /** The BFF sends -1 for an allowance with no limit: data, calls or SMS. */
 export const UNLIMITED_ALLOWANCE = -1;
 
-/** Value and unit to show for a plan allowance, with "Unlimited" in place of the -1 marker. */
-export function allowanceDisplay(value: number | null | undefined, unit: string, isUnlimited = false) {
+/** Value and unit to show for a plan allowance, with "Unlimited" in place of the -1 marker. Only data has a tier. */
+export function allowanceDisplay(
+  value: number | null | undefined,
+  unit: string,
+  isUnlimited = false,
+  tier?: Esim["unlimitedTier"],
+) {
   return isUnlimited || value === UNLIMITED_ALLOWANCE
-    ? { value: "Unlimited", suffix: "" }
+    ? { value: unlimitedLabel(tier), suffix: "" }
     : { value, suffix: unit };
 }
 
@@ -22,6 +28,8 @@ export interface Esim {
   catalogueId: string;
   actualSellingPrice: number;
   isUnlimited: boolean;
+  // Absent on purchases made before the BFF had tiers.
+  unlimitedTier?: "BASIC" | "PREMIUM" | null;
   // Optional: not present on display items built from ESimDocument/PlanHistoryEntry.
   serviceRegionCode?: string;
   serviceRegionFlag?: string | null;
@@ -42,7 +50,7 @@ export interface Esim {
   countryWiseNetworkCoverages?: {
     countryCode?: string;
     countryName?: string;
-    networks?: { name?: string; type?: string }[];
+    networks?: { name?: string; types?: string[] }[];
   }[];
   // Only present on catalogue plans (Custom Regional). Used to pick the
   // two regions shown in its split flag image. Purchased eSIMs don't carry this.
@@ -93,8 +101,13 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "700",
   },
-  detailsContainer: {
+  twoRows: {
+    flexShrink: 1,
+    gap: 4,
+  },
+  detailsRow: {
     flexDirection: "row",
+    flexShrink: 1,
     gap: 12,
     alignItems: "center",
   },
@@ -124,6 +137,41 @@ const styles = StyleSheet.create({
     paddingLeft: Theme.spacing.md,
   },
 });
+
+/** A plan's days, data, calls and SMS on one row, so every card is the same height. Checkout gives calls and SMS their own row. */
+export const PlanAllowances = ({ plan, callsOnOwnRow = false }: { plan: Esim; callsOnOwnRow?: boolean }) => {
+  const daysAndData = (
+    <>
+      <DetailItem fitOneLine iconName="calendar-outline" value={plan.validity} suffix="Days" />
+      <DetailItem
+        fitOneLine
+        iconName="cellular-outline"
+        {...allowanceDisplay(plan.data, "GB", plan.isUnlimited, plan.unlimitedTier)}
+      />
+    </>
+  );
+  const callsAndSms = (
+    <>
+      <DetailItem fitOneLine iconName="call-outline" {...allowanceDisplay(plan.voice, "Mins")} />
+      <DetailItem fitOneLine iconName="chatbox-outline" {...allowanceDisplay(plan.sms, "SMS")} />
+    </>
+  );
+
+  if (callsOnOwnRow && (plan.voice != null || plan.sms != null)) {
+    return (
+      <View style={styles.twoRows}>
+        <View style={styles.detailsRow}>{daysAndData}</View>
+        <View style={styles.detailsRow}>{callsAndSms}</View>
+      </View>
+    );
+  }
+  return (
+    <View style={styles.detailsRow}>
+      {daysAndData}
+      {callsAndSms}
+    </View>
+  );
+};
 
 const ESIMItem = ({
   item,
@@ -184,20 +232,7 @@ const ESIMItem = ({
               </Text>
             )}
           </View>
-          <View style={styles.detailsContainer}>
-            {details ?? (
-              <>
-                <DetailItem
-                  iconName="calendar-outline"
-                  value={item.validity}
-                  suffix="Days"
-                />
-                <DetailItem iconName="cellular-outline" {...allowanceDisplay(item.data, "GB", item.isUnlimited)} />
-                <DetailItem iconName="call-outline" {...allowanceDisplay(item.voice, "Mins")} />
-                <DetailItem iconName="chatbox-outline" {...allowanceDisplay(item.sms, "SMS")} />
-              </>
-            )}
-          </View>
+          {details ? <View style={styles.detailsRow}>{details}</View> : <PlanAllowances plan={item} />}
           {showBuyButton && (
             <TouchableOpacity
               style={[styles.buyButton, { backgroundColor: colors.shopCta, borderColor: colors.shopCtaBorder }]}

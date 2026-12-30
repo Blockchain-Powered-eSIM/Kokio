@@ -14,6 +14,9 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   text: {},
+  shrink: {
+    flexShrink: 1,
+  },
 });
 
 type DetailItemProps = {
@@ -25,7 +28,15 @@ type DetailItemProps = {
   containerStyles?: StyleProp<ViewStyle>;
   /** Text and icon colour; defaults to the card's text colour. */
   color?: string;
+  /** Shrinks the text on a screen too narrow for the row, instead of wrapping or running past the edge. */
+  fitOneLine?: boolean;
 };
+
+const FIT_ONE_LINE = {
+  numberOfLines: 1,
+  adjustsFontSizeToFit: true,
+  minimumFontScale: 0.7,
+} as const;
 
 const DetailItem = ({
   iconName,
@@ -35,22 +46,25 @@ const DetailItem = ({
   highlight = true,
   containerStyles,
   color,
+  fitOneLine = false,
 }: DetailItemProps) => {
   const colors = useColors();
   const textColor = color ?? colors.cardForeground;
+  const fitProps = fitOneLine ? FIT_ONE_LINE : undefined;
+  const fitStyle = fitOneLine && styles.shrink;
 
   if (_isNil(value)) {
     return null;
   }
 
   return (
-    <View style={[styles.detailItem, containerStyles]}>
+    <View style={[styles.detailItem, fitStyle, containerStyles]}>
       {iconName && <Ionicons name={iconName} size={20} color={textColor} />}
       {prefix && <Text style={[styles.text, { color: textColor }]}>{prefix}</Text>}
-      <Text style={[styles.details, { color: textColor }, highlight && { fontWeight: "800" }]}>
+      <Text {...fitProps} style={[styles.details, fitStyle, { color: textColor }, highlight && { fontWeight: "800" }]}>
         {value ?? ""}
       </Text>
-      {suffix && <Text style={[styles.text, { color: textColor }]}>{suffix}</Text>}
+      {suffix && <Text {...fitProps} style={[styles.text, fitStyle, { color: textColor }]}>{suffix}</Text>}
     </View>
   );
 };

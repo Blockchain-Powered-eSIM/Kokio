@@ -17,14 +17,16 @@ export function catalogueQuery(params: GetCatalogueParams) {
   });
 }
 
-export function useCatalogue(params: GetCatalogueParams) {
-  return useQuery(catalogueQuery(params));
+/** Filters search every plan, BACKUP ones included. The unfiltered list has only the ACTIVE ones. */
+export function shopCatalogueQuery(code: string, filtersActive: boolean) {
+  return catalogueQuery({ serviceRegionCode: code, ...(filtersActive && { includeBackup: true }) });
 }
 
-export function useCatalogueByCountry(code: string) {
-  return useCatalogue({ serviceRegionCode: code });
-}
-
-export function useCatalogueByRegion(code: string) {
-  return useCatalogue({ serviceRegionCode: code });
+export function useCatalogue(code: string, filtersActive: boolean) {
+  const { data, isLoading, isPlaceholderData, error, refetch } = useQuery({
+    ...shopCatalogueQuery(code, filtersActive),
+    // Keeps the tabs and network chips in place while a filter loads the rest of the same place's plans.
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[2] === code ? previous : undefined),
+  });
+  return { data, isLoading: isLoading || isPlaceholderData, error, refetch };
 }

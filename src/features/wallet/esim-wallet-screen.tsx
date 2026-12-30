@@ -12,6 +12,7 @@ import { useColors } from "@/hooks/use-colors";
 import { cardBorderStyle } from "@/components/ui/card";
 import { useEsims } from "@/features/esim/hooks/use-esims";
 import { esimDocToDisplayItem } from "@/features/esim/esim-display";
+import { NO_VALUE, unlimitedLabel } from "@/lib/format";
 
 export default function EsimWalletScreen() {
   const colors = useColors();
@@ -37,7 +38,8 @@ export default function EsimWalletScreen() {
   }
 
   const display = esimDocToDisplayItem(doc);
-  const esimLabel = display.data ? `${display.data} GB` : "Unlimited";
+  const dataLabel = display.isUnlimited ? unlimitedLabel(display.unlimitedTier) : display.data ? `${display.data} GB` : null;
+  const attachedEsim = [dataLabel, display.serviceRegionName].filter(Boolean).join(" · ") || NO_VALUE;
 
   const deployedDate = doc.createdAt
     ? new Date(doc.createdAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
@@ -47,7 +49,7 @@ export default function EsimWalletScreen() {
     ["Owned by", "Kokio wallet"],
     ["Network", "Base"],
     ["Deployed", deployedDate],
-    ["Attached eSIM", `${esimLabel} · ${display.serviceRegionName ?? ""}`],
+    ["Attached eSIM", attachedEsim],
   ];
 
   return (

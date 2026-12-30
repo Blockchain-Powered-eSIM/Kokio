@@ -30,7 +30,7 @@ import { FIAT_MINIMUM_CENTS } from "@/lib/constants/checkout";
 import { logger } from "@/lib/logger";
 import { createStyles, PAYMENT_ROW_INSET } from "./checkout-styles";
 import { getEsimOrderPayload } from "./esim-order";
-import { parseCheckoutPlan } from "./checkout-plan";
+import { parseCheckoutPlan, planSpeedInfo } from "./checkout-plan";
 import { createRadioButtons } from "./payment-options";
 import { useOrderPreview } from "./hooks/use-order-preview";
 import { usePromoCode } from "./hooks/use-promo-code";
@@ -167,6 +167,8 @@ const Checkout = () => {
   });
   const { handleCheckout, isCheckoutLoading } = submit;
 
+  // When the daily limit resets. The speeds themselves are in the header's plan details.
+  const planInfo = planSpeedInfo(eSimItem).note;
   // Falls back to the list price only while the preview loads; the Pay label shows "..." then.
   const payableUsd = shownPriceCents !== undefined ? shownPriceCents / 100 : eSimItem.actualSellingPrice;
   const payLabel: string | number = quoteInPlay
@@ -282,6 +284,15 @@ const Checkout = () => {
         extraScrollHeight={Platform.OS === "ios" ? 20 : 0}
         showsVerticalScrollIndicator={false}
       >
+        {planInfo ? (
+          <View style={[styles.noticeContainer, { marginTop: 16 }]}>
+            <Ionicons name="information-circle-outline" size={14} color={colors.pageMutedForeground} />
+            <ThemedText lightColor={colors.text} darkColor={colors.mutedForeground} style={styles.noticeText}>
+              {planInfo}
+            </ThemedText>
+          </View>
+        ) : null}
+
         <View style={{ marginTop: 16 }}>
           <ThemedText>Payment Method</ThemedText>
           {showAllPaymentMethods ? (
@@ -316,12 +327,12 @@ const Checkout = () => {
         </View>
 
         {selectedPaymentMethod === RADIO_KEYS.EXTERNAL_WALLET_BROWSER && (
-          <View style={styles.externalWalletNoticeContainer}>
+          <View style={styles.noticeContainer}>
             <Ionicons name="information-circle-outline" size={14} color={colors.pageMutedForeground} />
             <ThemedText
               lightColor={colors.text}
               darkColor={colors.mutedForeground}
-              style={styles.externalWalletNoticeText}
+              style={styles.noticeText}
             >
               Select a network, pay by any wallet and keep a little extra for network fees, payable in the same token
             </ThemedText>

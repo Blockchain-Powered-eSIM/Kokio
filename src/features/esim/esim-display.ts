@@ -36,6 +36,7 @@ function planToDisplayItem(shown: PlanHistoryEntry | undefined): Esim {
     catalogueId:        '',
     actualSellingPrice: 0,
     isUnlimited:        shown?.isUnlimited      ?? false,
+    unlimitedTier:      shown?.unlimitedTier    ?? null,
     serviceRegionCode:  undefined,
     serviceRegionFlag:  shown?.serviceRegionFlag ?? null,
     serviceRegionName:  shown?.serviceRegionName ?? null,

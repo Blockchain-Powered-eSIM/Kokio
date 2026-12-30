@@ -34,6 +34,31 @@ describe('findSamePlan', () => {
     expect(findSamePlan([unlimited], { ...bought, isUnlimited: true, data: null })).toBe(unlimited);
   });
 
+  describe('when a region sells Basic and Premium unlimited plans', () => {
+    const basic = sold({ planId: 'basic', isUnlimited: true, data: -1, unlimitedTier: 'BASIC' });
+    const premium = sold({ planId: 'premium', isUnlimited: true, data: -1, unlimitedTier: 'PREMIUM' });
+    const boughtUnlimited = { ...bought, planId: 'retired', isUnlimited: true, data: -1 };
+
+    it('finds the plan of the bought tier', () => {
+      expect(findSamePlan([basic, premium], { ...boughtUnlimited, unlimitedTier: 'PREMIUM' })).toBe(premium);
+      expect(findSamePlan([premium, basic], { ...boughtUnlimited, unlimitedTier: 'BASIC' })).toBe(basic);
+    });
+
+    it('does not swap in the other tier', () => {
+      expect(findSamePlan([basic], { ...boughtUnlimited, unlimitedTier: 'PREMIUM' })).toBeUndefined();
+    });
+
+    it('does not guess the tier of a purchase saved without one', () => {
+      expect(findSamePlan([basic, premium], boughtUnlimited)).toBeUndefined();
+      expect(findSamePlan([basic, premium], { ...boughtUnlimited, planId: 'premium' })).toBe(premium);
+    });
+  });
+
+  it('matches a capped plan sold with a null tier to a purchase saved without one', () => {
+    const capped = sold({ planId: 'other', unlimitedTier: null });
+    expect(findSamePlan([capped], bought)).toBe(capped);
+  });
+
   it.each<Partial<CataloguePlan>>([
     { data: 2 }, { validity: 30 }, { isUnlimited: true }, { serviceRegionName: 'Oman' }, { sms: 10 },
     { voice: 10 }, { coverageType: 'REGIONAL' },
