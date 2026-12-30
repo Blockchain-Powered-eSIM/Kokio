@@ -20,6 +20,12 @@ const data = plan('data', 'DATA', 5);
 const calls = plan('calls', 'DATA_CALLS_SMS', 9);
 const cheapCalls = plan('cheap-calls', 'DATA_CALLS_SMS', 6);
 
+let mockPlanType = 'ANY';
+jest.mock('../shop-filters-context', () => ({ useShopFilters: () => ({ filters: { planType: mockPlanType } }) }));
+beforeEach(() => {
+  mockPlanType = 'ANY';
+});
+
 function setup(plans: Esim[], allPlans = plans) {
   let view!: TestRenderer.ReactTestRenderer;
   act(() => {
@@ -46,6 +52,13 @@ describe('DataPackTabGroup', () => {
     expect(list.shown()).toEqual(['data']);
     list.openTab('DATA_CALLS_SMS');
     expect(list.shown()).toEqual([]);
+  });
+
+  it('shows only the plan type chosen in the filters, without tabs', () => {
+    mockPlanType = 'DATA';
+    const list = setup([data], [data, calls]);
+    expect(list.tabs()).toHaveLength(0);
+    expect(list.shown()).toEqual(['data']);
   });
 
   it('shows no tabs where only one plan type is sold', () => {

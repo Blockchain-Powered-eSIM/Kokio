@@ -12,6 +12,7 @@ import EsimItemSkeleton from "@/components/ui/esim-item-skeleton";
 import { PLAN_TYPES, PLAN_TYPE_LABELS } from "@/lib/constants/checkout";
 
 import ESIMItem, { Esim } from "@/components/ui/esim-item";
+import { useShopFilters } from "../shop-filters-context";
 import TabBar from "./tab-bar";
 
 const PLAN_TYPE_TABS = [PLAN_TYPES.DATA_CALLS_SMS, PLAN_TYPES.DATA].map((key) => ({
@@ -108,7 +109,11 @@ function DataPackTabGroup({
   footer?: ReactElement | null;
 }) {
   const [selectedType, setSelectedType] = useState<string | null>(null);
-  const tabs = PLAN_TYPE_TABS.filter((tab) => allPlans.some((plan) => plan.planType === tab.key));
+  const { planType } = useShopFilters().filters;
+  // Choosing a plan type in the filters leaves one type, so no tabs.
+  const tabs = PLAN_TYPE_TABS.filter(
+    (tab) => (planType === "ANY" || planType === tab.key) && allPlans.some((plan) => plan.planType === tab.key),
+  );
   // Until the user picks a tab, the first one with plans left after filters is open.
   const openType = selectedType ?? tabs.find((tab) => plans.some((plan) => plan.planType === tab.key))?.key;
   const selectedIndex = Math.max(0, tabs.findIndex((tab) => tab.key === openType));

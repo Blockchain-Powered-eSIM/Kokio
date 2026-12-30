@@ -12,10 +12,12 @@ import { MAX_CONTENT_WIDTH } from "@/lib/constants/layout";
 import { useShopFilters } from "../shop-filters-context";
 import {
   DATA_FILTER_OPTIONS,
+  PLAN_TYPE_FILTER_OPTIONS,
   PRICE_FILTER_OPTIONS,
   VALIDITY_FILTER_OPTIONS,
   DEFAULT_SHOP_FILTERS,
   type DataFilterKey,
+  type PlanTypeFilterKey,
   type PriceFilterKey,
   type ShopFilters,
   type ShopFilterSheetHandle,
@@ -184,6 +186,16 @@ const ShopFilterSheet = forwardRef<ShopFilterSheetHandle>((_, ref) => {
                 options={PRICE_FILTER_OPTIONS}
                 selected={draft.price}
                 onSelect={(key) => setDraft((prev) => ({ ...prev, price: key }))}
+                styles={styles}
+              />
+
+              <ThemedText variant="smb" style={styles.sectionTitle}>
+                Plan Type
+              </ThemedText>
+              <FilterChipRow<PlanTypeFilterKey>
+                options={PLAN_TYPE_FILTER_OPTIONS}
+                selected={draft.planType}
+                onSelect={(key) => setDraft((prev) => ({ ...prev, planType: key }))}
                 styles={styles}
               />
 
