@@ -50,7 +50,7 @@ export interface Esim {
   countryWiseNetworkCoverages?: {
     countryCode?: string;
     countryName?: string;
-    networks?: { name?: string; type?: string; types?: string[] }[];
+    networks?: { name?: string; types?: string[] }[];
   }[];
   // Only present on catalogue plans (Custom Regional). Used to pick the
   // two regions shown in its split flag image. Purchased eSIMs don't carry this.

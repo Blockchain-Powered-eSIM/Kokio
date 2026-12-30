@@ -2,6 +2,12 @@ import type { CataloguePlan } from "@/lib/api/bff/catalogue";
 
 type NetworkPlan = Pick<CataloguePlan, "coverageType" | "countryWiseNetworkCoverages">;
 
+/** A network's speeds, slowest first, e.g. "3G 4G 5G". Vendors send them in any order, and some say LTE for 4G. */
+export function networkSpeeds(types: string[] = []): string {
+  const speeds = types.map((type) => (type === "LTE" ? "4G" : type));
+  return [...new Set(speeds)].sort().join(" ");
+}
+
 function networkNames(plan: NetworkPlan, countryCode: string): string[] {
   if (plan.coverageType !== "LOCAL") return [];
   const target = countryCode.toLowerCase();
