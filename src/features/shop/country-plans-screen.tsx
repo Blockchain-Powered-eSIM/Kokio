@@ -1,41 +1,28 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, TouchableOpacity } from "react-native";
 
 import { Theme } from "@/theme/colors";
-import { useCatalogueByCountry } from "./hooks/use-catalogue";
+import { useCatalogue } from "./hooks/use-catalogue";
 import { formatBffError } from "@/lib/api/bff/errors";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import DataPackTabGroup from "./components/data-pack-tab-group";
 import { useShopFilters } from "./shop-filters-context";
 import { applyShopFilters } from "./shop-filters";
-import { useToast } from "@/providers/toast-context";
-import { useCatalogueBackup } from "./hooks/use-catalogue-backup";
-import { mergeBackupPlans } from "./merge-backup-plans";
 import { filterPlansByNetwork, getNetworkOptions } from "./plan-networks";
 import NetworkFilterChips from "./components/network-filter-chips";
-import BackupPlansFooter from "./components/backup-plans-footer";
 import { useSaveBrowsedPlans } from "./last-browsed";
 
 function EsimsByCountryContent({ countryCode }: { countryCode: string }) {
-  const { data, isLoading, error, refetch } = useCatalogueByCountry(countryCode);
-  useSaveBrowsedPlans(countryCode, data?.plans);
   const { filters, isActive, clearFilters } = useShopFilters();
-  const { showMessage } = useToast();
-
-  const [showBackup, setShowBackup] = useState(false);
   const [selectedNetwork, setSelectedNetwork] = useState<string | null>(null);
-  const backup = useCatalogueBackup(countryCode, showBackup);
-
-  const merged = useMemo(
-    () => mergeBackupPlans(data?.plans, showBackup ? backup.data?.plans : undefined),
-    [data?.plans, showBackup, backup.data?.plans]
-  );
+  const { data, isLoading, error, refetch } = useCatalogue(countryCode, isActive || selectedNetwork !== null);
+  useSaveBrowsedPlans(countryCode, data?.plans);
 
   const networkOptions = useMemo(
-    () => getNetworkOptions(merged.plans, countryCode),
-    [merged.plans, countryCode]
+    () => getNetworkOptions(data?.plans, countryCode),
+    [data?.plans, countryCode]
   );
 
   // Derived so a stale selection (e.g. after options change) never filters to nothing.
@@ -50,42 +37,14 @@ function EsimsByCountryContent({ countryCode }: { countryCode: string }) {
 
   const filteredPlans = useMemo(
     () =>
-      applyShopFilters(filterPlansByNetwork(merged.plans, countryCode, effectiveNetwork), filters),
-    [merged.plans, countryCode, effectiveNetwork, filters]
+      applyShopFilters(filterPlansByNetwork(data?.plans ?? [], countryCode, effectiveNetwork), filters),
+    [data?.plans, countryCode, effectiveNetwork, filters]
   );
-
-  const backupLoaded = showBackup && backup.isSuccess;
-  const addedCount = merged.addedCount;
-  const backupExhausted = backupLoaded && addedCount === 0;
-  const toastedRef = useRef(false);
-
-  // Ref guard keeps the toast to once per load; it re-arms when the backup query leaves success (retry).
-  useEffect(() => {
-    if (!backupExhausted) {
-      toastedRef.current = false;
-      return;
-    }
-    if (toastedRef.current) return;
-    toastedRef.current = true;
-    showMessage("No more plans", "info");
-  }, [backupExhausted, backup.dataUpdatedAt, showMessage]);
-
-  const handleBackupPress = () => {
-    if (!showBackup) {
-      setShowBackup(true);
-    } else {
-      backup.refetch();
-    }
-  };
 
   const handleClearFilters = () => {
     clearFilters();
     setSelectedNetwork(null);
   };
-
-  if (isLoading) {
-    return <DataPackTabGroup plans={[]} isLoading containerStyle={styles.container} />;
-  }
 
   if (error) {
     return (
@@ -98,7 +57,7 @@ function EsimsByCountryContent({ countryCode }: { countryCode: string }) {
     );
   }
 
-  if (!data?.plans.length) {
+  if (!isLoading && !data?.plans.length) {
     return (
       <ThemedView style={styles.center}>
         <ThemedText>No plans available</ThemedText>
@@ -116,25 +75,17 @@ function EsimsByCountryContent({ countryCode }: { countryCode: string }) {
       />
       <DataPackTabGroup
         plans={filteredPlans}
-        allPlans={merged.plans}
+        allPlans={data?.plans}
+        isLoading={isLoading}
         containerStyle={styles.container}
         filtersActive={isActive || effectiveNetwork !== null}
         onClearFilters={handleClearFilters}
-        footer={
-          backupLoaded || backupExhausted ? null : (
-            <BackupPlansFooter
-              onPress={handleBackupPress}
-              isLoading={showBackup && backup.isFetching}
-              isError={showBackup && backup.isError}
-            />
-          )
-        }
       />
     </ThemedView>
   );
 }
 
-// Keyed by country so backup/network state resets on route param change.
+// Keyed by country so network state resets on route param change.
 function EsimsByCountry() {
   const params = useLocalSearchParams();
   const countryCode = params?.id as string;

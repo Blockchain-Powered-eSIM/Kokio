@@ -11,8 +11,8 @@ import { useSaveBrowsedPlans } from "../last-browsed";
 import { GLOBAL_REGION } from "@/lib/constants/shop";
 
 export default function Global({ isActive: isOnScreen }: { isActive: boolean }) {
-  const { data, isLoading, error, refetch } = useCatalogue({ serviceRegionCode: GLOBAL_REGION.code });
   const { filters, isActive, clearFilters } = useShopFilters();
+  const { data, isLoading, error, refetch } = useCatalogue(GLOBAL_REGION.code, isActive);
   useSaveBrowsedPlans(isOnScreen ? GLOBAL_REGION.code : undefined, data?.plans);
 
   const filteredPlans = useMemo(

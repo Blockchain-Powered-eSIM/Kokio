@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactElement } from "react";
+import { useMemo, useState } from "react";
 import { StyleSheet, FlatList, StyleProp, View, ViewStyle } from "react-native";
 
 import _sortBy from "lodash/sortBy";
@@ -49,13 +49,11 @@ const ESIMsFlatListComponent = ({
   isLoading,
   filtersActive,
   onClearFilters,
-  footer,
 }: {
   esims: Esim[];
   isLoading: boolean;
   filtersActive: boolean;
   onClearFilters?: () => void;
-  footer?: ReactElement | null;
 }) => {
   const bottomInset = useBottomInset();
   return isLoading ? (
@@ -83,7 +81,6 @@ const ESIMsFlatListComponent = ({
       ListEmptyComponent={() => (
         <EmptyListComponent filtersActive={filtersActive} onClearFilters={onClearFilters} />
       )}
-      ListFooterComponent={footer ?? undefined}
       style={{ backgroundColor: "transparent" }}
     />
   );
@@ -97,7 +94,6 @@ function DataPackTabGroup({
   isLoading = false,
   filtersActive = false,
   onClearFilters,
-  footer,
 }: {
   plans: Esim[];
   // Before filters. Decides which tabs show, so a filter that empties one does not remove it.
@@ -106,7 +102,6 @@ function DataPackTabGroup({
   isLoading?: boolean;
   filtersActive?: boolean;
   onClearFilters?: () => void;
-  footer?: ReactElement | null;
 }) {
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const { planType } = useShopFilters().filters;
@@ -143,7 +138,6 @@ function DataPackTabGroup({
         isLoading={isLoading}
         filtersActive={filtersActive}
         onClearFilters={onClearFilters}
-        footer={footer}
       />
     </ThemedView>
   );

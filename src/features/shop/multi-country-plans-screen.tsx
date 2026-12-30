@@ -39,10 +39,10 @@ export default function MultiCountryPlans() {
       .slice(0, MAX_SUGGESTIONS);
   }, [countries, normalisedQuery, selected]);
 
-  const { matches, isLoading, isError, refetch } = useMultiCountryPlans(selected);
+  const { filters, isActive: filtersActive, clearFilters } = useShopFilters();
+  const { matches, isLoading, isError, refetch } = useMultiCountryPlans(selected, filtersActive);
   // Only plans that cover every selected country. Partial matches are left out entirely.
   const fullMatches = matches.filter((m) => m.coveredCount === selected.length);
-  const { filters, isActive: filtersActive, clearFilters } = useShopFilters();
   const filteredPlans = useMemo(
     () => applyShopFilters(fullMatches.map((m) => m.plan), filters),
     [fullMatches, filters]

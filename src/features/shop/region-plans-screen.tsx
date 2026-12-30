@@ -3,7 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, TouchableOpacity } from "react-native";
 
 import { Theme } from "@/theme/colors";
-import { useCatalogueByRegion } from "./hooks/use-catalogue";
+import { useCatalogue } from "./hooks/use-catalogue";
 import { formatBffError } from "@/lib/api/bff/errors";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
@@ -15,9 +15,9 @@ import { useSaveBrowsedPlans } from "./last-browsed";
 export default function EsimsByRegion() {
   const params = useLocalSearchParams();
   const region = params?.id as string;
-  const { data, isLoading, error, refetch } = useCatalogueByRegion(region);
-  useSaveBrowsedPlans(region, data?.plans);
   const { filters, isActive, clearFilters } = useShopFilters();
+  const { data, isLoading, error, refetch } = useCatalogue(region, isActive);
+  useSaveBrowsedPlans(region, data?.plans);
 
   const filteredPlans = useMemo(
     () => applyShopFilters(data?.plans, filters),

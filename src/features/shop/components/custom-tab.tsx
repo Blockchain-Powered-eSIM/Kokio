@@ -9,8 +9,8 @@ import { useShopFilters } from "../shop-filters-context";
 import { applyShopFilters } from "../shop-filters";
 
 export default function Custom() {
-  const { data, isLoading, error, refetch } = useCatalogue({ serviceRegionCode: "CUSTOM_REGIONAL" });
   const { filters, isActive, clearFilters } = useShopFilters();
+  const { data, isLoading, error, refetch } = useCatalogue("CUSTOM_REGIONAL", isActive);
 
   const filteredPlans = useMemo(
     () => applyShopFilters(data?.plans ?? [], filters),
