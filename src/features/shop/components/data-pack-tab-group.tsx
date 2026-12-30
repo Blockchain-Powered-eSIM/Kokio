@@ -15,7 +15,9 @@ import ESIMItem, { Esim } from "@/components/ui/esim-item";
 import { useShopFilters } from "../shop-filters-context";
 import TabBar from "./tab-bar";
 
-const PLAN_TYPE_TABS = [PLAN_TYPES.DATA_CALLS_SMS, PLAN_TYPES.DATA].map((key) => ({
+const PLANS_PER_PAGE = 20;
+
+const PLAN_TYPE_TABS =[PLAN_TYPES.DATA_CALLS_SMS, PLAN_TYPES.DATA].map((key) => ({
   key,
   title: PLAN_TYPE_LABELS[key],
 }));
@@ -56,6 +58,7 @@ const ESIMsFlatListComponent = ({
   onClearFilters?: () => void;
 }) => {
   const bottomInset = useBottomInset();
+  const [visibleCount, setVisibleCount] = useState(PLANS_PER_PAGE);
   return isLoading ? (
     <FlatList
       data={[1, 2, 3, 4, 5]}
@@ -68,7 +71,7 @@ const ESIMsFlatListComponent = ({
     />
   ) : (
     <FlatList
-      data={esims}
+      data={esims.slice(0, visibleCount)}
       renderItem={({ item }) => (
         <ESIMItem
           item={item}
@@ -81,6 +84,19 @@ const ESIMsFlatListComponent = ({
       ListEmptyComponent={() => (
         <EmptyListComponent filtersActive={filtersActive} onClearFilters={onClearFilters} />
       )}
+      ListFooterComponent={
+        esims.length > visibleCount ? (
+          <Button
+            variant="plain"
+            size="medium"
+            icon="add-circle-outline"
+            onPress={() => setVisibleCount((count) => count + PLANS_PER_PAGE)}
+            style={styles.showMoreButton}
+          >
+            Show more plans
+          </Button>
+        ) : undefined
+      }
       style={{ backgroundColor: "transparent" }}
     />
   );
@@ -132,8 +148,8 @@ function DataPackTabGroup({
         </View>
       )}
       <ESIMsFlatList
-        // A new list per tab, so each one opens at its top.
-        key={shownType}
+        // A new list whenever the plans change, so each tab and filter opens at the top with the first page.
+        key={shownPlans.map((plan) => plan.catalogueId).join()}
         esims={shownPlans}
         isLoading={isLoading}
         filtersActive={filtersActive}
@@ -171,6 +187,10 @@ const styles = StyleSheet.create({
   },
   clearFiltersButton: {
     marginTop: 12,
+  },
+  showMoreButton: {
+    marginTop: Theme.spacing.sm,
+    marginBottom: Theme.spacing.md,
   },
 });
 
