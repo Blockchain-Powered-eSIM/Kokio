@@ -14,7 +14,10 @@ import { PLAN_TYPES, PLAN_TYPE_LABELS } from "@/lib/constants/checkout";
 import ESIMItem, { Esim } from "@/components/ui/esim-item";
 import TabBar from "./tab-bar";
 
-const PLAN_TYPE_TABS = Object.values(PLAN_TYPES).map((key) => ({ key, title: PLAN_TYPE_LABELS[key] }));
+const PLAN_TYPE_TABS = [PLAN_TYPES.DATA_CALLS_SMS, PLAN_TYPES.DATA].map((key) => ({
+  key,
+  title: PLAN_TYPE_LABELS[key],
+}));
 
 const EmptyListComponent = ({
   filtersActive,
@@ -104,9 +107,11 @@ function DataPackTabGroup({
   onClearFilters?: () => void;
   footer?: ReactElement | null;
 }) {
-  const [selectedType, setSelectedType] = useState<string>(PLAN_TYPES.DATA);
+  const [selectedType, setSelectedType] = useState<string | null>(null);
   const tabs = PLAN_TYPE_TABS.filter((tab) => allPlans.some((plan) => plan.planType === tab.key));
-  const selectedIndex = Math.max(0, tabs.findIndex((tab) => tab.key === selectedType));
+  // Until the user picks a tab, the first one with plans left after filters is open.
+  const openType = selectedType ?? tabs.find((tab) => plans.some((plan) => plan.planType === tab.key))?.key;
+  const selectedIndex = Math.max(0, tabs.findIndex((tab) => tab.key === openType));
   const shownType = tabs[selectedIndex]?.key;
 
   const shownPlans = useMemo(

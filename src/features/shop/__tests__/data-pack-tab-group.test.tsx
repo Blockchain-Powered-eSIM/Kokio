@@ -28,29 +28,29 @@ function setup(plans: Esim[], allPlans = plans) {
   return {
     shown: () => view.root.findByType(FlatList).props.data.map((item: Esim) => item.catalogueId),
     tabs: () => view.root.findAllByType(TabBar),
-    openCalls: () => act(() => view.root.findByType(TabBar).props.jumpTo('DATA_CALLS_SMS')),
+    openTab: (type: string) => act(() => view.root.findByType(TabBar).props.jumpTo(type)),
   };
 }
 
 describe('DataPackTabGroup', () => {
-  it('opens on data plans and lists call plans on their own tab, cheapest first', () => {
+  it('opens on call plans, cheapest first, with data plans on the other tab', () => {
     const list = setup([calls, data, cheapCalls]);
-    expect(list.shown()).toEqual(['data']);
-    list.openCalls();
     expect(list.shown()).toEqual(['cheap-calls', 'calls']);
+    list.openTab('DATA');
+    expect(list.shown()).toEqual(['data']);
   });
 
-  it('keeps both tabs when a filter empties one', () => {
-    const list = setup([calls], [data, calls]);
+  it('opens on data plans when a filter leaves no call plans, and keeps both tabs', () => {
+    const list = setup([data], [data, calls]);
     expect(list.tabs()).toHaveLength(1);
+    expect(list.shown()).toEqual(['data']);
+    list.openTab('DATA_CALLS_SMS');
     expect(list.shown()).toEqual([]);
-    list.openCalls();
-    expect(list.shown()).toEqual(['calls']);
   });
 
   it('shows no tabs where only one plan type is sold', () => {
-    const list = setup([calls]);
+    const list = setup([data]);
     expect(list.tabs()).toHaveLength(0);
-    expect(list.shown()).toEqual(['calls']);
+    expect(list.shown()).toEqual(['data']);
   });
 });
