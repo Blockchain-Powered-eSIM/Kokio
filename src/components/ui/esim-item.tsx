@@ -101,15 +101,14 @@ const styles = StyleSheet.create({
     fontSize: 20,
     fontWeight: "700",
   },
-  allowances: {
+  twoRows: {
     flexShrink: 1,
     gap: 4,
   },
   detailsRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    columnGap: 12,
-    rowGap: 4,
+    flexShrink: 1,
+    gap: 12,
     alignItems: "center",
   },
   details: {
@@ -139,24 +138,40 @@ const styles = StyleSheet.create({
   },
 });
 
-/** Days and data on one row. A plan with calls or SMS has them on a second row. */
-export const PlanAllowances = ({ plan }: { plan: Esim }) => (
-  <View style={styles.allowances}>
-    <View style={styles.detailsRow}>
-      <DetailItem iconName="calendar-outline" value={plan.validity} suffix="Days" />
+/** A plan's days, data, calls and SMS on one row, so every card is the same height. Checkout gives calls and SMS their own row. */
+export const PlanAllowances = ({ plan, callsOnOwnRow = false }: { plan: Esim; callsOnOwnRow?: boolean }) => {
+  const daysAndData = (
+    <>
+      <DetailItem fitOneLine iconName="calendar-outline" value={plan.validity} suffix="Days" />
       <DetailItem
+        fitOneLine
         iconName="cellular-outline"
         {...allowanceDisplay(plan.data, "GB", plan.isUnlimited, plan.unlimitedTier)}
       />
-    </View>
-    {plan.voice != null || plan.sms != null ? (
-      <View style={styles.detailsRow}>
-        <DetailItem iconName="call-outline" {...allowanceDisplay(plan.voice, "Mins")} />
-        <DetailItem iconName="chatbox-outline" {...allowanceDisplay(plan.sms, "SMS")} />
+    </>
+  );
+  const callsAndSms = (
+    <>
+      <DetailItem fitOneLine iconName="call-outline" {...allowanceDisplay(plan.voice, "Mins")} />
+      <DetailItem fitOneLine iconName="chatbox-outline" {...allowanceDisplay(plan.sms, "SMS")} />
+    </>
+  );
+
+  if (callsOnOwnRow && (plan.voice != null || plan.sms != null)) {
+    return (
+      <View style={styles.twoRows}>
+        <View style={styles.detailsRow}>{daysAndData}</View>
+        <View style={styles.detailsRow}>{callsAndSms}</View>
       </View>
-    ) : null}
-  </View>
-);
+    );
+  }
+  return (
+    <View style={styles.detailsRow}>
+      {daysAndData}
+      {callsAndSms}
+    </View>
+  );
+};
 
 const ESIMItem = ({
   item,

@@ -331,7 +331,7 @@ const CheckoutHeader = ({ eSimDetails }: { eSimDetails?: unknown }) => {
         <View style={styles.summary} onLayout={(event) => setSummaryHeight(event.nativeEvent.layout.height)}>
           {countryAndFlagWithGoBack}
           <View style={styles.detailsRow}>
-            {eSimItem ? <PlanAllowances plan={eSimItem} /> : null}
+            {eSimItem ? <PlanAllowances plan={eSimItem} callsOnOwnRow /> : null}
             <View style={styles.pillHandle}>
               <Animated.View style={animatedArrowDownStyle}>
                 <Ionicons name="chevron-down" size={12} color={colors.handleArrow} />
